@@ -403,3 +403,6 @@
 .ck .ck-fgrid-tall { font-size: 11px; }
 .ck .ck-fgrid-tall .ck-fgrid-h { padding: 4px 8px; font-size: 9.5px; }
 .ck .ck-fgrid-tall .ck-fgrid-n, .ck .ck-fgrid-tall .ck-fgrid-c { padding: 7px 8px; }
+
+/* Define step 1, scene 1: CraftArc's experts as the outer frame, their sources inside */
+.ck .ck-kbframe { position: absolute; inset: 10px 0 14px; padding: 16px 16px 14px; border-radius: 14px; border: 1.5px solid var(--ck-blue-line); background: linear-gradient(180deg, #ffffff, var(--ck-blue-50)); box-shadow: 0 16px 34px -18px rgba(15,23,42,.3); display: grid; align-content: space-between; gap: 12px; }

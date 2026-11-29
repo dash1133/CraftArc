@@ -78,29 +78,32 @@ function GridTitle({ title, sub }: { title: string; sub: string }) {
 }
 
 function KnowledgeBase({ t }: { t: number }) {
+  // The outer frame is CraftArc's leadership development experts. Inside it sit their sources (Dash, 29 Nov 2026).
   const sources = [
-    { icon: Building2, label: "Industry leaders", y: 12 },
-    { icon: Landmark, label: "Global institutions", y: 116 },
-    { icon: Users, label: "Leadership development experts", y: 220 },
+    { icon: Building2, label: "Industry leaders", sub: "What great looks like in leading firms" },
+    { icon: Landmark, label: "Global institutions", sub: "Published leadership frameworks and research" },
   ];
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      <svg width="556" height="306" viewBox="0 0 556 306" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-        {sources.map((s, i) => (
-          <path key={s.label} className="ck-flowline" d={`M198 ${s.y + 25} C 252 ${s.y + 25}, 262 152, 312 152`} fill="none" stroke="#90a1b9" strokeWidth="1.6" strokeDasharray="4 5" style={{ opacity: t > 350 + i * 300 ? 1 : 0, transition: "opacity .4s" }} />
-        ))}
-      </svg>
-      {sources.map(({ icon: Icon, label, y }, i) => (
-        <div key={label} className="ck-card" style={{ position: "absolute", left: 0, top: y, width: 198, padding: "10px 12px", display: "flex", gap: 10, alignItems: "center", opacity: t > 200 + i * 300 ? 1 : 0, transform: t > 200 + i * 300 ? "none" : "translateX(-8px)", transition: "opacity .45s, transform .45s" }}>
-          <span className="ck-theme-ic"><Icon className="ck-ico" aria-hidden="true" /></span>
-          <b style={{ fontSize: 12.5, lineHeight: 1.3 }}>{label}</b>
+    <div className="ck-kbframe">
+      <div className="ck-row" style={{ gap: 11 }}>
+        <span className="ck-sc-ic" style={{ marginBottom: 0 }}><Users className="ck-ico" aria-hidden="true" /></span>
+        <div style={{ display: "grid", lineHeight: 1.3 }}>
+          <b style={{ fontSize: 15.5, color: "var(--ck-ink)" }}>CraftArc leadership development experts</b>
+          <span style={{ fontSize: 12, color: "var(--ck-ink-2)" }}>Collective knowledge in leadership development</span>
         </div>
-      ))}
-      <div className="ck-card" style={{ position: "absolute", left: 312, top: 70, width: 244, padding: "16px 16px 14px", display: "grid", gap: 6, borderColor: "var(--ck-blue-line)", boxShadow: "0 0 0 4px var(--ck-blue-50), 0 16px 34px -14px rgba(15,23,42,.28)" }}>
-        <span className="ck-sc-ic"><BookOpen className="ck-ico" aria-hidden="true" /></span>
-        <b style={{ fontSize: 15 }}>CraftArc knowledge base</b>
-        <span style={{ fontSize: 12.5, color: "var(--ck-ink-2)", lineHeight: 1.4 }}>Collective knowledge from experts in leadership development</span>
-        <span className="ck-small" style={{ fontSize: 11.5, marginTop: 2 }}>Frameworks inspired by industry leaders and global institutions</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        {sources.map(({ icon: Icon, label, sub }, i) => (
+          <div key={label} className="ck-card" style={{ padding: "13px 14px", display: "grid", gap: 7, opacity: t > 250 + i * 400 ? 1 : 0, transform: t > 250 + i * 400 ? "none" : "translateY(6px)", transition: "opacity .45s, transform .45s" }}>
+            <span className="ck-theme-ic"><Icon className="ck-ico" aria-hidden="true" /></span>
+            <b style={{ fontSize: 13.5 }}>{label}</b>
+            <span style={{ fontSize: 12, color: "var(--ck-muted)", lineHeight: 1.4 }}>{sub}</span>
+          </div>
+        ))}
+      </div>
+      <div className="ck-row" style={{ gap: 9, padding: "9px 12px", borderRadius: 10, background: "#fff", border: "1px dashed var(--ck-blue-line)", opacity: t > 1250 ? 1 : 0, transition: "opacity .45s" }}>
+        <BookOpen className="ck-ico" style={{ width: 15, height: 15, color: "var(--ck-blue)" }} aria-hidden="true" />
+        <span style={{ fontSize: 12.5, color: "var(--ck-ink-2)" }}><b style={{ color: "var(--ck-ink)" }}>CraftArc knowledge base</b> · frameworks inspired by industry leaders and global institutions</span>
       </div>
     </div>
   );
