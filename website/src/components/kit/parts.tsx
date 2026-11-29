@@ -2,6 +2,7 @@
 import type { ReactNode, CSSProperties } from "react";
 import { Mic, Keyboard, FileText, Check } from "lucide-react";
 import { AGENT_NAME } from "@/content/sampleProduct";
+import { HOW, type PartName } from "@/content/copy";
 
 export type VoiceState = "ready" | "listening" | "thinking" | "speaking";
 /** The Voice mode circle from the Assess app. It grows while the agent is live. */
@@ -91,11 +92,22 @@ export function Composer({ placeholder, live }: { placeholder: string; live?: bo
   );
 }
 
-/** The frame every How it works step image uses: 600x375 (16:10), a soft wash with a faint dot field. */
+/** The frame every How it works step image uses: 600x375 (16:10), a soft wash with a faint dot field.
+ *  Every image carries the same heading: its step number and the step's bold title from the copy (Dash, 29 Nov 2026). */
 export const STEP_W = 600;
 export const STEP_H = 375;
-export function StepFrame({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return <div className="ck-step" style={style}>{children}</div>;
+export function stepHeading(part: PartName, n: number): { n: number; title: string } {
+  const step = HOW.parts.find((p) => p.name === part)?.steps[n - 1];
+  return { n, title: (step?.title ?? "").replace(/\.$/, "") };
+}
+export function StepFrame({ heading, children, dots }: { heading: { n: number; title: string }; children: ReactNode; dots?: ReactNode }) {
+  return (
+    <div className="ck-step">
+      <div className="ck-step-head"><span className="ck-step-n">{heading.n}</span><b>{heading.title}</b></div>
+      <div className="ck-step-body">{children}</div>
+      {dots}
+    </div>
+  );
 }
 
 /** A thin connector arrow drawn between two areas of a step image. */

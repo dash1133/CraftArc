@@ -1,7 +1,7 @@
 // How it works · Plan: one image per step (600x375 design, 16:10). Sample data only (the Plan PDF's made-up 45-person firm).
 import { Sparkles, ArrowRight, Info, Check, Send } from "lucide-react";
 import { BENCH_BY_LEVEL } from "@/content/sampleProduct";
-import { Card, StepFrame, SourceChip } from "../parts";
+import { Card, StepFrame, SourceChip, stepHeading } from "../parts";
 import { StatusPill, StatusLegend } from "../primitives";
 
 function Read({ children, action }: { children: React.ReactNode; action?: string }) {
@@ -16,20 +16,20 @@ function Read({ children, action }: { children: React.ReactNode; action?: string
 /** Step 1: know where the bench stands. The agent answers the leadership team's question with its read and the evidence. */
 export function PlanStep1() {
   return (
-    <StepFrame>
-      <div className="ck-icard" style={{ boxShadow: "0 12px 28px -12px rgba(15,23,42,.18)" }}>
+    <StepFrame heading={stepHeading("Plan", 1)}>
+      <div className="ck-icard" style={{ boxShadow: "0 12px 28px -12px rgba(15,23,42,.18)", gap: 9, padding: "12px 14px 11px" }}>
         <div className="ck-icard-h">
-          <div><b>How many leaders are below target, at each level?</b><span>Asked by the leadership team · FY26</span></div>
+          <div><b>How many leaders are below target, at each level?</b></div>
           <div className="ck-row" style={{ marginLeft: "auto", gap: 6 }}><span className="ck-yr">FY26</span><span className="ck-sqbtn"><Info className="ck-ico" aria-hidden="true" /></span><span className="ck-sqbtn ck-sqbtn-ask"><Sparkles className="ck-ico" aria-hidden="true" /></span></div>
         </div>
         <Read action="Review Partner development plans first">Partners carry the shortfall: 5 of 9 below target, against 18% of Principals and none of the MDs.</Read>
-        <div className="ck-stack">
+        <div className="ck-stack" style={{ gap: 6 }}>
           {BENCH_BY_LEVEL.map((r) => {
             const total = r.below + r.at + r.above;
             return (
               <div key={r.label} className="ck-stack-row" style={{ gridTemplateColumns: "120px minmax(0,1fr) 40px" }}>
                 <div><b>{r.label}</b><span className="ck-small">{r.sub}</span></div>
-                <div className="ck-bar">
+                <div className="ck-bar" style={{ height: 18 }}>
                   {r.below > 0 && <span className="ck-b" style={{ flex: r.below }}>{r.below}</span>}
                   {r.at > 0 && <span className="ck-a" style={{ flex: r.at }}>{r.at}</span>}
                   {r.above > 0 && <span className="ck-u" style={{ flex: r.above }}>{r.above}</span>}
@@ -54,7 +54,7 @@ export function PlanStep2() {
     { t: "Rethink the role", s: "Share AI work across the deal team" },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Plan", 2)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.15fr) minmax(0,.85fr)", gap: 12, alignItems: "center" }}>
         <Card title="AI & Data Fluency · Partners" sub="Shortfall · 8 of 9 below target" right={<span className="ck-pill ck-pill-risk">89% below</span>} pad={10}>
           <div className="ck-stack-v" style={{ gap: 6 }}>
@@ -87,9 +87,9 @@ export function PlanStep3() {
   ];
   const max = 6;
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Plan", 3)}>
       <Card title="Which levers are closing the gap" sub="Points of the gap closed since FY25 · all levels" right={<SourceChip>6 levers tracked</SourceChip>} pad={12}>
-        <div className="ck-stack-v" style={{ gap: 9 }}>
+        <div className="ck-stack-v" style={{ gap: 6 }}>
           {levers.map((l) => (
             <div key={l.t} style={{ display: "grid", gridTemplateColumns: "92px minmax(0,1fr) 26px 124px", gap: 10, alignItems: "center", fontSize: 12.5 }}>
               <b style={{ color: "var(--ck-ink)", fontWeight: 600 }}>{l.t}</b>
@@ -98,8 +98,7 @@ export function PlanStep3() {
               <span className="ck-chip" style={{ padding: "3px 8px", fontSize: 11, justifySelf: "start" }}>{l.where === "Here" ? "Runs in CraftArc" : l.where}</span>
             </div>
           ))}
-          <div className="ck-line" style={{ margin: "2px 0" }} />
-          <span className="ck-small" style={{ fontSize: 11.5 }}>The CraftArc Agent tracks each lever&rsquo;s effect on the gap, wherever it runs, so you invest in what is yielding.</span>
+          <span className="ck-small" style={{ fontSize: 11.5, borderTop: "1px solid var(--ck-line)", paddingTop: 7 }}>The CraftArc Agent tracks each lever&rsquo;s effect, wherever it runs.</span>
         </div>
       </Card>
     </StepFrame>
@@ -116,7 +115,7 @@ export function PlanStep4() {
   const Y = (v: number) => y0 + (1 - v / 100) * h;
   const goal = 50;
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Plan", 4)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.1fr) minmax(0,.9fr)", gap: 12, alignItems: "center" }}>
         <Card title="AI & Data Fluency · Partners" sub="Share below target · agreed focus area" pad={10}>
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Share below target falling from 100% to 72%, against a goal of 50%">

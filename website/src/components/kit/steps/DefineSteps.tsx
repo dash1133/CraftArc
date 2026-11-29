@@ -1,58 +1,11 @@
 // How it works · Define: one image per step (600x375 design, 16:10). Sample data only.
 import { Sparkles, HelpCircle, Lightbulb, MessageSquare, Check, BookOpen, Users } from "lucide-react";
 import { EVALUATOR } from "@/content/sampleProduct";
-import { Card, StepFrame, Flow, VoiceCircle, SourceChip } from "../parts";
+import { Card, StepFrame, Flow, VoiceCircle, SourceChip, stepHeading } from "../parts";
 import { StatusPill } from "../primitives";
 import { DefineStep1 } from "./DefineStep1Anim";
+import { DefineStep2 } from "./DefineStep2Anim";
 
-
-/** Step 2: make the framework your own. The agent turns the team's discussion into a framework and checks it. */
-export function DefineStep2() {
-  const notes = [
-    { who: "MH", text: "Our best partners open doors for the whole team." },
-    { who: "PN", text: "Coaching gets dropped when deals heat up." },
-    { who: "TW", text: "A great MD builds people others ask to work with." },
-  ];
-  const rows = [
-    { l: "Developing", t: "Gives feedback when asked." },
-    { l: "Proficient", t: "Coaches the team through live deals." },
-    { l: "Distinctive", t: "Builds leaders others ask to work with." },
-  ];
-  return (
-    <StepFrame>
-      <div className="ck-row" style={{ alignItems: "center", gap: 12, height: "100%" }}>
-        <div className="ck-stack-v" style={{ width: 200, gap: 10 }}>
-          <span className="ck-caps" style={{ fontSize: 10.5 }}>Leadership team discussion</span>
-          {notes.map((n, i) => (
-            <div key={n.who} className="ck-note" style={{ marginLeft: i === 1 ? 14 : 0, marginRight: i === 1 ? 0 : 14 }}>
-              <div className="ck-who"><span className="ck-ini">{n.who}</span>Leadership offsite</div>
-              {n.text}
-            </div>
-          ))}
-        </div>
-        <div className="ck-stack-v" style={{ justifyItems: "center", gap: 6 }}>
-          <VoiceCircle state="thinking" size={34} />
-          <Flow length={34} />
-        </div>
-        <Card title="People Leadership" sub="Drafted from your discussion" style={{ flex: 1 }} pad={12}>
-          <div className="ck-stack-v" style={{ gap: 7 }}>
-            {rows.map((r) => (
-              <div key={r.l} style={{ display: "grid", gridTemplateColumns: "84px minmax(0,1fr)", gap: 8, alignItems: "center" }}>
-                <span className="ck-lvl ck-lvl-none" style={{ fontSize: 11, padding: "4px 6px" }}>{r.l}</span>
-                <span style={{ fontSize: 12.5, color: "var(--ck-ink-2)", lineHeight: 1.35 }}>{r.t}</span>
-              </div>
-            ))}
-            <div className="ck-line" style={{ margin: "3px 0" }} />
-            <div className="ck-row" style={{ fontSize: 12, color: "var(--ck-ink-2)", gap: 7 }}>
-              <span className="ck-pill ck-pill-probe" style={{ padding: "4px 8px" }}>Consistency check</span>
-              2 overlaps flagged for your call
-            </div>
-          </div>
-        </Card>
-      </div>
-    </StepFrame>
-  );
-}
 
 /** Step 3: the agent takes part in leadership discussions, takes notes and offers an independent view. */
 export function DefineStep3() {
@@ -62,7 +15,7 @@ export function DefineStep3() {
     ["14:15", "Keep Deal Execution as it is"],
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Define", 3)}>
       <Card
         icon={<VoiceCircle state="listening" size={28} />}
         title="Leadership discussion"
@@ -101,7 +54,7 @@ export function DefineStep4() {
     { code: "FR", text: "Prend une décision claire sur chaque opération qu'il dirige et en explique le raisonnement." },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Define", 4)}>
       <div className="ck-row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
         <div className="ck-card-t"><b style={{ fontSize: 14 }}>Investment Judgment · Proficient</b><span>Underwriting Discipline</span></div>
         <span className="ck-pill ck-pill-done" style={{ padding: "5px 9px" }}><Check className="ck-ico" aria-hidden="true" />One standard, 4 languages</span>
@@ -126,7 +79,7 @@ export function DefineStep5() {
     { icon: MessageSquare, t: "How people experienced it", s: "Most found the dialogue fairer than the old forms.", n: "38/45" },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Define", 5)}>
       <Card title="FY26 cycle · what the conversations said" sub="CraftArc Agent · grouped by theme" right={<SourceChip>45 conversations</SourceChip>} style={{ height: "100%" }} pad={12}>
         <div>
           {themes.map(({ icon: Icon, t, s, n }) => (
@@ -154,7 +107,7 @@ export function DefineStep6() {
     ["Coaching conversations", "45"],
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Define", 6)}>
       <div className="ck-row" style={{ alignItems: "center", gap: 12, height: "100%" }}>
         <Card title="Version 3" sub={`Approved by ${EVALUATOR.name} · 2 Dec`} right={<StatusPill kind="done" icon>Approved</StatusPill>} style={{ width: 252 }} pad={12}>
           <div className="ck-stack-v" style={{ gap: 7, fontSize: 12.5, lineHeight: 1.45 }}>

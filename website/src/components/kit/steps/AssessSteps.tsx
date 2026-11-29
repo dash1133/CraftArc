@@ -1,7 +1,7 @@
 // How it works · Assess: one image per step (600x375 design, 16:10). Sample data only.
 import { Mail, CalendarDays, Check, Plus, FileText, Lock, Send, Flag } from "lucide-react";
 import { EVALUATOR, SUBJECT } from "@/content/sampleProduct";
-import { Card, StepFrame, Flow, VoiceCircle, AgentBubble, YouBubble } from "../parts";
+import { Card, StepFrame, Flow, VoiceCircle, AgentBubble, YouBubble, stepHeading } from "../parts";
 import { StatusPill, EvidenceTag, RatingScale, LevelChip } from "../primitives";
 
 /** Step 1: self-assessment. The agent pulls the year together from emails and conversations. */
@@ -12,7 +12,7 @@ export function AssessStep1() {
     { icon: Mail, t: "Lender call notes", s: "Email · 19 Sep" },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 1)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.15fr) minmax(0,.85fr)", gap: 14, alignItems: "center" }}>
         <Card icon={<VoiceCircle state="listening" size={28} />} title="Self-assessment" sub="CraftArc Agent · FY26" pad={12}>
           <div className="ck-stack-v" style={{ gap: 9 }}>
@@ -49,7 +49,7 @@ export function AssessStep2() {
     { c: "Origination & Relationships", ok: false },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 2)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.1fr) minmax(0,.9fr)", gap: 12, alignItems: "start" }}>
         <Card title="Who should take part" sub={`Feedback for ${SUBJECT.name} · suggested by CraftArc Agent`} pad={10}>
           <div>
@@ -89,7 +89,7 @@ export function AssessStep3() {
     { k: "opinion" as const, t: "I think Jordan is ready to lead a deal." },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 3)}>
       <Card icon={<VoiceCircle state="speaking" size={26} />} title="Contributor interview · Lena Ortiz" sub="CraftArc Agent is asking about Investment Judgment" right={<span className="ck-livetag"><i />Live</span>} pad={12}>
         <div className="ck-stack-v" style={{ gap: 8 }}>
           {facts.map((f) => (
@@ -112,7 +112,7 @@ export function AssessStep3() {
 export function AssessStep4() {
   const inputs = ["Lena Ortiz · interview", "Sam Patel · interview", "Mia Chen · interview", "Self-assessment", "Last year's review"];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 4)}>
       <div className="ck-row" style={{ alignItems: "center", gap: 12 }}>
         <div className="ck-stack-v" style={{ width: 172, gap: 6 }}>
           <span className="ck-caps" style={{ fontSize: 10.5 }}>38 inputs</span>
@@ -154,7 +154,7 @@ export function AssessStep5() {
     </Card>
   );
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 5)}>
       <div className="ck-row" style={{ alignItems: "stretch", gap: 12 }}>
         <Doc title="Executive committee" sub="Full and frank" lock lines={["Board updates arrive late on two deals. Two contributors raised it, one saw it first-hand.", "Strongest on judgment under pressure, seen first-hand by three colleagues."]} />
         <Doc title={`For ${SUBJECT.name.split(" ")[0]}`} sub="Written the way Jordan prefers" lines={["Your calls under pressure stood out on Harbor. Colleagues saw it first-hand.", "Next: send board updates two days earlier, starting with the Q1 pack."]} />
@@ -166,7 +166,7 @@ export function AssessStep5() {
 /** Step 6: anyone can request a checkpoint mid-cycle to gather their own interim feedback. */
 export function AssessStep6() {
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 6)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 14, alignItems: "center" }}>
         <Card title="Request a checkpoint" sub={`${SUBJECT.name} · mid-cycle`} pad={12}>
           <div className="ck-stack-v" style={{ gap: 9, fontSize: 12.5 }}>
@@ -200,7 +200,7 @@ export function AssessStep7() {
     { t: "Checkpoint 3", d: "Jun", r: 1 as const },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Assess", 7)}>
       <Card icon={<span className="ck-theme-ic"><Flag className="ck-ico" aria-hidden="true" /></span>} title="Checkpoints · Alex Rivera" sub={`Set by ${EVALUATOR.name} · Deal Execution`} right={<StatusPill kind="done" icon>Resolved</StatusPill>} pad={14}>
         <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 12 }}>
           <div style={{ position: "absolute", left: "16%", right: "16%", top: 15, height: 2, background: "var(--ck-line-2)" }} aria-hidden="true" />

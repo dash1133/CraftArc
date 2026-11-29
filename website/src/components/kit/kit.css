@@ -314,7 +314,7 @@
 .ck .ck-agenthead { display: flex; align-items: center; gap: 9px; }
 .ck .ck-agenthead b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
 .ck .ck-agenthead span { display: block; font-size: 11.5px; color: var(--ck-muted); line-height: 1.25; }
-.ck .ck-step { position: relative; width: 100%; height: 100%; overflow: hidden; padding: 24px 26px; font-size: 13px; display: grid; align-content: center;
+.ck .ck-step { position: relative; width: 100%; height: 100%; overflow: hidden; padding: 16px 22px 20px; font-size: 13px; display: flex; flex-direction: column;
   background: radial-gradient(120% 90% at 100% 0%, #eef3ff 0%, rgba(238,243,255,0) 55%), linear-gradient(180deg, #fbfcfe, #f4f7fb); }
 .ck .ck-step::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, #d8e1ee 1px, transparent 1.3px); background-size: 16px 16px;
   -webkit-mask-image: radial-gradient(70% 70% at 85% 10%, #000 0%, transparent 70%); mask-image: radial-gradient(70% 70% at 85% 10%, #000 0%, transparent 70%); pointer-events: none; }
@@ -347,9 +347,9 @@
 .ck .ck-theme .ck-n { text-align: right; font-size: 18px; font-weight: 600; color: var(--ck-ink); font-variant-numeric: tabular-nums; }
 
 /* short animations: scenes, cursor, ripple, scene dots */
-.ck .ck-step > .ck-scene { position: absolute; inset: 0; opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
-.ck .ck-step > .ck-scene.ck-scene-on { opacity: 1; transform: none; }
-.ck .ck-step > .ck-scenedots { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; gap: 5px; }
+.ck .ck-step-body > .ck-scene { position: absolute; inset: 0; opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+.ck .ck-step-body > .ck-scene.ck-scene-on { opacity: 1; transform: none; }
+.ck .ck-step > .ck-scenedots { position: absolute; left: 0; right: 0; bottom: 7px; display: flex; justify-content: center; gap: 5px; }
 .ck .ck-scenedots i { width: 6px; height: 6px; border-radius: 3px; background: var(--ck-line-2); transition: width .3s ease, background .3s ease; display: block; }
 .ck .ck-scenedots i.ck-on { width: 18px; background: var(--ck-ink-2); }
 .ck .ck-cursor { position: absolute; z-index: 5; transition: left 1.1s cubic-bezier(.4,0,.2,1), top 1.1s cubic-bezier(.4,0,.2,1), opacity .3s ease; filter: drop-shadow(0 2px 3px rgba(15,23,42,.25)); }
@@ -357,7 +357,7 @@
 @keyframes ck-rip { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 .ck .ck-flowline { animation: ck-dashflow 1.2s linear infinite; }
 @keyframes ck-dashflow { to { stroke-dashoffset: -18; } }
-@media (prefers-reduced-motion: reduce) { .ck .ck-flowline { animation: none; } .ck .ck-step > .ck-scene, .ck .ck-cursor { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ck .ck-flowline { animation: none; } .ck .ck-step-body > .ck-scene, .ck .ck-cursor { transition: none; } }
 
 /* the framework schematic grid (Define step 1): competencies or skills by the three levels, text blurred */
 .ck .ck-fgrid { display: grid; grid-template-columns: 172px repeat(3, minmax(0, 1fr)); border: 1px solid var(--ck-line); border-radius: 8px; overflow: hidden; font-size: 11.5px; }
@@ -371,5 +371,35 @@
 .ck .ck-blur { display: block; width: 100%; white-space: nowrap; overflow: hidden; filter: blur(2.6px); opacity: .8; user-select: none; }
 .ck .ck-fgrid-tall .ck-fgrid-n { height: auto; padding: 8px 8px; white-space: normal; align-items: flex-start; line-height: 1.3; }
 .ck .ck-fgrid-tall .ck-fgrid-c { height: auto; padding: 8px 8px; align-items: flex-start; line-height: 1.35; }
-.ck .ck-fgrid-tall .ck-blur { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ck .ck-fgrid-tall .ck-blur { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ck .ck-fgrid > div:nth-last-child(-n+4) { border-bottom: 0; }
+
+/* step heading (same on every image) and body */
+.ck .ck-step-head { flex: none; display: flex; align-items: center; gap: 9px; margin-bottom: 11px; }
+.ck .ck-step-head b { font-size: 15px; font-weight: 600; color: var(--ck-ink); line-height: 1.25; letter-spacing: -.005em; }
+.ck .ck-step-n { width: 22px; height: 22px; border-radius: 50%; background: var(--ck-ink); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+.ck .ck-step-body { flex: 1; min-height: 0; position: relative; display: grid; align-content: center; }
+
+/* Define step 2: input pills, the CraftArc Agent box and its checks */
+.ck .ck-input { position: absolute; left: 0; width: 232px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 6px; background: #fff; border: 1px solid var(--ck-line); border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ck-ink); box-shadow: 0 6px 16px -10px rgba(15,23,42,.25); transition: opacity .45s ease, transform .45s ease; }
+.ck .ck-input-ic { width: 32px; height: 32px; border-radius: 50%; background: var(--ck-blue-50); color: var(--ck-blue); display: grid; place-items: center; flex: none; }
+.ck .ck-input-ic .ck-ico { width: 15px; height: 15px; }
+.ck .ck-agentbox { position: absolute; left: 326px; width: 230px; padding: 16px 16px 14px; background: #fff; border: 1.5px solid var(--ck-blue); border-radius: var(--ck-r-lg); box-shadow: 0 0 0 4px var(--ck-blue-50), 0 16px 34px -14px rgba(15,23,42,.28); display: grid; gap: 4px; align-content: start; transition: top .5s ease; }
+.ck .ck-agentbox > b { font-size: 16px; font-weight: 700; color: var(--ck-ink); }
+.ck .ck-agentbox > span { font-size: 12px; color: var(--ck-muted); }
+.ck .ck-checks { display: grid; gap: 9px; transition: opacity .4s ease, max-height .5s ease, margin-top .5s ease; }
+.ck .ck-check { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--ck-ink-2); transition: opacity .3s ease; }
+.ck .ck-check-ic { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ck-line-2); display: grid; place-items: center; flex: none; position: relative; }
+.ck .ck-check-ic.ck-busy { border-color: var(--ck-blue-50); border-top-color: var(--ck-blue); }
+.ck .ck-check-ic.ck-done { background: var(--ck-above-bg); border-color: var(--ck-above-bg); color: var(--ck-above); }
+.ck .ck-check-ic .ck-ico { width: 12px; height: 12px; }
+@media (prefers-reduced-motion: no-preference) { .ck .ck-check-ic.ck-busy { animation: ck-spin .8s linear infinite; } }
+
+/* compact schematic grid */
+.ck .ck-fgrid-compact { font-size: 11px; }
+.ck .ck-fgrid-compact .ck-fgrid-h { padding: 3px 8px; font-size: 9.5px; }
+.ck .ck-fgrid-compact .ck-fgrid-g { padding: 1px 8px; font-size: 9px; }
+.ck .ck-fgrid-compact .ck-fgrid-n, .ck .ck-fgrid-compact .ck-fgrid-c { height: 19px; }
+.ck .ck-fgrid-tall { font-size: 11px; }
+.ck .ck-fgrid-tall .ck-fgrid-h { padding: 4px 8px; font-size: 9.5px; }
+.ck .ck-fgrid-tall .ck-fgrid-n, .ck .ck-fgrid-tall .ck-fgrid-c { padding: 7px 8px; }

@@ -1,7 +1,7 @@
 // How it works · Grow: one image per step (600x375 design, 16:10). Sample data only.
 import { Check, CalendarDays, GraduationCap, Users, Briefcase, Flag, AlertTriangle } from "lucide-react";
 import { EVALUATOR, SUBJECT, DRIFT } from "@/content/sampleProduct";
-import { Card, StepFrame, AgentBubble, YouBubble, VoiceCircle } from "../parts";
+import { Card, StepFrame, AgentBubble, YouBubble, VoiceCircle, stepHeading } from "../parts";
 import { StatusPill, RatingScale, MarkNext } from "../primitives";
 
 /** Step 1: every person gets their own path to the next role, in observable behaviors, with milestones and checkpoints. */
@@ -12,7 +12,7 @@ export function GrowStep1() {
     { t: "Run the Q2 board prep", s: "Next · Jun", state: "next" as const },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Grow", 1)}>
       <Card title={`Path to Managing Director · ${SUBJECT.name}`} sub="Agreed with the firm · built around your strengths" right={<StatusPill kind="ontrack">On track</StatusPill>} pad={14}>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.2fr) minmax(0,.8fr)", gap: 16 }}>
           <div style={{ position: "relative", display: "grid", gap: 12, paddingLeft: 4 }}>
@@ -54,9 +54,9 @@ export function GrowStep2() {
     { icon: Briefcase, t: "Stretch project", s: "Co-lead the Q1 founder outreach" },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Grow", 2)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(0,.95fr)", gap: 12, alignItems: "center" }}>
-        <Card icon={<VoiceCircle state="speaking" size={26} />} title="Development plan" sub="CraftArc Agent" pad={11}>
+        <Card icon={<VoiceCircle state="speaking" size={26} />} title="Development plan" sub="CraftArc Agent" pad={9}>
           <div className="ck-stack-v" style={{ gap: 8 }}>
             <AgentBubble style={{ fontSize: 12.5 }}>Priya Nair built an origination channel last year. She has 30 minutes on Tuesday. Book it?</AgentBubble>
             <YouBubble style={{ fontSize: 12.5 }}>Yes. Remind me Monday what to bring.</YouBubble>
@@ -82,7 +82,7 @@ export function GrowStep3() {
   const W = 300, x0 = 116, x1 = 290, rowH = 44, top = 30;
   const X = (v: number) => x0 + (v / 2) * (x1 - x0);
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Grow", 3)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.3fr) minmax(0,.7fr)", gap: 12, alignItems: "center" }}>
         <Card title={`Drift check · ${SUBJECT.name}`} sub="Self-assessment vs how colleagues see them" pad={10}>
           <svg viewBox={`0 0 ${W} ${top + rowH * DRIFT.length}`} width="100%" role="img" aria-label="Self-assessment versus colleague view for three competencies, with a widening gap on Investment Judgment">
@@ -126,7 +126,7 @@ export function GrowStep4() {
     { t: "Classroom course on management basics", v: 38 },
   ];
   return (
-    <StepFrame>
+    <StepFrame heading={stepHeading("Grow", 4)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.2fr) minmax(0,.8fr)", gap: 12, alignItems: "center" }}>
         <Card title="Path · first-time managers" sub="Activities ranked by what worked in your firm" pad={11}>
           <div className="ck-stack-v" style={{ gap: 9 }}>
