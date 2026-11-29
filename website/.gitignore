@@ -4,3 +4,7 @@ next-env.d.ts
 *.tsbuildinfo
 preview/dist/
 kit-gallery/dist/
+# test run output, rewritten on every run (tests/check_all.sh)
+tests/e2e-results.json
+tests/copy-lint-results.json
+tests/screenshots/

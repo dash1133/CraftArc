@@ -27,18 +27,18 @@ Six sections, in the final copy's order. The navbar links to each by its section
 
 | Section | id | What it shows | Image |
 |---|---|---|---|
-| 1. Hero | `top` | The security labels (SOC 2 · ISO 27001), the headline, the bridge line into the four parts, Book a Briefing and Watch the 60s Story | The 16:9 video slot (`#video`): a poster placeholder until the film exists. Watch the 60s Story and the play button open a lightbox. |
-| 2. Why now | `why-now` | Three paragraphs, each led by its opening sentence | One slot |
-| 3. What makes us distinctive | `distinctive` | Four use-case tabs (Professional Services, Global Teams, Mergers & Acquisitions, Fast Growth). Each box pairs every pain (quieter) with its solution (stronger, with a part tag in its corner) and closes with one outcome. | None, by design |
+| 1. Hero | `top` | Top to bottom: the security labels (SOC 2 · ISO 27001), the headline, the bridge line, the video, the four parts (Define, Assess, Plan, Grow with their lines), then Book a Briefing and Watch the 60s Story. Phones keep the same order. | The 16:9 video slot (`#video`), the centerpiece, at close to the content width: a poster placeholder until the film exists. Watch the 60s Story and the play button open a lightbox. At 1440 x 900 the headline, the bridge line and the top of the video are in the first screen. |
+| 2. Why now | `why-now` | Three equal columns on desktop, one per lead-in with its paragraph, stacked on phones | None (Dash, 29 Nov 2026) |
+| 3. What makes us distinctive | `distinctive` | Four use-case tabs (Professional Services, Global Teams, Mergers & Acquisitions, Fast Growth). In each tab the boxes are a horizontal slider, one slide per box. Each slide leads with its outcome, numbered 1 to 4 by its place in the tab, and every pain (quieter) and solution (stronger, with a part tag in its corner) of that box sits under it. The slider scrolls natively with snap points (touch swipe works), has Previous and Next buttons and a position count, answers the Left and Right arrow keys while the track has focus, and shows the next slide peeking in at the edge. The track takes the height of the slide in view. Opening a tab starts it at slide 1. | None, by design |
 | 4. Proof | `proof` (and `#setup`) | Context, what they tried, the CraftArc experience (seven points with line icons) and the commitment, on a dark band. The firm is never named. | None, by design |
 | 5. How it works | `how` | Define, Assess, Plan and Grow, each with its hero line and numbered steps (6, 7, 4 and 4) | One slot per step (21). On desktop a sticky panel beside the steps shows the active step's slot: it follows the step in view, a click on a step, or the panel's step buttons. On phones each slot sits under its step. |
-| 6. Trust | `trust` (and `#faq`) | "Built for trust, not automation." and five question-led answers | One slot |
+| 6. Trust | `trust` (and `#faq`) | "Built for trust, not automation." and the five questions as an accordion: each question is a button with a plus icon that opens its answer (the plus turns into an x). The first is open on arrival, and more than one can be open. | One slot, beside the accordion on desktop and above it on phones |
 
 The four parts share one neutral chip style and are told apart by name and a small icon (`PART_CHIP` and `PART_ICON` in `src/components/visuals/ui.tsx`). Status colors stay reserved for leadership data.
 
 ## Image slots
 
-`src/content/imageSlots.ts` lists all 24 slots: `hero-video`, `why-now`, `trust`, and `how-define-1` to `how-define-6`, `how-assess-1` to `how-assess-7`, `how-plan-1` to `how-plan-4`, `how-grow-1` to `how-grow-4`. Each entry has a stable id, its section, its aspect ratio (16:9 for the video, 4:3 for Why now and Trust, 16:10 for the steps) and a one-line brief of what the image should show, taken from the copy beside it. The file's header lists the rules every image follows (the agent is "CraftArc Agent", three rating levels, the masked sample competencies, never the client).
+`src/content/imageSlots.ts` lists all 23 slots: `hero-video`, `trust`, and `how-define-1` to `how-define-6`, `how-assess-1` to `how-assess-7`, `how-plan-1` to `how-plan-4`, `how-grow-1` to `how-grow-4`. Each entry has a stable id, its section, its aspect ratio (16:9 for the video, 4:3 for Trust, 16:10 for the steps) and a one-line brief of what the image should show, taken from the copy beside it. The file's header lists the rules every image follows (the agent is "CraftArc Agent", three rating levels, the masked sample competencies, never the client).
 
 An empty slot shows visitors a calm empty frame at its aspect ratio, with no text. It carries `data-placeholder`, so the launch check counts it. Add `?review` to the address to see each slot's id and brief on the frame.
 
@@ -88,7 +88,7 @@ python3 website/tests/launch_check.py
 
 It says READY only when all of these are done:
 
-1. **Fill the image slots** (24, see above), or decide which stay empty and remove their placeholder mark.
+1. **Fill the image slots** (23, see above), or decide which stay empty and remove their placeholder mark.
 2. **Supply the 60-second film.** Until then the video slot shows its poster placeholder.
 3. **Confirm ISO 27001.** Only SOC 2 Type 2 is confirmed. The hero's ISO 27001 label is marked until Dash confirms it (or it is removed).
 4. **Verify the ON Partners figure** ("94% of leaders say it's already changing the job") at source, record it in `docs/Claims_Ledger.md` (F01), and remove the placeholder mark in `WhyNowSection.tsx` (the `verify` field in `copy.ts`).
@@ -119,9 +119,7 @@ Every change follows the ordered checklist in `CLAUDE.md`. Run its automated ste
 bash website/tests/check_all.sh
 ```
 
-It runs ESLint and the static build, the build freshness check, the copy lint self-test and the copy lint, the 35 browser tests, the preview build and check, and the launch check. The browser tests serve `website/out` with a mock lead endpoint and cover: page health, the six sections in order, the navbar links, the hero (security labels, the four parts, both buttons), the video slot and its lightbox, Why now, the use-case tabs (click, arrow keys, Home and End, four boxes per tab with paired pains and solutions, tags and one outcome), the neutral part style, the draft badges, Proof and its `#setup` anchor, How it works (21 step slots with their ids, the sticky panel on click, on its buttons and on scroll, slots inline on phones), Trust and its `#faq` anchor, the image-slot registry, the briefing form (accessibility, validation, full payload, honeypot, double submit, server error and retry, network failure, email fallback, unconfigured form, scoring, attribution, `?briefing=open`), the footer against its snapshot and every footer link, the redirect pages, phone, tablet and desktop widths, review mode, and that the page never names the client or shows a price.
-
-The `recharts` package is still listed in `package.json` but no longer used by the page.
+It runs ESLint and the static build, the build freshness check, the copy lint self-test and the copy lint, the 39 browser tests, the preview build and check, and the launch check. The browser tests serve `website/out` with a mock lead endpoint and cover: page health, the six sections in order, the navbar links, the hero (security labels, the four parts, both buttons) and its order (the video after the bridge line and before the four parts, close to the content width, in the first desktop screen), the video slot and its lightbox, Why now (three columns, stacked on phones, no image), the use-case tabs (click, arrow keys, Home and End, four boxes per tab with paired pains and solutions, tags and one outcome), the slider in every tab (one slide per box, the numbered outcome on top, Next and Previous, arrow keys, Home and End, the tab order, scrolling, a tab switch resetting to slide 1, no sideways page scroll on a phone), the neutral part style, the draft badges, Proof and its `#setup` anchor, How it works (21 step slots with their ids, the sticky panel on click, on its buttons and on scroll, slots inline on phones), the Trust accordion (first open, open and close by click, Enter and Space, more than one open, `aria-expanded` and `aria-controls`, the image beside it) and its `#faq` anchor, the image-slot registry, the briefing form (accessibility, validation, full payload, honeypot, double submit, server error and retry, network failure, email fallback, unconfigured form, scoring, attribution, `?briefing=open`), the footer against its snapshot and every footer link, the redirect pages, phone, tablet and desktop widths, review mode, and that the page never names the client or shows a price.
 
 ## Hosting
 

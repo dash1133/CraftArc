@@ -38,7 +38,7 @@ GROUPS = [
         ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click and lead_submitted events the site already sends.", A),
     ]),
     ("Design", "The images for the page (the visual blend session).", [
-        ("Fill the 24 image slots", "Hero poster, Why now, Trust and one per How it works step. Each slot's id, aspect ratio and brief are in website/src/content/imageSlots.ts, and README explains how to add an image.", B),
+        ("Fill the 23 image slots", "Hero poster, Trust and one per How it works step. Each slot's id, aspect ratio and brief are in website/src/content/imageSlots.ts, and README explains how to add an image.", B),
     ]),
     ("Marketing and content", "Film, figures and reviews.", [
         ("Verify the ON Partners figure at source", "\"94% of leaders say it's already changing the job\". Search results support it (\"The Widening Gap\", May 2026), but the report could not be opened. Record the check in the claims ledger and remove the mark (ledger flag 19).", B),
@@ -57,8 +57,9 @@ GROUPS = [
 
 LIVE = [
     "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer unchanged.",
-    "Image slots: 24 calm empty frames with briefs, ready for the visuals. ?review shows each slot's id and brief.",
-    "Briefing form: accessible dialog with validation, attribution, lead scoring and email fallback to dash@craftarc.ai. 35 browser tests pass.",
+    "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
+    "Image slots: 23 calm empty frames with briefs, ready for the visuals. ?review shows each slot's id and brief.",
+    "Briefing form: accessible dialog with validation, attribution, lead scoring and email fallback to dash@craftarc.ai. 39 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 

@@ -86,7 +86,7 @@ await test("footer is the live footer, with links pointed at this page", async (
   await ctx.close();
 });
 
-await test("everything works: video lightbox, use-case tabs, How it works panel, briefing form", async () => {
+await test("everything works: video lightbox, use-case tabs and their slider, How it works panel, Trust accordion, briefing form", async () => {
   const { ctx, p, errors } = await open();
   await p.click('[data-cta="watch-pill"]');
   await p.waitForSelector("#story[open]");
@@ -95,9 +95,13 @@ await test("everything works: video lightbox, use-case tabs, How it works panel,
   await p.locator('#distinctive [role="tab"]').nth(2).click();
   assert(await p.locator("#panel-mergers-acquisitions").isVisible(), "Mergers & Acquisitions tab");
   assert((await p.locator("#panel-mergers-acquisitions [data-box]").count()) === 4, "four boxes");
+  await p.click("#panel-mergers-acquisitions [data-slide-next]");
+  await p.waitForFunction(() => document.querySelector("#panel-mergers-acquisitions [data-slider-root]").dataset.index === "1", null, { timeout: 3000 });
   await p.locator("#how-define-4").click();
   await p.waitForFunction(() => document.querySelector('[data-part="Define"]').dataset.activeStep === "how-define-4", null, { timeout: 3000 });
-  assert((await p.locator("[data-slot]").count()) >= 24, "image slots render");
+  assert((await p.locator("[data-slot]").count()) >= 23, "image slots render");
+  await p.click("#trust-q-1");
+  await p.waitForFunction(() => document.getElementById("trust-q-1").getAttribute("aria-expanded") === "true", null, { timeout: 3000 });
   await p.click('header [data-cta="header"]');
   await p.waitForSelector("#briefing[open]");
   await p.click("#bf-submit");

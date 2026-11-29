@@ -76,13 +76,13 @@ const body = [
   ].join("")),
   sec("1", "Hero", [
     kv("Security labels", H.security.join(" · ")),
-    `<h3 class="big">${esc(H.headline)}</h3>`, p(H.bridge),
+    `<h3 class="big">${esc(H.headline)}</h3>`, p(H.bridge), slotNote(slots("Hero")),
     `<ul>${C.PARTS.map((x) => `<li><strong>${esc(x.name)}:</strong> ${esc(x.line)}</li>`).join("")}</ul>`,
-    kv("Buttons", `${C.CTA.primary} · ${C.CTA.watch}`), slotNote(slots("Hero")),
+    kv("Buttons", `${C.CTA.primary} · ${C.CTA.watch}`),
   ].join("")),
-  sec("2", W.title, W.items.map((x) => lead(x.lead, x.body)).join("") + slotNote(slots("Why now"))),
+  sec("2", W.title, W.items.map((x) => lead(x.lead, x.body)).join("")),
   sec("3", D.title, D.tabs.map((t) => `<h3>${esc(t.name)}${t.status === "draft" ? ' <span class="tag">Draft</span>' : ""}</h3>` +
-    t.boxes.map((b, i) => `<div class="box"><p class="label">Box ${i + 1}</p>${b.pairs.map((x) => `<p><span class="k">Pain</span> ${esc(x.pain)}</p><p><span class="k">Solution [${esc(x.tags.join(", "))}]</span> ${esc(x.solution)}</p>`).join("")}<p class="out"><span class="k">Outcome</span> ${esc(b.outcome)}</p></div>`).join("")).join("")),
+    t.boxes.map((b, i) => `<div class="box"><p class="label">Slide ${i + 1}</p><p class="out"><span class="k">Outcome ${i + 1}</span> ${esc(b.outcome)}</p>${b.pairs.map((x) => `<p><span class="k">Pain</span> ${esc(x.pain)}</p><p><span class="k">Solution [${esc(x.tags.join(", "))}]</span> ${esc(x.solution)}</p>`).join("")}</div>`).join("")).join("")),
   sec("4", PR.title, [
     lead(PR.context.lead, PR.context.body), lead(PR.tried.lead, PR.tried.body),
     `<p><strong>${esc(PR.experience.lead)}</strong></p><ul>${PR.experience.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`,

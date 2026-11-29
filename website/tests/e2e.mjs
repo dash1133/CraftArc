@@ -153,6 +153,42 @@ await test("hero: security labels, headline, bridge line, the four parts, and bo
   await ctx.close();
 });
 
+await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, the four parts, then the buttons, on desktop and phone", async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { ctx, page } = await openPage({ viewport });
+    const h = await page.evaluate(() => {
+      const top = document.getElementById("top");
+      const els = {
+        labels: top.querySelector("p"), h1: top.querySelector("h1"), bridge: top.querySelector("h1 + p"),
+        video: document.getElementById("video"), parts: top.querySelector('ul[aria-label="The four parts"]'), buttons: top.querySelector('[data-cta="hero"]'),
+      };
+      const names = Object.keys(els);
+      const domOrder = names.every((k, i) => i === 0 || (els[names[i - 1]].compareDocumentPosition(els[k]) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const r = Object.fromEntries(names.map((k) => [k, els[k].getBoundingClientRect()]));
+      const frame = r.video; // the video's frame, around the 16:9 slot
+      const content = top.firstElementChild.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(top.firstElementChild).paddingLeft);
+      return {
+        domOrder, video: top.contains(els.video),
+        y: names.map((k) => [k, Math.round(r[k].top), Math.round(r[k].bottom)]),
+        frameW: frame.width, contentW: content.width - 2 * pad, h1Top: r.h1.top, bridgeBottom: r.bridge.bottom, videoTop: r.video.top,
+      };
+    });
+    const at = `at ${viewport.width}px`;
+    assert(h.video, `the video slot sits inside the hero ${at}`);
+    assert(h.domOrder, `DOM order labels, h1, bridge, video, parts, buttons ${at}`);
+    for (let i = 1; i < h.y.length; i++) {
+      assert(h.y[i][1] >= h.y[i - 1][2] - 1, `${h.y[i][0]} sits under ${h.y[i - 1][0]} ${at} (${JSON.stringify(h.y)})`);
+    }
+    assert(h.frameW >= h.contentW * 0.97, `the video is close to the content width ${at} (${Math.round(h.frameW)} of ${Math.round(h.contentW)}px)`);
+    if (viewport.width === 1440) {
+      assert(h.h1Top > 64 && h.bridgeBottom < 900 && h.videoTop < 900 - 140, `headline, bridge line and the top of the video in the first screen (video at ${Math.round(h.videoTop)}px)`);
+      await page.screenshot({ path: path.join(SHOTS, "hero-first-screen.png") });
+    }
+    await ctx.close();
+  }
+});
+
 await test("hero video slot: 16:9 poster placeholder, Watch the 60s Story and the play button open the lightbox", async () => {
   const { ctx, page } = await openPage();
   const slot = page.locator('#video [data-slot="hero-video"]').first();
@@ -175,17 +211,30 @@ await test("hero video slot: 16:9 poster placeholder, Watch the 60s Story and th
   await ctx.close();
 });
 
-await test("why now: three paragraphs led by their opening lines, the ON Partners figure marked, one image slot", async () => {
-  const { ctx, page } = await openPage();
-  const leads = await page.$$eval("#why-now h3", (els) => els.map((e) => e.textContent.trim()));
-  eq(leads.join(" | "), "Your own leaders are asking for it. | Leadership in the AI era. | The hidden cost of inaction.", "leads");
-  eq((await page.textContent("#why-now [data-placeholder]:not([data-slot])")).trim(),
+await test("why now: three equal columns on desktop, stacked on phones, led by their opening lines, the ON Partners figure marked, no image", async () => {
+  const cols = (page) => page.$$eval("#why-now [data-column]", (els) => els.map((e) => {
+    const r = e.getBoundingClientRect();
+    return { lead: e.querySelector("h3").textContent.trim(), body: e.querySelector("p").textContent.trim(), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) };
+  }));
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const c = await cols(page);
+  eq(c.map((x) => x.lead).join(" | "), "Your own leaders are asking for it. | Leadership in the AI era. | The hidden cost of inaction.", "one column per lead-in, in order");
+  assert(c.every((x) => x.body.length > 100), "each column has its paragraph");
+  assert(c.every((x) => x.y === c[0].y), `columns side by side (${c.map((x) => x.y).join(", ")})`);
+  assert(c[0].x < c[1].x && c[1].x < c[2].x, "left to right");
+  assert(Math.max(...c.map((x) => x.w)) - Math.min(...c.map((x) => x.w)) <= 2, `equal widths (${c.map((x) => x.w).join(", ")})`);
+  eq((await page.textContent("#why-now [data-placeholder]")).trim(),
     "94% of leaders say it's already changing the job (ON Partners, 2026 leadership report).", "figure marked until verified at source");
-  eq(await page.locator('#why-now [data-slot="why-now"]').count(), 1, "one image slot");
+  eq(await page.locator("#why-now [data-slot], #why-now img").count(), 0, "no image in Why now");
+  await page.locator("#why-now").screenshot({ path: path.join(SHOTS, "why-now-desktop.png") });
   await ctx.close();
+  const phone = await openPage({ viewport: { width: 390, height: 844 } });
+  const p = await cols(phone.page);
+  assert(p.every((x) => x.x === p[0].x) && p[0].y < p[1].y && p[1].y < p[2].y, "stacked on phones");
+  await phone.ctx.close();
 });
 
-await test("what makes us distinctive: four tabs, click and arrow keys, each tab shows four boxes of pains, solutions, tags and one outcome", async () => {
+await test("what makes us distinctive: four tabs, click and arrow keys, each tab shows four boxes (slides) of pains, solutions, tags and one outcome", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   const tabs = page.locator('#distinctive [role="tab"]');
   eq(await tabs.count(), 4, "four tabs");
@@ -223,6 +272,149 @@ await test("what makes us distinctive: four tabs, click and arrow keys, each tab
   eq(await tabs.nth(3).getAttribute("aria-selected"), "true", "End goes to the last tab");
   const tagSets = await page.$$eval('#distinctive [data-tag]', (els) => els.map((e) => e.dataset.tag));
   assert(tagSets.every((t) => ["Define", "Assess", "Plan", "Grow"].includes(t)), "tags are the four parts");
+  await ctx.close();
+});
+
+// The slider in each tab (Dash, 29 Nov 2026): one slide per box, the outcome numbered at the top.
+const sliderState = (page, id) => page.evaluate((tab) => {
+  const track = document.getElementById(`outcomes-${tab}`);
+  const root = track.closest("[data-slider-root]");
+  const pos = root.querySelector("[data-slide-pos]");
+  return {
+    index: Number(root.dataset.index), left: Math.round(track.scrollLeft),
+    pos: getComputedStyle(pos, "::before").content,
+    prev: root.querySelector("[data-slide-prev]").getAttribute("aria-disabled"),
+    next: root.querySelector("[data-slide-next]").getAttribute("aria-disabled"),
+  };
+}, id);
+// Waits until slide i is the active one and the track has come to rest on it.
+const sliderAt = (page, id, i) => page.waitForFunction(([tab, n]) => {
+  const track = document.getElementById(`outcomes-${tab}`);
+  const s = [...track.children];
+  const want = Math.min(s[n].offsetLeft - s[0].offsetLeft, track.scrollWidth - track.clientWidth);
+  return Number(track.closest("[data-slider-root]").dataset.index) === n && Math.abs(track.scrollLeft - want) < 2;
+}, [id, i], { timeout: 4000 });
+
+await test("distinctive slider: one slide per box in every tab, each led by its numbered outcome with its pairs under it, the next slide peeking in", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  for (const id of Object.keys(PAIRS)) {
+    await page.locator(`#tab-${id}`).click();
+    await sliderAt(page, id, 0);
+    const slides = await page.$$eval(`#outcomes-${id} > li`, (els) => els.map((li) => {
+      const card = li.firstElementChild;
+      const head = card.firstElementChild;
+      const badge = head.querySelector(".step-n");
+      const hb = head.getBoundingClientRect();
+      const pairs = [...li.querySelectorAll("[data-pair]")];
+      return {
+        box: li.hasAttribute("data-box"), n: badge && badge.dataset.n, shown: badge && getComputedStyle(badge, "::before").content,
+        outcomeFirst: head.hasAttribute("data-outcome") && !!head.querySelector("h3"),
+        pairsUnder: pairs.length > 0 && pairs.every((p) => p.getBoundingClientRect().top >= hb.bottom - 1),
+        pairs: pairs.length, tagged: [...li.querySelectorAll("[data-solution]")].every((s) => s.querySelector("[data-tag]")),
+      };
+    }));
+    eq(slides.length, PAIRS[id].length, `${id}: one slide per box`);
+    assert(slides.every((s) => s.box), `${id}: every slide is a box`);
+    eq(slides.map((s) => s.n).join(","), slides.map((_, j) => j + 1).join(","), `${id}: outcomes numbered by their place in the tab`);
+    eq(slides.map((s) => s.shown).join(","), slides.map((_, j) => `"${j + 1}"`).join(","), `${id}: the number shows on each badge`);
+    assert(slides.every((s) => s.outcomeFirst && s.pairsUnder), `${id}: the outcome leads each slide, with the pairs under it`);
+    eq(slides.map((s) => s.pairs).join(","), PAIRS[id].join(","), `${id}: all of a box's pairs are on its slide`);
+    assert(slides.every((s) => s.tagged), `${id}: every solution keeps its corner tag`);
+    const st = await sliderState(page, id);
+    eq(st.pos, `"1 / ${PAIRS[id].length}"`, `${id}: the position count starts at 1`);
+    eq(`${st.prev},${st.next}`, "true,false", `${id}: at slide 1 only Next is active`);
+    const peek = await page.evaluate((tab) => {
+      const track = document.getElementById(`outcomes-${tab}`).getBoundingClientRect();
+      const second = document.querySelector(`#outcomes-${tab} > li:nth-child(2)`).getBoundingClientRect();
+      return { visible: Math.round(track.right - second.left), width: Math.round(second.width) };
+    }, id);
+    assert(peek.visible >= 60 && peek.visible < peek.width / 2, `${id}: the next slide peeks in at the edge (${peek.visible}px of ${peek.width}px)`);
+  }
+  await ctx.close();
+});
+
+await test("distinctive slider: Next and Previous move one slide, arrow keys work on the focused track, the count follows, and a tab switch resets to slide 1", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const id = "professional-services";
+  const root = `#panel-${id} [data-slider-root]`;
+  eq(await page.getAttribute(`${root} [data-slide-next]`, "aria-label"), "Next outcome", "Next button label");
+  eq(await page.getAttribute(`${root} [data-slide-prev]`, "aria-label"), "Previous outcome", "Previous button label");
+  eq(await page.getAttribute(`${root} [data-slide-next]`, "aria-controls"), `outcomes-${id}`, "the buttons control the track");
+  await page.click(`${root} [data-slide-next]`);
+  await sliderAt(page, id, 1);
+  eq((await sliderState(page, id)).pos, '"2 / 4"', "Next moves to slide 2");
+  await page.click(`${root} [data-slide-next]`);
+  await sliderAt(page, id, 2);
+  await page.click(`${root} [data-slide-prev]`);
+  await sliderAt(page, id, 1);
+  eq((await sliderState(page, id)).pos, '"2 / 4"', "Previous moves back one slide");
+  await page.focus(`#outcomes-${id}`);
+  await page.keyboard.press("ArrowRight");
+  await sliderAt(page, id, 2);
+  await page.keyboard.press("ArrowRight");
+  await sliderAt(page, id, 3);
+  let st = await sliderState(page, id);
+  eq(st.pos, '"4 / 4"', "ArrowRight reaches the last slide");
+  eq(`${st.prev},${st.next}`, "false,true", "at the last slide only Previous is active");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(300);
+  eq((await sliderState(page, id)).index, 3, "ArrowRight stops at the last slide");
+  await page.keyboard.press("ArrowLeft");
+  await sliderAt(page, id, 2);
+  await page.keyboard.press("Home");
+  await sliderAt(page, id, 0);
+  await page.keyboard.press("End");
+  await sliderAt(page, id, 3);
+  // Scrolling the track, as a swipe does, moves the count too.
+  await page.evaluate((tab) => { const t = document.getElementById(`outcomes-${tab}`); const s = [...t.children]; t.scrollTo({ left: s[1].offsetLeft - s[0].offsetLeft, behavior: "instant" }); }, id);
+  await sliderAt(page, id, 1);
+  // Tab order: tab, then Previous and Next, then the track.
+  await page.focus(`#tab-${id}`);
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-prev")), true, "Previous follows the tab in the tab order");
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-next")), true, "then Next");
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.id), `outcomes-${id}`, "then the track");
+  await page.click(`${root} [data-slide-next]`);
+  await sliderAt(page, id, 2);
+  await page.locator(`#panel-${id}`).screenshot({ path: path.join(SHOTS, "distinctive-slider-desktop.png") });
+  await page.click("#tab-global-teams");
+  await sliderAt(page, "global-teams", 0);
+  await page.click("#panel-global-teams [data-slide-next]");
+  await sliderAt(page, "global-teams", 1);
+  await page.click(`#tab-${id}`);
+  await sliderAt(page, id, 0);
+  st = await sliderState(page, id);
+  eq(`${st.index},${st.left},${st.pos}`, '0,0,"1 / 4"', "switching back to a tab starts it at slide 1");
+  await page.click("#tab-global-teams");
+  await sliderAt(page, "global-teams", 0);
+  eq((await sliderState(page, "global-teams")).left, 0, "and the other tab starts at slide 1 too");
+  await ctx.close();
+});
+
+await test("distinctive slider on a phone: the track scrolls sideways inside itself, never the page, and the slide in view sets the height", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
+  const id = "global-teams";
+  await page.click(`#tab-${id}`);
+  await page.locator(`#outcomes-${id}`).scrollIntoViewIfNeeded();
+  const fit = () => page.evaluate((tab) => {
+    const t = document.getElementById(`outcomes-${tab}`);
+    const li = t.children[Number(t.closest("[data-slider-root]").dataset.index)];
+    return Math.abs(t.getBoundingClientRect().height - (li.getBoundingClientRect().height + 24)) < 3;
+  }, id);
+  await page.waitForTimeout(450);
+  assert(await fit(), "the track is as tall as slide 1");
+  for (let i = 1; i < PAIRS[id].length; i++) {
+    await page.click(`#panel-${id} [data-slide-next]`);
+    await sliderAt(page, id, i);
+    eq(await page.evaluate(() => document.documentElement.scrollWidth), 390, `no sideways page scroll at slide ${i + 1}`);
+  }
+  await page.waitForTimeout(450);
+  assert(await fit(), "the track is as tall as the last slide");
+  const card = await page.locator(`#outcomes-${id} > li:last-child`).boundingBox();
+  assert(card.x >= 0 && card.x + card.width <= 390, "the last slide fits the screen");
+  await page.locator(`#panel-${id}`).screenshot({ path: path.join(SHOTS, "distinctive-slider-phone.png") });
   await ctx.close();
 });
 
@@ -331,20 +523,57 @@ await test("how it works on a phone: each step shows its own slot under its text
   await ctx.close();
 });
 
-await test("trust: the headline, five question-led answers, one image slot and the #faq anchor", async () => {
-  const { ctx, page } = await openPage();
+await test("trust: the headline, the five questions as an accordion (first open, more than one open, aria-expanded), one image slot beside it and the #faq anchor", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq((await page.textContent("#trust h2")).trim(), "Built for trust, not automation.", "headline");
-  const qs = await page.$$eval("#trust dt", (els) => els.map((e) => e.textContent.trim()));
-  eq(qs.join(" | "), "Who makes the call? | Is it fair? | Where does our data go? | What happens to what I say? | Will people know AI is involved?", "questions");
-  assert((await page.textContent("#trust dd")).startsWith("People do, always."), "people make the call");
+  const rows = await page.$$eval("#trust [data-qa] h3 > button", (els) => els.map((b) => {
+    const panel = document.getElementById(b.getAttribute("aria-controls"));
+    return { q: b.textContent.trim(), type: b.type, expanded: b.getAttribute("aria-expanded"), icon: !!b.querySelector("svg"),
+      panel: !!panel, labelled: panel && panel.getAttribute("aria-labelledby") === b.id, answer: panel ? panel.textContent.trim() : "" };
+  }));
+  eq(rows.map((r) => r.q).join(" | "), "Who makes the call? | Is it fair? | Where does our data go? | What happens to what I say? | Will people know AI is involved?", "five questions, in order, each a button");
+  assert(rows.every((r) => r.type === "button" && r.icon && r.panel && r.labelled), "real buttons with a plus icon, aria-controls their answer, which is labelled by its question");
+  assert(rows.every((r) => r.answer.length > 150), "every answer is on the page, open or closed");
+  assert(rows[0].answer.startsWith("People do, always."), "people make the call");
+  eq(rows.map((r) => r.expanded).join(","), "true,false,false,false,false", "the first question is open on arrival");
+  const answerShown = (i) => page.locator(`#trust-a-${i}`).isVisible();
+  const iconTurned = (i) => page.locator(`#trust-q-${i} > span[aria-hidden="true"]`).evaluate((e) => {
+    const s = getComputedStyle(e);
+    return (s.rotate && s.rotate !== "none" && s.rotate !== "0deg") || s.transform !== "none";
+  });
+  assert(await answerShown(0) && !(await answerShown(1)), "only the first answer shows at first");
+  assert(await iconTurned(0) && !(await iconTurned(1)), "the open question's plus turns into an x");
+  await page.click("#trust-q-1");
+  await page.waitForTimeout(450);
+  eq(await page.getAttribute("#trust-q-1", "aria-expanded"), "true", "a click opens a question");
+  assert(await answerShown(1) && await answerShown(0), "more than one answer can be open");
+  await page.click("#trust-q-0");
+  await page.waitForTimeout(450);
+  eq(await page.getAttribute("#trust-q-0", "aria-expanded"), "false", "a second click closes it");
+  assert(!(await answerShown(0)), "the closed answer is hidden");
+  await page.focus("#trust-q-3");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(450);
+  eq(await page.getAttribute("#trust-q-3", "aria-expanded"), "true", "Enter opens a question");
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(450);
+  eq(await page.getAttribute("#trust-q-3", "aria-expanded"), "false", "Space closes it");
   eq(await page.locator('#trust [data-slot="trust"]').count(), 1, "one image slot");
+  const [img, acc] = await Promise.all([page.locator('#trust [data-slot="trust"]').boundingBox(), page.locator("#trust [data-accordion]").boundingBox()]);
+  assert(img.x + img.width <= acc.x && img.y < acc.y + acc.height, "the image sits beside the accordion on desktop");
   eq(await page.locator("#trust #faq").count(), 1, "#faq anchor (footer FAQ link)");
+  await page.locator("#trust").screenshot({ path: path.join(SHOTS, "trust-desktop.png") });
   await ctx.close();
+  const phone = await openPage({ viewport: { width: 390, height: 844 } });
+  const [pi, pa] = await Promise.all([phone.page.locator('#trust [data-slot="trust"]').boundingBox(), phone.page.locator("#trust [data-accordion]").boundingBox()]);
+  assert(pi.y + pi.height <= pa.y && Math.abs(pi.x - pa.x) < 2, "on phones the image stacks above the accordion");
+  await phone.ctx.close();
 });
 
 await test("image slots: every registry slot is on the page, empty slots are calm frames with no visitor text", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  eq(SLOT_IDS.length, 24, "24 slots: hero, why now, trust and 21 steps");
+  eq(SLOT_IDS.length, 23, "23 slots: hero, trust and 21 steps (Why now has no image since issue 018)");
+  assert(!SLOT_IDS.includes("why-now"), "no why-now slot in the registry");
   for (const id of SLOT_IDS) assert((await page.locator(`[data-slot="${id}"]`).count()) >= 1, `${id} on the page`);
   const empty = await page.$$eval("[data-slot][data-placeholder]", (els) => els.map((e) => {
     const copy = e.cloneNode(true);
@@ -621,8 +850,8 @@ await test("review mode: visitors see no labels, ?review shows every badge and e
   for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Placeholder: the 60-second film plays here when it is ready"]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
-  const slotBadge = await visible(rv.page, '#why-now [data-slot="why-now"] .ph-badge');
-  assert(slotBadge.length === 1 && slotBadge[0].includes("why-now") && slotBadge[0].includes("Leaders asking"), `slot id and brief shown (${slotBadge[0]})`);
+  const slotBadge = await visible(rv.page, '#trust [data-slot="trust"] .ph-badge');
+  assert(slotBadge.length === 1 && slotBadge[0].includes("trust") && slotBadge[0].includes("approving an assessment"), `slot id and brief shown (${slotBadge[0]})`);
   await rv.page.locator('#distinctive [role="tab"]').nth(3).click();
   assert(await rv.page.locator("#panel-fast-growth .ph-badge").isVisible(), "Fast Growth note shown");
   await rv.page.screenshot({ path: path.join(SHOTS, "review-mode.png") });
