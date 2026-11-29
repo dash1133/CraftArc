@@ -14,26 +14,26 @@ type Msg =
   | { at: number; kind: "quotes" };
 
 const MSGS: Msg[] = [
-  { at: 0, kind: "agent", text: "Let’s start with Project Harbor. What was your role in the deal?" },
-  { at: 2400, kind: "user", text: "I pushed back on the lender terms, and we repriced the deal before signing." },
-  { at: 5000, kind: "agent", text: "That is evidence for Underwriting Discipline, under Investment Judgment. I have noted it.", chip: "Noted · Investment Judgment" },
-  { at: 7900, kind: "user", text: "What does it mean to be at target on that skill?" },
-  { at: 10000, kind: "agent", text: "For your role as Managing Director, the target is Distinctive. You hold every deal to its downside case, and colleagues bring you their cases to test." },
-  { at: 13400, kind: "user", text: "What do you really mean by holding a deal to its downside case?" },
-  { at: 15600, kind: "lookup" },
-  { at: 17400, kind: "quotes" },
-  { at: 21200, kind: "agent", text: "For anything more, you can always reach out to HR." },
+  { at: 0, kind: "agent", text: "In Project Harbor, could you highlight your role in underwriting?" },
+  { at: 2600, kind: "user", text: "Yes. I pushed back on the lender terms, and we repriced the deal before signing." },
+  { at: 5200, kind: "agent", text: "Can you describe the specific terms, and what you did to reprice the deal?" },
+  { at: 8000, kind: "user", text: "I will answer that, but first, what is expected of me in my role, as far as underwriting is concerned?" },
+  { at: 10800, kind: "agent", text: "For your role as Managing Director, the bar is high: the target is to be Distinctive. You hold every deal to its downside case, and colleagues bring you their cases to test." },
+  { at: 14600, kind: "user", text: "What do you really mean by holding a deal to its downside case?" },
+  { at: 16800, kind: "lookup" },
+  { at: 18600, kind: "quotes" },
+  { at: 22400, kind: "agent", text: "For anything more, you can always reach out to HR." },
 ];
-const PERIOD = 26000;
+const PERIOD = 27500;
 
 function orbAt(t: number): OrbState {
-  if ((t >= 2400 && t < 4800) || (t >= 7900 && t < 9800) || (t >= 13400 && t < 15400)) return "listening";
-  if (t >= 15600 && t < 17400) return "thinking";
+  if ((t >= 2600 && t < 5000) || (t >= 8000 && t < 10600) || (t >= 14600 && t < 16600)) return "listening";
+  if (t >= 16800 && t < 18600) return "thinking";
   return "speaking";
 }
 
 export function DefineStep3() {
-  const { ref, t } = useLoopClock(PERIOD, 20500);
+  const { ref, t } = useLoopClock(PERIOD, 21800);
   const shown = MSGS.filter((m) => m.at <= t);
   return (
     <div ref={ref} style={{ width: "100%", height: "100%" }}>
