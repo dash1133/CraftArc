@@ -1,0 +1,1062 @@
+<title>ARC Visual Blend</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@500;600&display=swap">
+<style>
+/* Layout: a working board. A narrow reading column for the argument, full-width app canvases (1200px, scaled to fit) for the blended views.
+   Single light theme on purpose: the product is light, and this board shows the product's own look. */
+:root {
+  color-scheme: light;
+  /* Assess base (sampled from the Spotlight FY26 screens: Tailwind v4 palette plus the app blue) */
+  --blue: #245de5; --blue-50: #eff6ff; --blue-tag: #e8f2ff; --blue-700: #0045d1; --blue-line: #bfd3fb;
+  --navy: #1c2a4c;
+  --ink: #1d293d; --ink-2: #314158; --muted: #62748e; --faint: #90a1b9;
+  --line: #e2e8f0; --line-2: #cad5e2; --surface: #ffffff; --wash: #f8fafc; --band: #f1f5f9; --sky: #f0f9ff;
+  /* Leadership status (reserved): above / at / below target, plus urgent */
+  --above: #008236; --above-bg: #dcfce7; --above-50: #f0fdf4;
+  --at: #245de5; --at-bg: #eaf2fe;
+  --below: #e17100; --below-ink: #bb4d00; --below-bg: #fef3c6;
+  --risk: #c10007; --risk-bg: #ffe2e2;
+  --notice: #ffedd4;
+  /* Rating marks (from the Development Plan): the standard, the person, the next role */
+  --std: #7715d3; --std-bg: #f3e8ff;
+  /* Amber ramp for "share below target" (sequential, one hue) */
+  --h0: #f8fafc; --h1: #fffbeb; --h2: #fef3c6; --h3: #fee685; --h4: #ffb900; --h5: #e17100;
+  /* Type */
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mark: "Jost", "Futura", "Avenir Next", var(--font);
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-xl: 14px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 10px 30px rgba(15, 23, 42, .07);
+}
+* { box-sizing: border-box; }
+body { background: var(--wash); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1260px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 72px; }
+h1, h2, h3, h4 { margin: 0; color: var(--ink); text-wrap: balance; }
+p { margin: 0; }
+.tnum { font-variant-numeric: tabular-nums; }
+.caps { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- board chrome ---------- */
+.board-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 10px max(16px, env(safe-area-inset-left, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: #fff; }
+.board-top-in { max-width: 1228px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.board-top nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.board-top nav a { color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 500; padding: 5px 9px; border-radius: var(--r-sm); }
+.board-top nav a:hover, .board-top nav a:focus-visible { background: var(--blue-50); color: var(--blue); outline: none; }
+.intro { padding-block: 44px 8px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.intro h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+.intro .lede { margin-top: 12px; color: var(--ink-2); font-size: 16px; max-width: 62ch; }
+.stamp { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--below-ink); background: var(--below-bg); border-radius: 999px; padding: 4px 11px; margin-bottom: 14px; }
+.rules { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 18px; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.rules b { color: var(--ink); }
+section.part { padding-top: 56px; scroll-margin-top: 64px; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 20px; max-width: 76ch; }
+.sec-head .k { font-size: 12.5px; font-weight: 600; color: var(--blue); letter-spacing: .04em; }
+.sec-head h2 { font-size: 24px; line-height: 1.25; font-weight: 700; }
+.sec-head p { color: var(--ink-2); }
+.grid { display: grid; gap: 16px; }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tile { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; min-width: 0; }
+.tile h3 { font-size: 15px; font-weight: 600; }
+.tile .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.tile.base { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-50); }
+.kv { margin-top: 12px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.kv .lab { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.kv .lab.keep { color: var(--above); }
+.kv .lab.change { color: var(--below-ink); }
+.kv ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; }
+.note { font-size: 13px; color: var(--muted); }
+
+/* swatches */
+.sw { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; }
+.sw i { display: block; width: 44px; height: 44px; border-radius: var(--r); border: 1px solid rgba(15,23,42,.08); }
+.sw b { display: block; font-size: 13.5px; font-weight: 600; }
+.sw span { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.swatches { display: grid; gap: 12px; }
+.type-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.type-row:last-child { border-bottom: 0; }
+.type-row .spec { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- product primitives (shared by every view) ---------- */
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.done { background: var(--above-50); color: var(--above); }
+.pill.done2 { background: var(--above-bg); color: var(--above); }
+.pill.req { background: var(--risk-bg); color: var(--risk); }
+.pill.prog { background: var(--blue-50); color: var(--blue); }
+.pill.risk { background: var(--below-bg); color: var(--below-ink); }
+.pill.off { background: var(--band); color: var(--muted); }
+.pill.dev { background: #fff; color: var(--ink-2); border: 1px dashed var(--line-2); }
+.pill svg.i { width: 13px; height: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+.chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tag-ev { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; border-radius: var(--r-sm); padding: 3px 6px; }
+.tag-ev svg.i { width: 12px; height: 12px; }
+.ev-seen { background: var(--above-50); color: var(--above); }
+.ev-heard { background: var(--blue-tag); color: var(--blue-700); }
+.ev-op { background: var(--band); color: var(--muted); }
+.lvl { display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border-radius: var(--r-sm); padding: 5px 9px; }
+.lvl.rs { background: var(--above-bg); color: var(--above); }
+.lvl.dc { background: var(--at-bg); color: var(--blue-700); }
+.lvl.ri { background: var(--below-bg); color: var(--below-ink); }
+.lvl.ne { background: #fff; color: var(--muted); border: 1px dashed var(--line-2); }
+.btn { display: inline-flex; align-items: center; gap: 7px; font: 600 13.5px/1 var(--font); border-radius: var(--r); padding: 9px 14px; border: 1px solid transparent; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.ghost { background: #fff; color: var(--ink-2); border-color: var(--line); }
+.btn.soft { background: var(--blue-50); color: var(--blue); }
+
+/* rating scale: the signature */
+.rs { display: grid; gap: 4px; min-width: 0; }
+.rs-marks, .rs-track, .rs-nums { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+.rs-marks { height: 15px; align-items: end; }
+.rs-marks > span { display: flex; justify-content: center; gap: 5px; }
+.rs-marks svg { width: 12px; height: 12px; display: block; }
+.rs-track > span { height: 6px; border-radius: 3px; background: var(--line); }
+.rs-track > span.on { background: var(--blue); }
+.rs-track > span.on.rs-good { background: var(--above); }
+.rs-track > span.gap { background: repeating-linear-gradient(90deg, var(--below) 0 5px, transparent 5px 9px); box-shadow: inset 0 0 0 1px var(--below-bg); }
+.rs-nums { font-size: 10.5px; color: var(--muted); text-align: center; font-weight: 500; }
+.rs.big .rs-track > span { height: 8px; border-radius: 4px; }
+.rs.big .rs-marks { height: 20px; }
+.rs.big .rs-marks svg { width: 15px; height: 15px; }
+.rs.big .rs-nums { font-size: 12px; }
+
+/* voice circle */
+.vc { --d: 40px; position: relative; width: var(--d); height: var(--d); border-radius: 50%; background: var(--blue); display: grid; place-items: center; flex: none; }
+.vc .bars { display: flex; align-items: center; gap: calc(var(--d) * .06); height: 44%; }
+.vc .bars i { display: block; width: calc(var(--d) * .055); min-width: 2px; height: 100%; border-radius: 2px; background: #fff; transform-origin: center; }
+.vc .bars i:nth-child(1), .vc .bars i:nth-child(5) { transform: scaleY(.35); }
+.vc .bars i:nth-child(2), .vc .bars i:nth-child(4) { transform: scaleY(.7); }
+.vc.listen { background: #fff; box-shadow: inset 0 0 0 2px var(--blue); }
+.vc.listen .bars i { background: var(--blue); }
+.vc.think { background: var(--blue-50); }
+.vc.think::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2.5px solid transparent; border-top-color: var(--blue); border-right-color: var(--blue); }
+.vc.think .bars i { background: var(--blue); opacity: .5; transform: scaleY(.3); }
+.vc.speak::before { content: ""; position: absolute; inset: calc(var(--d) * -.16); border-radius: 50%; background: rgba(36, 93, 229, .14); }
+.vc.speak::after { content: ""; position: absolute; inset: calc(var(--d) * -.32); border-radius: 50%; background: rgba(36, 93, 229, .07); }
+.vc .bars { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .vc.speak .bars i { animation: talk 1.1s ease-in-out infinite; }
+  .vc.speak .bars i:nth-child(2) { animation-delay: -.25s; } .vc.speak .bars i:nth-child(3) { animation-delay: -.5s; }
+  .vc.speak .bars i:nth-child(4) { animation-delay: -.7s; } .vc.speak .bars i:nth-child(5) { animation-delay: -.9s; }
+  .vc.listen .bars i { animation: hear 1.6s ease-in-out infinite; }
+  .vc.listen .bars i:nth-child(2) { animation-delay: -.3s; } .vc.listen .bars i:nth-child(3) { animation-delay: -.6s; }
+  .vc.listen .bars i:nth-child(4) { animation-delay: -.9s; } .vc.listen .bars i:nth-child(5) { animation-delay: -1.2s; }
+  .vc.speak::before { animation: halo 2.2s ease-in-out infinite; }
+  .vc.think::after { animation: spin 1s linear infinite; }
+}
+@keyframes talk { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@keyframes hear { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(.6); } }
+@keyframes halo { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .6; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- app canvas ---------- */
+.fit { width: 100%; overflow-x: auto; overflow-y: hidden; border-radius: var(--r-xl); }
+.fit .sizer { position: relative; }
+.fit .sizer > .app { transform-origin: top left; position: absolute; top: 0; left: 0; }
+.fit:not(.scaled) .sizer > .app { position: static; }
+.fit-hint { display: none; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 700px) { .fit-hint { display: block; } }
+.view-cap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.view-cap h3 { font-size: 16px; font-weight: 600; }
+.badge-sample { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 9px; background: #fff; }
+.app { width: 1200px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow); font-size: 14px; line-height: 1.5; color: var(--ink); }
+.app-top { height: 62px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.lockup { display: flex; align-items: center; gap: 9px; }
+.lockup .mk { width: 36px; height: 36px; border-radius: 9px; background: #1e56e7; display: grid; place-items: center; }
+.lockup .mk svg { width: 22px; height: 22px; }
+.lockup .wm { display: grid; line-height: 1; gap: 4px; }
+.lockup .wm b { font: 600 14.5px/1 var(--mark); letter-spacing: .13em; color: #363638; }
+.lockup .wm b em { font-style: normal; color: #f08a24; }
+.lockup .wm span { font: 500 6.6px/1 var(--mark); letter-spacing: .21em; color: #5a6b8c; text-transform: uppercase; }
+.vsep { width: 1px; height: 30px; background: var(--line); }
+.icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r); background: var(--band); color: var(--ink-2); }
+.crumbs { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14.5px; }
+.crumbs svg.i { width: 13px; height: 13px; color: var(--faint); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.bell { position: relative; color: var(--ink-2); }
+.bell::after { content: ""; position: absolute; top: -1px; right: -1px; width: 7px; height: 7px; border-radius: 50%; background: #fb2c36; border: 1.5px solid #fff; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.who .nm { display: grid; line-height: 1.2; } .who .nm b { font-size: 13.5px; font-weight: 600; } .who .nm span { font-size: 12px; color: var(--muted); }
+.app-sub { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.app-sub .back { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r); color: var(--ink-2); }
+.app-sub .ttl { display: grid; line-height: 1.2; padding-right: 14px; border-right: 1px solid var(--line); }
+.app-sub .ttl b { font-size: 19px; font-weight: 600; } .app-sub .ttl span { font-size: 13.5px; color: var(--muted); }
+.doc-tab { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); padding: 8px 13px; border: 1px solid var(--line); border-radius: var(--r); }
+.doc-tab.on { background: var(--blue-50); border-color: var(--blue-50); color: var(--blue); }
+.app-sub .end { margin-left: auto; }
+.app-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 600px; }
+.agent { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+.agent-feed { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 11px; }
+.bubble { background: var(--band); border-radius: 10px; padding: 11px 13px; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.bubble ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.bubble.you { background: #fff; border: 1px solid var(--line); align-self: flex-end; max-width: 88%; }
+.bubble .meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.bubble .meta svg.i { width: 12px; height: 12px; }
+.bubble .src { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--blue-700); background: var(--blue-tag); border-radius: 5px; padding: 1px 6px; margin-left: 2px; }
+.bubble .src svg.i { width: 11px; height: 11px; }
+.done-line { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.done-line svg.i { color: var(--above); width: 14px; height: 14px; }
+.notice { background: var(--notice); border-radius: var(--r); padding: 10px 12px; font-size: 13px; color: var(--ink-2); display: flex; gap: 10px; }
+.notice.ok { background: var(--above-bg); }
+.qchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.qchips span { font-size: 12.5px; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.composer { margin: 0 16px; border: 1px solid var(--blue-line); border-radius: var(--r-lg); padding: 10px 10px 8px 14px; display: flex; gap: 8px; align-items: center; }
+.composer .ph { flex: 1; color: var(--faint); font-size: 14px; line-height: 1.4; }
+.composer .ctl { display: grid; justify-items: center; gap: 3px; font-size: 11px; color: var(--ink-2); }
+.composer .ctl .dic { width: 38px; height: 38px; border-radius: 50%; background: var(--blue-50); color: var(--blue); display: grid; place-items: center; }
+.composer .div { width: 1px; align-self: stretch; background: var(--line); margin: 2px 4px; }
+.composer .vc { --d: 38px; }
+.footnote { text-align: center; font-size: 11.5px; color: var(--muted); padding: 7px 0 12px; }
+.voice-live { margin: 0 16px; border: 1px solid var(--blue-line); background: linear-gradient(180deg, #fff, var(--blue-50)); border-radius: var(--r-lg); padding: 22px 16px 12px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.voice-live .vc { --d: 76px; margin: 10px 0 6px; }
+.voice-live .who-speaks { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--blue); }
+.voice-live .who-speaks i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); display: block; }
+.voice-live .said { font-size: 14px; color: var(--ink); line-height: 1.5; }
+.voice-live .said mark { background: none; color: var(--faint); }
+.voice-live .vctl { display: flex; gap: 6px; }
+.voice-live .vctl span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.work { padding: 18px 22px 22px; min-width: 0; display: grid; gap: 16px; align-content: start; background: #fff; }
+.work-head { display: flex; align-items: center; gap: 12px; }
+.work-head h4 { font-size: 17px; font-weight: 600; }
+.work-head .sub { font-size: 13px; color: var(--muted); }
+.work-head .end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.panel { border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; min-width: 0; }
+.panel-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+.panel-head b { font-size: 14.5px; font-weight: 600; }
+.panel-head .sub { font-size: 12.5px; color: var(--muted); }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin-left: auto; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--above); display: block; }
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+table.t th { background: var(--band); color: var(--ink-2); font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+table.t tr:last-child td { border-bottom: 0; }
+table.t td.nm { color: var(--ink); font-weight: 600; }
+table.t tr.hl td { background: #fbfdff; }
+.muted { color: var(--faint); }
+.small { font-size: 12.5px; color: var(--muted); }
+.legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sq { width: 10px; height: 10px; border-radius: 3px; display: block; }
+.legend svg { width: 12px; height: 12px; }
+.legchip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; border-radius: var(--r-sm); padding: 5px 9px; }
+.legchip svg { width: 12px; height: 12px; }
+
+/* stepper */
+.stepper { display: grid; grid-template-columns: 210px repeat(5, minmax(0, 1fr)); align-items: center; }
+.stepper .hd { font-size: 11px; font-weight: 600; text-align: center; color: var(--ink-2); display: grid; justify-items: center; gap: 5px; }
+.stepper .hd span { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 10.5px; color: var(--ink); background: #fff; }
+.st { position: relative; display: grid; place-items: center; height: 40px; }
+.st::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line-2); }
+.st.first::before { left: 50%; } .st.last::before { right: 50%; }
+.st b { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+.st b svg.i { width: 15px; height: 15px; }
+.st.done b { background: var(--above-bg); color: var(--above); }
+.st.seen b { background: var(--above-bg); color: var(--above); }
+.st.turn b { background: var(--below-bg); color: var(--below-ink); box-shadow: 0 0 0 2px var(--below); }
+.st.other b { background: #fff; color: var(--blue); border: 1.5px dashed var(--blue); font-size: 11px; font-weight: 700; }
+.st.lock b { background: #fff; color: var(--faint); border: 1px solid var(--line); }
+.person { display: flex; align-items: center; gap: 9px; }
+.person .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--band); color: var(--ink-2); font-size: 11.5px; font-weight: 600; display: grid; place-items: center; }
+.person b { font-size: 13.5px; display: block; line-height: 1.2; }
+.person span { font-size: 12px; color: var(--muted); }
+
+/* insight card (from the Plan PDF, restyled) */
+.icard { border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; padding: 15px 16px 13px; display: grid; gap: 12px; min-width: 0; }
+.icard-h { display: flex; align-items: flex-start; gap: 10px; }
+.icard-h b { font-size: 14.5px; font-weight: 600; display: block; }
+.icard-h span { font-size: 12.5px; color: var(--muted); }
+.icard-h .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.yr { font-size: 11.5px; font-weight: 600; color: var(--ink-2); background: var(--band); border-radius: 999px; padding: 3px 9px; }
+.sq-btn { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--ink-2); }
+.sq-btn.ask { background: var(--blue); border-color: var(--blue); color: #fff; }
+.sq-btn svg.i { width: 14px; height: 14px; }
+.read { background: var(--blue-50); border-radius: var(--r); padding: 10px 12px; display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; font-size: 13px; color: var(--ink-2); }
+.read svg.i { color: var(--blue); width: 15px; height: 15px; margin-top: 2px; }
+.read .act { display: inline-flex; align-items: center; gap: 5px; color: var(--blue); font-weight: 600; margin-top: 3px; font-size: 12.5px; }
+.read .act svg.i { width: 13px; height: 13px; margin: 0; }
+.icard-f { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.icard-f i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); display: block; }
+.icard-f a { margin-left: auto; color: var(--blue); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.icard-f a svg.i { width: 13px; height: 13px; }
+.kpi { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.kpi .l { font-size: 12px; color: var(--muted); }
+.kpi .n { font-size: 26px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); }
+.kpi .d { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+.kpi .d svg { width: 10px; height: 10px; }
+.kpi svg.spark { width: 100%; height: 30px; margin-top: 4px; }
+.stack { display: grid; gap: 9px; }
+.stack-row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 12.5px; }
+.stack-row .lab b { display: block; color: var(--ink); font-weight: 600; font-size: 13px; }
+.stack-row .lab span { color: var(--muted); }
+.bar { display: flex; gap: 2px; height: 22px; }
+.bar > span { border-radius: 4px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; color: #fff; min-width: 0; }
+.bar .b { background: var(--below); color: #fff; }
+.bar .a { background: var(--at); }
+.bar .u { background: var(--above); }
+.stack-row .pct { text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.heat { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 12.5px; }
+.heat th { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; padding: 2px 4px; }
+.heat th:first-child { text-align: left; }
+.heat td { text-align: center; border-radius: 5px; padding: 6px 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.heat td:first-child { text-align: left; background: none; color: var(--ink-2); padding-left: 0; }
+.heat .c0 { background: var(--h0); color: var(--faint); } .heat .c1 { background: var(--h1); } .heat .c2 { background: var(--h2); }
+.heat .c3 { background: var(--h3); } .heat .c4 { background: var(--h4); } .heat .c5 { background: var(--h5); color: #fff; font-weight: 600; }
+.ramp { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.ramp i { width: 22px; height: 10px; border-radius: 3px; display: block; }
+
+/* Define: standard map + level comparison */
+.smap { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.smap th { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); background: var(--band); text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.smap td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.smap tr.dom td { background: #fff; }
+.smap tr.dom td:first-child b { font-weight: 600; color: var(--ink); }
+.smap .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-50); color: var(--blue); font-size: 11px; font-weight: 700; margin-right: 8px; }
+.smap tr.skill td { background: var(--wash); }
+.smap tr.skill td:first-child { padding-left: 44px; color: var(--ink-2); }
+.smap tr.sel td { background: var(--blue-50); }
+.smap tr.sel td:first-child { color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--blue); }
+.strip { display: flex; gap: 3px; }
+.strip i { width: 16px; height: 16px; border-radius: 4px; display: block; }
+.strip i.dc { background: var(--at); }
+.strip i.rs { background: var(--above); }
+.test { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--std); background: var(--std-bg); border-radius: 5px; padding: 2px 6px; margin-left: 8px; }
+.cmp { display: grid; grid-template-columns: 54px repeat(3, minmax(0, 1fr)); font-size: 12.5px; }
+.cmp > div { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink-2); line-height: 1.45; }
+.cmp .h { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); background: var(--band); display: flex; align-items: center; gap: 6px; }
+.cmp .a { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.cmp .std { background: #fbf7ff; }
+.cmp .h.std { background: var(--std-bg); color: var(--std); }
+.cmp .h svg { width: 12px; height: 12px; }
+
+/* Grow */
+.prog { display: grid; gap: 6px; }
+.prog .top { display: flex; align-items: baseline; gap: 5px; font-size: 13px; color: var(--ink-2); }
+.prog .top b { font-size: 20px; font-weight: 600; color: var(--ink); }
+.prog .top .p { margin-left: auto; font-size: 12px; color: var(--muted); }
+.prog .trk { height: 6px; border-radius: 3px; background: #e3e8ef; overflow: hidden; }
+.prog .trk i { display: block; height: 100%; background: #38803f; border-radius: 3px; }
+.goals { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 13px; }
+.field { display: grid; gap: 4px; }
+.field b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.field b span { font-weight: 400; color: var(--muted); font-size: 12px; }
+.field p { background: var(--wash); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; font-size: 13px; color: var(--ink-2); }
+
+/* templates */
+.wire { background: var(--wash); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; display: grid; gap: 6px; height: 128px; margin-bottom: 12px; }
+.wire i { display: block; background: #fff; border: 1px solid var(--line-2); border-radius: 4px; }
+.wire .ln { height: 6px; background: var(--line-2); border: 0; }
+.wire .bl { background: var(--blue-50); border-color: var(--blue-line); }
+.comp-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+.comp { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.comp b { font-weight: 600; color: var(--ink); }
+.comp span { color: var(--ink-2); }
+
+/* decisions */
+.dec { display: grid; gap: 10px; counter-reset: d; }
+.dec li { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px 14px 52px; position: relative; counter-increment: d; }
+.dec li::before { content: counter(d); position: absolute; left: 16px; top: 14px; width: 24px; height: 24px; border-radius: 50%; background: var(--blue-50); color: var(--blue); font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
+.dec li.q::before { background: var(--below-bg); color: var(--below-ink); }
+.dec b { display: block; font-size: 15px; color: var(--ink); }
+.dec p { color: var(--ink-2); font-size: 14px; margin-top: 3px; }
+.dec .rec { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--above); }
+.dec .ask { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--below-ink); }
+ol.dec { padding: 0; margin: 0; }
+
+@media (max-width: 1100px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .comp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .g5, .g4, .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comp-list { grid-template-columns: minmax(0, 1fr); }
+  .board-top nav { display: none; }
+}
+@media (max-width: 560px) {
+  .g5, .g4, .g3, .g2 { grid-template-columns: minmax(0, 1fr); }
+  .intro h1 { font-size: 27px; }
+  .comp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l1.7 4.6L17.5 9.5l-4.8 1.9L11 16l-1.7-4.6L4.5 9.5l4.8-1.9z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-flagi" viewBox="0 0 24 24"><path d="M5 22V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.2 7 22l5-3 5 3-1.2-8.8"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <!-- rating marks -->
+    <symbol id="m-std" viewBox="0 0 12 12"><path d="M1.6 2.2h8.8L6 10.4z" fill="#fff" stroke="#7715d3" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="m-you" viewBox="0 0 12 12"><path d="M6 1.2 10.8 6 6 10.8 1.2 6z" fill="#fff" stroke="#245de5" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="m-next" viewBox="0 0 12 12"><path d="M2.5 11V1.5M2.5 1.8h7l-1.4 2.5 1.4 2.5h-7" fill="none" stroke="#1c2a4c" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="logo-hex" viewBox="0 0 24 24"><path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 6.2 16.9 9v6L12 17.8 7.1 15V9z" fill="none" stroke="#f08a24" stroke-width="1.7"/><circle cx="12" cy="12" r="1.9" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <div class="board-top">
+    <div class="board-top-in">
+      <div class="lockup" aria-label="Craft ARC">
+        <div class="mk"><svg viewBox="0 0 24 24"><use href="#logo-hex"/></svg></div>
+        <div class="wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></div>
+      </div>
+      <nav aria-label="Sections">
+        <a href="#sources">Sources</a><a href="#foundations">Foundations</a><a href="#signature">Signature</a><a href="#agent">Live agent</a>
+        <a href="#define">Define</a><a href="#assess">Assess</a><a href="#plan">Plan</a><a href="#grow">Grow</a><a href="#templates">Templates</a><a href="#decide">Decide</a>
+      </nav>
+    </div>
+  </div>
+
+  <header class="intro">
+    <div>
+      <span class="stamp">Draft 1 · for your approval · 29 Nov 2026</span>
+      <h1>One visual system for Define, Assess, Plan and Grow</h1>
+      <p class="lede">Assess is the base. The Development Plan, the Plan insights, the agent video and the competency matrix are all restyled into it. Each view below is drawn in code from the parts it will be built from, so what you approve here is what we build.</p>
+    </div>
+    <div class="rules">
+      <div><b>Nothing is built yet.</b> No website change, no GIF and no MP4 until you approve this page.</div>
+      <div><b>Website copy:</b> your final copy (28 Nov) goes in word for word. Where a section is long, the type gets smaller and we fix it together.</div>
+      <div><b>Sample data:</b> every name and number in the views is invented. The client's own deck is used for inspiration only. None of its wording, names or layout appears.</div>
+    </div>
+  </header>
+
+  <!-- ===================== 1. SOURCES ===================== -->
+  <section class="part" id="sources">
+    <div class="sec-head">
+      <span class="k">1 · The blend</span>
+      <h2>What each source brings, and what changes</h2>
+      <p>Five sources, one look. The Assess app sets every color, font and shape. The others keep what is unique to them and drop the rest.</p>
+    </div>
+    <div class="grid g5">
+      <article class="tile base">
+        <h3>Assess app</h3><p class="sub">The base. Live screens, Spotlight FY26</p>
+        <div class="kv">
+          <span class="lab keep">Keep</span>
+          <ul><li>White surfaces, the app blue, Inter, slate text, light borders</li><li>Gray uppercase table headers and soft status pills</li><li>Agent on the left, work on the right</li><li>Dictate and Voice mode in the composer</li><li>The five-step journey and its status key</li></ul>
+          <span class="lab change">Change</span>
+          <ul><li>Nothing. Everything else bends to it.</li></ul>
+        </div>
+      </article>
+      <article class="tile">
+        <h3>Development Plan</h3><p class="sub">Figma prototype and its GIFs</p>
+        <div class="kv">
+          <span class="lab keep">Keep</span>
+          <ul><li>The rating scale and its three marks</li><li>The gap drawn as a dashed segment</li><li>Activity progress, goals, status chips</li><li>Current behavior, target behavior, arena</li></ul>
+          <span class="lab change">Change</span>
+          <ul><li>Navy table header becomes the Assess header</li><li>Its blue becomes the Assess blue</li><li>The ARC wordmark becomes Craft ARC</li></ul>
+        </div>
+      </article>
+      <article class="tile">
+        <h3>Plan insights</h3><p class="sub">The 15 chart cards in the PDF</p>
+        <div class="kv">
+          <span class="lab keep">Keep</span>
+          <ul><li>The card: question, agent read, next action, chart, Ask a follow-up</li><li>Bench pulse numbers</li><li>The chart set</li></ul>
+          <span class="lab change">Change</span>
+          <ul><li>Violet and gradients go</li><li>Pink, lavender and indigo become amber, blue and green</li><li>Donuts become stacked bars, so levels share one scale</li></ul>
+        </div>
+      </article>
+      <article class="tile">
+        <h3>Agent video</h3><p class="sub">Real time, from the DCF demo</p>
+        <div class="kv">
+          <span class="lab keep">Keep</span>
+          <ul><li>The agent speaks, you answer by voice</li><li>The view changes as you agree</li><li>Sources one click from every claim</li><li>Progress such as "4 of 16 agreed"</li></ul>
+          <span class="lab change">Change</span>
+          <ul><li>The waveform bar becomes the Assess voice circle, which grows while live</li><li>Its branding goes</li></ul>
+        </div>
+      </article>
+      <article class="tile">
+        <h3>Define matrix</h3><p class="sub">System file and the client's deck</p>
+        <div class="kv">
+          <span class="lab keep">Keep</span>
+          <ul><li>7 domains, their skills, 3 levels</li><li>The strong-performer level for each role</li><li>Core tests and the two central tests</li></ul>
+          <span class="lab change">Change</span>
+          <ul><li>Dense text tables become a standard map and a line-by-line level comparison</li></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== 2. FOUNDATIONS ===================== -->
+  <section class="part" id="foundations">
+    <div class="sec-head">
+      <span class="k">2 · Foundations</span>
+      <h2>Color, type and shape, taken from the Assess screens</h2>
+      <p>Sampled pixel by pixel from the Spotlight FY26 screenshots. The app runs on the same color library as the website, so the two will match exactly.</p>
+    </div>
+    <div class="grid g3">
+      <div class="tile">
+        <span class="caps">Brand and surfaces</span>
+        <div class="swatches" style="margin-top:12px">
+          <div class="sw"><i style="background:var(--blue)"></i><div><b>App blue</b><span>#245DE5 · buttons, selected tabs, voice circle, links</span></div></div>
+          <div class="sw"><i style="background:var(--navy)"></i><div><b>Navy</b><span>#1C2A4C · avatars, the next-role flag</span></div></div>
+          <div class="sw"><i style="background:var(--ink)"></i><div><b>Ink</b><span>#1D293D · headings and names</span></div></div>
+          <div class="sw"><i style="background:var(--muted)"></i><div><b>Muted</b><span>#62748E · secondary text</span></div></div>
+          <div class="sw"><i style="background:var(--band)"></i><div><b>Band</b><span>#F1F5F9 · table headers, agent bubbles</span></div></div>
+          <div class="sw"><i style="background:var(--blue-50)"></i><div><b>Blue wash</b><span>#EFF6FF · agent reads, selected states</span></div></div>
+        </div>
+      </div>
+      <div class="tile">
+        <span class="caps">Leadership status (reserved)</span>
+        <div class="swatches" style="margin-top:12px">
+          <div class="sw"><i style="background:var(--above)"></i><div><b>Above target · Real Strength</b><span>#008236 on #DCFCE7</span></div></div>
+          <div class="sw"><i style="background:var(--at)"></i><div><b>At target · Demonstrated Competence</b><span>#245DE5 on #EAF2FE</span></div></div>
+          <div class="sw"><i style="background:var(--below)"></i><div><b>Below target · Room for improvement</b><span>#E17100 on #FEF3C6</span></div></div>
+          <div class="sw"><i style="background:var(--risk)"></i><div><b>Urgent only</b><span>#C10007 · action required, past due, a gap held for years</span></div></div>
+          <div class="sw"><i style="background:#fff;border:1.5px dashed var(--line-2)"></i><div><b>Not enough evidence</b><span>Dashed outline. A complete answer, never a low rating</span></div></div>
+        </div>
+        <p class="note" style="margin-top:12px">Checked for color blindness. Below and above never sit side by side, and each always carries a word or a mark.</p>
+      </div>
+      <div class="tile">
+        <span class="caps">Type · Inter</span>
+        <div style="margin-top:6px">
+          <div class="type-row"><span class="spec">Page title<br>28 / 600</span><span style="font-size:28px;font-weight:600;line-height:1.2">Welcome back</span></div>
+          <div class="type-row"><span class="spec">Panel title<br>19 / 600</span><span style="font-size:19px;font-weight:600">Contributor interviews</span></div>
+          <div class="type-row"><span class="spec">Body<br>14 / 400</span><span style="font-size:14px;color:var(--ink-2)">Everyone you evaluate, and where each person is.</span></div>
+          <div class="type-row"><span class="spec">Label<br>11.5 / 600 caps</span><span class="caps">Contributors assigned</span></div>
+          <div class="type-row"><span class="spec">Figure<br>26 / 600 tabular</span><span class="tnum" style="font-size:26px;font-weight:600">80% · 11 · 9</span></div>
+        </div>
+        <p class="note" style="margin-top:10px">Shape: 8px corners on buttons and cells, 12px on panels, full round on pills. One-pixel borders, almost no shadow. Line icons at 1.8 stroke.</p>
+      </div>
+    </div>
+    <div class="tile" style="margin-top:16px">
+      <span class="caps">States from the Assess app, used everywhere</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center">
+        <span class="pill done2"><svg class="i"><use href="#i-check"/></svg>Completed</span>
+        <span class="pill done">Submitted</span>
+        <span class="pill prog">In progress</span>
+        <span class="pill prog">On track</span>
+        <span class="pill risk">At risk</span>
+        <span class="pill req">Action required</span>
+        <span class="pill req">Past due</span>
+        <span class="pill off">Cancelled</span>
+        <span class="pill dev">In development</span>
+        <span style="width:1px;height:22px;background:var(--line);margin:0 6px"></span>
+        <span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>Seen first-hand</span>
+        <span class="tag-ev ev-heard"><svg class="i"><use href="#i-users"/></svg>Heard from others</span>
+        <span class="tag-ev ev-op"><svg class="i"><use href="#i-msg"/></svg>Opinion</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. SIGNATURE ===================== -->
+  <section class="part" id="signature">
+    <div class="sec-head">
+      <span class="k">3 · The signature</span>
+      <h2>One rating scale carries the story through all four parts</h2>
+      <p>The Development Plan's scale becomes the thread. A triangle marks the standard, a diamond marks where a person stands, and a flag marks the next role. A dashed segment is the gap the plan has to close. Each part adds one thing to the same drawing.</p>
+    </div>
+    <div class="grid g4">
+      <div class="tile">
+        <span class="caps" style="color:var(--blue)">Define</span>
+        <h3 style="margin-top:4px">Set the standard</h3>
+        <p class="sub">Only the triangle. One per role, so the bar visibly rises.</p>
+        <div style="display:grid;gap:12px;margin-top:16px">
+          <div class="rs" style="--n:3"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span></span><span></span><span></span></div><div class="rs-nums"><span></span><span>Principal</span><span></span></div></div>
+          <div class="rs" style="--n:3"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div><div class="rs-nums"><span></span><span></span><span>Partner</span></div></div>
+        </div>
+      </div>
+      <div class="tile">
+        <span class="caps" style="color:var(--blue)">Assess</span>
+        <h3 style="margin-top:4px">Place the person</h3>
+        <p class="sub">The diamond lands, from evidence. Short of the triangle shows a dashed gap.</p>
+        <div style="margin-top:16px" class="rs big">
+          <div class="rs-marks"><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span><span></span></div>
+          <div class="rs-track"><span class="on"></span><span class="gap"></span><span></span></div>
+          <div class="rs-nums"><span>Room for improvement</span><span>Demonstrated</span><span>Real Strength</span></div>
+        </div>
+      </div>
+      <div class="tile">
+        <span class="caps" style="color:var(--blue)">Plan</span>
+        <h3 style="margin-top:4px">Count the bench</h3>
+        <p class="sub">The same marks, totaled. How many people sit below their triangle, by level.</p>
+        <div class="stack" style="margin-top:14px">
+          <div class="bar" title="Partner: 5 below, 4 at, 0 above"><span class="b" style="flex:5">5</span><span class="a" style="flex:4">4</span></div>
+          <div class="bar" title="Principal: 4 below, 10 at, 8 above"><span class="b" style="flex:4">4</span><span class="a" style="flex:10">10</span><span class="u" style="flex:8">8</span></div>
+        </div>
+        <div class="legend" style="margin-top:10px"><span><i class="sq" style="background:var(--below)"></i>Below</span><span><i class="sq" style="background:var(--at)"></i>At</span><span><i class="sq" style="background:var(--above)"></i>Above</span></div>
+      </div>
+      <div class="tile">
+        <span class="caps" style="color:var(--blue)">Grow</span>
+        <h3 style="margin-top:4px">Close the gap</h3>
+        <p class="sub">The diamond moves toward the triangle. The flag shows what the next role asks for.</p>
+        <div style="margin-top:16px" class="rs big">
+          <div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div>
+          <div class="rs-track"><span class="on"></span><span class="on"></span><span></span></div>
+          <div class="rs-nums"><span>Room for improvement</span><span>Demonstrated</span><span>Real Strength</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend" style="margin-top:12px">
+      <span class="legchip" style="background:var(--at-bg);color:var(--blue-700)"><svg><use href="#m-you"/></svg>Current rating</span>
+      <span class="legchip" style="background:var(--std-bg);color:var(--std)"><svg><use href="#m-std"/></svg>Target for current role</span>
+      <span class="legchip" style="background:var(--band);color:var(--navy)"><svg><use href="#m-next"/></svg>Target for next role</span>
+      <span class="small">Labels as in the Development Plan prototype.</span>
+    </div>
+  </section>
+
+  <!-- ===================== 4. LIVE AGENT ===================== -->
+  <section class="part" id="agent">
+    <div class="sec-head">
+      <span class="k">4 · The live agent</span>
+      <h2>The Voice mode circle from Assess grows when the agent is live</h2>
+      <p>Same blue circle, same sound bars. At rest it sits in the composer. When a voice session starts it grows into the agent panel, with the words being said written under it. It has four states.</p>
+    </div>
+    <div class="grid g4">
+      <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
+        <div style="height:110px;display:grid;place-items:center"><div class="vc"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+        <b>Ready</b><span class="small">The Voice mode button, exactly as in Assess, beside Dictate.</span>
+      </div>
+      <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
+        <div style="height:110px;display:grid;place-items:center"><div class="vc listen" style="--d:64px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+        <b>Listening</b><span class="small">You are speaking. The ring turns to an outline and the bars follow your voice.</span>
+      </div>
+      <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
+        <div style="height:110px;display:grid;place-items:center"><div class="vc think" style="--d:64px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+        <b>Thinking</b><span class="small">Checking sources before it answers. A thin arc turns around the circle.</span>
+      </div>
+      <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
+        <div style="height:110px;display:grid;place-items:center"><div class="vc speak" style="--d:72px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+        <b>Speaking</b><span class="small">The circle is at full size with a soft halo. Its words appear below as it speaks.</span>
+      </div>
+    </div>
+    <div class="tile" style="margin-top:16px">
+      <span class="caps">How a scripted moment plays (a storyboard, not a video)</span>
+      <div class="grid g3" style="margin-top:12px">
+        <div><b style="font-size:14px">1 · The agent asks</b><p class="small" style="margin-top:3px">The circle speaks: "Nobody on the roster saw the banker meetings. Add an MD who did?" The Deal Sourcing row is flagged Action required.</p></div>
+        <div><b style="font-size:14px">2 · You answer by voice</b><p class="small" style="margin-top:3px">The circle listens. Your words land as a "You · Voice" bubble: "Add Ravi Menon. He ran those meetings with Jordan."</p></div>
+        <div><b style="font-size:14px">3 · The view changes</b><p class="small" style="margin-top:3px">The row flips to Assigned, the flag clears, and the agent confirms in one line. Nothing is final until a person approves it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 5. DEFINE ===================== -->
+  <section class="part" id="define">
+    <div class="sec-head">
+      <span class="k">5 · Define</span>
+      <h2>Define: the standard as a map, not a 49-page deck</h2>
+      <p>The client's deck explains the framework in pages of dense tables. The blend keeps its structure from the system file and shows it in two views. The standard map shows the bar rising by role at a glance, one square per skill. The level comparison lines up the three level descriptions row by row, the way the matrix says to read them.</p>
+    </div>
+    <div class="view-cap"><h3>Leadership standard</h3><span class="badge-sample">Illustrative sample data</span></div>
+    <div class="fit" data-w="1200"><div class="sizer">
+      <div class="app">
+        <div class="app-top">
+          <div class="lockup"><div class="mk"><svg viewBox="0 0 24 24"><use href="#logo-hex"/></svg></div><div class="wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></div></div>
+          <div class="vsep"></div><div class="icon-btn"><svg class="i"><use href="#i-home"/></svg></div>
+          <div class="crumbs"><svg class="i"><use href="#i-chev"/></svg>Admin<svg class="i"><use href="#i-chev"/></svg>Leadership standard</div>
+          <div class="who"><span class="bell"><svg class="i" style="width:20px;height:20px"><use href="#i-bell"/></svg></span><div class="avatar">M</div><div class="nm"><b>Morgan Hale</b><span>Partner, New York</span></div><svg class="i" style="color:var(--ink-2)"><use href="#i-down"/></svg></div>
+        </div>
+        <div class="app-sub">
+          <span class="back"><svg class="i"><use href="#i-back"/></svg></span>
+          <div class="ttl"><b>Leadership standard</b><span>CraftArc Agent</span></div>
+          <span class="doc-tab on"><svg class="i"><use href="#i-list"/></svg>Standard map</span>
+          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>Rubric by role</span>
+          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>Core tests</span>
+          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>Changes</span>
+          <span class="end pill done2">Version 2 · in use</span>
+        </div>
+        <div class="app-body">
+          <aside class="agent">
+            <div class="agent-feed">
+              <div class="done-line"><svg class="i"><use href="#i-check"/></svg>Read version 2 against last cycle's 45 conversations</div>
+              <div class="bubble">Two points need your call before the next cycle.
+                <ol><li>"Access advantage" was unclear in 12 conversations. Add a one-line definition to Proprietary Deal Flow? <span class="src"><svg class="i"><use href="#i-file"/></svg>12 notes</span></li>
+                <li>For Managing Directors, line A3 of Value &amp; Risk Instincts and of Investment Thesis Development both test whether IC relies on their read.</li></ol></div>
+              <div class="bubble you"><div class="meta"><svg class="i"><use href="#i-mic"/></svg>You · Voice</div>Add the definition. Show me the Value &amp; Risk lines for MDs side by side.</div>
+              <div class="bubble">Here they are, on the right. When you approve a change, I carry it into every conversation. Nobody rewrites a guide or retrains.</div>
+              <div class="qchips"><span>Compare with version 1</span><span>Where is the bar steepest?</span><span>Show the core tests</span></div>
+            </div>
+            <div class="composer"><span class="ph">Ask about the standard…</span>
+              <div class="ctl"><span class="dic"><svg class="i"><use href="#i-mic"/></svg></span>Dictate</div><span class="div"></span>
+              <div class="ctl"><div class="vc"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>Voice mode</div></div>
+            <div class="footnote">AI-generated · you own the final wording</div>
+          </aside>
+          <div class="work">
+            <div class="work-head"><div><h4>What great looks like, by role</h4><div class="sub">7 domains · 23 skills · the strong-performer level for each role</div></div>
+              <div class="end legend"><span><i class="sq" style="background:var(--at)"></i>Demonstrated Competence</span><span><i class="sq" style="background:var(--above)"></i>Real Strength</span></div></div>
+            <div class="panel" style="overflow:hidden">
+              <table class="smap">
+                <thead><tr><th style="width:40%">Domain and skill</th><th>Principal</th><th>Managing Director</th><th>Partner</th></tr></thead>
+                <tbody>
+                  <tr class="dom"><td><span class="num">01</span><b>Deal Sourcing &amp; Origination</b><span class="test">LP-capital test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="dc"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
+                  <tr class="dom"><td><span class="num">02</span><b>Investment Judgment</b><span class="test">LP-capital test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
+                  <tr class="skill sel"><td>Value &amp; Risk Instincts</td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td></tr>
+                  <tr class="skill"><td>Investment Thesis Development</td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td></tr>
+                  <tr class="dom"><td><span class="num">03</span><b>Portfolio Value Creation</b><span class="test">LP-capital test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
+                  <tr class="dom"><td><span class="num">04</span><b>Leadership &amp; Talent Development</b></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
+                  <tr class="dom"><td><span class="num">05</span><b>Firm Leadership</b></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
+                  <tr class="dom"><td><span class="num">06</span><b>Culture Carrier</b><span class="test">Culture test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
+                  <tr class="dom"><td><span class="num">07</span><b>Driving AI</b></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="dc"></i><i class="rs"></i><i class="dc"></i></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><b>Value &amp; Risk Instincts · Managing Director</b><span class="sub">Each level covers the same three lines, in the same order</span><span class="live" style="color:var(--std)"><svg style="width:12px;height:12px"><use href="#m-std"/></svg>Standard for MD: Real Strength</span></div>
+              <div class="cmp">
+                <div class="h"></div><div class="h">Room for improvement</div><div class="h">Demonstrated Competence</div><div class="h std"><svg><use href="#m-std"/></svg>Real Strength</div>
+                <div class="a">A1</div><div>Forms views in IC that track consensus or the seller's materials.</div><div>Writes the entry view on each deal they lead, including where it departs from the model.</div><div class="std">Calls a risk others in IC rationalized away, or a value source they missed.</div>
+                <div class="a">A2</div><div>Sizes price and leverage to the base case, explaining away a known downside.</div><div>Makes the lean-in or walk-away call, setting price and terms to the downside case.</div><div class="std">Cuts the price or leverage on a deal the team wanted, or walks away from it.</div>
+                <div class="a" style="border-bottom:0">A3</div><div style="border-bottom:0">IC turns to others for the risks on deals in their vertical.</div><div style="border-bottom:0">IC acts on their read of deal quality in their vertical.</div><div class="std" style="border-bottom:0">Principals in their vertical bring them cases to test before IC.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="fit-hint">Scroll sideways inside the frame to see the full screen.</p>
+    <p class="note" style="margin-top:10px">The structure and level text come from the system's competency file (a demo firm). On the public website, I would keep the domains generic or use another sample industry. Your call in Decide.</p>
+  </section>
+
+  <!-- ===================== 6. ASSESS ===================== -->
+  <section class="part" id="assess">
+    <div class="sec-head">
+      <span class="k">6 · Assess</span>
+      <h2>Assess: the base, unchanged, with the agent live</h2>
+      <p>This is the Assess screen with two additions from the blend. Each fact carries an evidence tag (seen first-hand, heard from others, opinion). The read so far uses the signature scale. Here the agent is speaking, so the voice circle has grown into the panel.</p>
+    </div>
+    <div class="view-cap"><h3>Contributor interviews · Coverage &amp; focus</h3><span class="badge-sample">Illustrative sample data</span></div>
+    <div class="fit" data-w="1200"><div class="sizer">
+      <div class="app">
+        <div class="app-top">
+          <div class="lockup"><div class="mk"><svg viewBox="0 0 24 24"><use href="#logo-hex"/></svg></div><div class="wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></div></div>
+          <div class="vsep"></div><div class="icon-btn"><svg class="i"><use href="#i-home"/></svg></div>
+          <div class="crumbs"><svg class="i"><use href="#i-chev"/></svg>My People<svg class="i"><use href="#i-chev"/></svg>Contributor interviews</div>
+          <div class="who"><span class="bell"><svg class="i" style="width:20px;height:20px"><use href="#i-bell"/></svg></span><div class="avatar">M</div><div class="nm"><b>Morgan Hale</b><span>Partner, New York</span></div><svg class="i" style="color:var(--ink-2)"><use href="#i-down"/></svg></div>
+        </div>
+        <div class="app-sub">
+          <span class="back"><svg class="i"><use href="#i-back"/></svg></span>
+          <div class="ttl"><b>Contributor interviews</b><span>CraftArc Agent</span></div>
+          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>View self-review</span>
+          <span class="doc-tab on"><svg class="i"><use href="#i-file"/></svg>Contributors &amp; coverage</span>
+          <span class="end pill prog">In progress</span>
+        </div>
+        <div class="app-body">
+          <aside class="agent">
+            <div class="agent-feed">
+              <div class="bubble">Three of five interviews are in. Lena saw the Harbor diligence first-hand, and Sam saw the first 100 days. <span class="src"><svg class="i"><use href="#i-file"/></svg>2 interview files</span></div>
+              <div class="bubble you"><div class="meta"><svg class="i"><use href="#i-mic"/></svg>You · Voice</div>Where are we still thin?</div>
+              <div style="flex:1"></div>
+            </div>
+            <div class="voice-live">
+              <span class="who-speaks"><i></i>CraftArc Agent is speaking</span>
+              <div class="vc speak"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+              <p class="said">Deal sourcing. Nobody on the roster saw the banker meetings. <mark>Add a Managing Director who did?</mark></p>
+              <div class="vctl"><span><svg class="i" style="width:13px;height:13px"><use href="#i-mic"/></svg>Mute</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-kbd"/></svg>Type instead</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-x"/></svg>End</span></div>
+            </div>
+            <div class="footnote">AI-generated · you own the final wording</div>
+          </aside>
+          <div class="work">
+            <div class="panel" style="padding:10px 14px 6px">
+              <div class="stepper">
+                <div></div>
+                <div class="hd">Launch annual review<span>1</span></div><div class="hd">Self-review<span>2</span></div><div class="hd">Contributor interviews<span>3</span></div><div class="hd">Eval.coordinator feedback<span>4</span></div><div class="hd">Development plan<span>5</span></div>
+                <div class="person"><span class="ini">JE</span><div><b>Jordan Ellis</b><span>Principal · Spotlight FY26</span></div></div>
+                <div class="st done first"><b><svg class="i"><use href="#i-check"/></svg></b></div>
+                <div class="st seen"><b><svg class="i"><use href="#i-eye"/></svg></b></div>
+                <div class="st turn"><b><svg class="i"><use href="#i-pencil"/></svg></b></div>
+                <div class="st lock"><b><svg class="i"><use href="#i-lock"/></svg></b></div>
+                <div class="st lock last"><b><svg class="i"><use href="#i-lock"/></svg></b></div>
+              </div>
+            </div>
+            <div class="panel" style="overflow:hidden">
+              <div class="panel-head"><b>Coverage &amp; focus</b><span class="sub">Who can speak to each competency, and what they saw</span><span class="live"><i></i>Live · flags update as you change the roster</span></div>
+              <table class="t">
+                <thead><tr><th style="width:21%">Competency</th><th style="width:15%">Contributors</th><th style="width:22%">Evidence</th><th style="width:19%">Read so far</th><th>Suggested action</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td class="nm">Deal Sourcing &amp; Origination</td><td class="muted">Unassigned</td><td class="muted">None yet</td><td><span class="lvl ne">Not enough evidence</span></td><td><span class="pill req">Action required</span><div class="small" style="margin-top:6px">Add an MD who saw the banker meetings.</div></td></tr>
+                  <tr><td class="nm">Investment Judgment</td><td>Lena Ortiz<br>Sam Patel</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>4</span><span class="tag-ev ev-heard"><svg class="i"><use href="#i-users"/></svg>2</span><span class="tag-ev ev-op"><svg class="i"><use href="#i-msg"/></svg>1</span></div></td>
+                    <td><div class="rs" style="--n:3;max-width:140px"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span></span></div></div></td><td><span class="pill done">Covered</span><div class="small" style="margin-top:6px">Ask Sam for one example either way.</div></td></tr>
+                  <tr><td class="nm">Portfolio Value Creation</td><td>Sam Patel</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>3</span></div></td>
+                    <td><div class="rs" style="--n:3;max-width:140px"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-you"/></svg></span></div><div class="rs-track"><span class="on rs-good"></span><span class="on rs-good"></span><span class="on rs-good"></span></div></div></td><td><span class="pill done">Covered</span></td></tr>
+                  <tr><td class="nm">Leadership &amp; Talent Development</td><td>Mia Chen<br>Omar Haddad</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>1</span><span class="tag-ev ev-heard"><svg class="i"><use href="#i-users"/></svg>1</span><span class="tag-ev ev-op"><svg class="i"><use href="#i-msg"/></svg>3</span></div></td>
+                    <td><div class="rs" style="--n:3;max-width:140px"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span class="gap"></span></div></div></td><td><span class="pill risk">Probe</span><div class="small" style="margin-top:6px">Three of five accounts are opinion. Ask for an example.</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="fit-hint">Scroll sideways inside the frame to see the full screen.</p>
+  </section>
+
+  <!-- ===================== 7. PLAN ===================== -->
+  <section class="part" id="plan">
+    <div class="sec-head">
+      <span class="k">7 · Plan</span>
+      <h2>Plan: the insight cards, rebuilt in the Assess look <span class="pill dev" style="vertical-align:middle;margin-left:6px">In development</span></h2>
+      <p>Each card keeps the PDF's anatomy: the question, the agent's read with a next step, the evidence, and Ask a follow-up. Violet becomes white with the leadership status colors. The agent moves into the left panel, as in Assess, so every part works the same way.</p>
+    </div>
+    <div class="view-cap"><h3>Leadership insights · The bench you have vs the bench you need</h3><span class="badge-sample">Illustrative sample data</span></div>
+    <div class="fit" data-w="1200"><div class="sizer">
+      <div class="app">
+        <div class="app-top">
+          <div class="lockup"><div class="mk"><svg viewBox="0 0 24 24"><use href="#logo-hex"/></svg></div><div class="wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></div></div>
+          <div class="vsep"></div><div class="icon-btn"><svg class="i"><use href="#i-home"/></svg></div>
+          <div class="crumbs"><svg class="i"><use href="#i-chev"/></svg>Leadership insights<svg class="i"><use href="#i-chev"/></svg>FY26 review cycle</div>
+          <div class="who"><span class="bell"><svg class="i" style="width:20px;height:20px"><use href="#i-bell"/></svg></span><div class="avatar">M</div><div class="nm"><b>Morgan Hale</b><span>Partner, New York</span></div><svg class="i" style="color:var(--ink-2)"><use href="#i-down"/></svg></div>
+        </div>
+        <div class="app-sub">
+          <span class="back"><svg class="i"><use href="#i-back"/></svg></span>
+          <div class="ttl"><b>Leadership insights</b><span>CraftArc Agent</span></div>
+          <span class="doc-tab on">Overview</span><span class="doc-tab">Gap to target</span><span class="doc-tab">Trajectory</span><span class="doc-tab">Focus</span><span class="doc-tab">Levers</span>
+          <span class="end yr">FY26 vs FY25</span>
+        </div>
+        <div class="app-body">
+          <aside class="agent">
+            <div class="agent-feed">
+              <div class="done-line"><svg class="i"><use href="#i-check"/></svg>Read 45 reviews across five cycles</div>
+              <div class="bubble"><b style="color:var(--ink)">Agent brief.</b> Partners carry the shortfall: 5 of 9 are below target (56%), against 18% of Principals and none of the MDs. The gap sits in the emerging competencies. <span class="src"><svg class="i"><use href="#i-file"/></svg>45 reviews</span></div>
+              <div class="bubble you"><div class="meta"><svg class="i"><use href="#i-kbd"/></svg>You · Text</div>Which Partners have no development plan?</div>
+              <div class="bubble">Three of the five. Two have been below target for three years with no action recorded. A decision date would help. People make that call, not me.</div>
+              <div class="qchips"><span>What should leadership act on first?</span><span>Is development spend going to the right levers?</span></div>
+            </div>
+            <div class="composer"><span class="ph">Ask about leadership depth…</span>
+              <div class="ctl"><span class="dic"><svg class="i"><use href="#i-mic"/></svg></span>Dictate</div><span class="div"></span>
+              <div class="ctl"><div class="vc"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>Voice mode</div></div>
+            <div class="footnote">AI-generated · you own the final wording</div>
+          </aside>
+          <div class="work">
+            <div class="grid g4" style="gap:12px">
+              <div class="kpi"><span class="l">At or above target</span><span class="n">80%</span><span class="d"><svg viewBox="0 0 10 10"><path d="M5 1.5 9 7.5H1z" fill="var(--above)"/></svg>16 pts on FY25</span><svg class="spark" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="2,20 30,22 58,12 86,16 116,8" fill="none" stroke="var(--line-2)" stroke-width="2"/><circle cx="116" cy="8" r="3" fill="var(--ink-2)"/></svg></div>
+              <div class="kpi"><span class="l">Ready for the next level</span><span class="n">11</span><span class="d"><svg viewBox="0 0 10 10"><path d="M5 1.5 9 7.5H1z" fill="var(--above)"/></svg>8 on FY25</span><svg class="spark" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="2,24 30,23 58,20 86,15 116,7" fill="none" stroke="var(--line-2)" stroke-width="2"/><circle cx="116" cy="7" r="3" fill="var(--ink-2)"/></svg></div>
+              <div class="kpi"><span class="l">Below target now</span><span class="n">9</span><span class="d"><svg viewBox="0 0 10 10"><path d="M5 8.5 1 2.5h8z" fill="var(--above)"/></svg>7 fewer than FY25</span><svg class="spark" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="2,8 30,10 58,6 86,14 116,20" fill="none" stroke="var(--line-2)" stroke-width="2"/><circle cx="116" cy="20" r="3" fill="var(--ink-2)"/></svg></div>
+              <div class="kpi"><span class="l">Below target 3+ years</span><span class="n">5</span><span class="d"><span class="pill req" style="padding:3px 7px;font-size:11px">3 with no action</span></span><svg class="spark" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="2,18 30,16 58,19 86,13 116,11" fill="none" stroke="var(--line-2)" stroke-width="2"/><circle cx="116" cy="11" r="3" fill="var(--risk)"/></svg></div>
+            </div>
+            <div class="grid g2" style="gap:14px">
+              <div class="icard">
+                <div class="icard-h"><div><b>Workforce vs target, by level</b><span>Which level has the most people below target?</span></div><div class="end"><span class="yr">FY26</span><span class="sq-btn"><svg class="i"><use href="#i-info"/></svg></span><span class="sq-btn ask"><svg class="i"><use href="#i-spark"/></svg></span></div></div>
+                <div class="read"><svg class="i"><use href="#i-spark"/></svg><div>Partners carry the shortfall: 5 of 9 below target, against 18% of Principals and none of the MDs.<br><span class="act"><svg class="i"><use href="#i-arrow"/></svg>Review Partner development plans first</span></div></div>
+                <div class="stack">
+                  <div class="stack-row"><div class="lab"><b>Partner</b><span>9 people</span></div><div class="bar" title="Partner: 5 below, 4 at, 0 above"><span class="b" style="flex:5">5</span><span class="a" style="flex:4">4</span></div><span class="pct">56%</span></div>
+                  <div class="stack-row"><div class="lab"><b>Principal</b><span>22 people</span></div><div class="bar" title="Principal: 4 below, 10 at, 8 above"><span class="b" style="flex:4">4</span><span class="a" style="flex:10">10</span><span class="u" style="flex:8">8</span></div><span class="pct">18%</span></div>
+                  <div class="stack-row"><div class="lab"><b>Managing Director</b><span>14 people</span></div><div class="bar" title="Managing Director: 0 below, 11 at, 3 above"><span class="a" style="flex:11">11</span><span class="u" style="flex:3">3</span></div><span class="pct">0%</span></div>
+                  <div class="stack-row" style="padding-top:6px;border-top:1px solid var(--line)"><div class="lab"><b>All levels</b><span>45 people</span></div><div class="bar" title="All levels: 9 below, 25 at, 11 above"><span class="b" style="flex:9">9</span><span class="a" style="flex:25">25</span><span class="u" style="flex:11">11</span></div><span class="pct">20%</span></div>
+                </div>
+                <div class="legend"><span><i class="sq" style="background:var(--below)"></i>Below</span><span><i class="sq" style="background:var(--at)"></i>At</span><span><i class="sq" style="background:var(--above)"></i>Above</span><span class="small" style="margin-left:auto">Share below target, right</span></div>
+                <div class="icard-f"><i></i>45 people · FY26 status<a href="#plan">Ask a follow-up<svg class="i"><use href="#i-arrow"/></svg></a></div>
+              </div>
+              <div class="icard">
+                <div class="icard-h"><div><b>Share below target, competency by level</b><span>Which competency falls short at which level?</span></div><div class="end"><span class="yr">FY26</span><span class="sq-btn"><svg class="i"><use href="#i-info"/></svg></span><span class="sq-btn ask"><svg class="i"><use href="#i-spark"/></svg></span></div></div>
+                <div class="read"><svg class="i"><use href="#i-spark"/></svg><div>Hot spot: AI &amp; Data Fluency for Partners, 89% below. No traditional competency is more than 11% below at any level.<br><span class="act"><svg class="i"><use href="#i-arrow"/></svg>Target AI &amp; Data Fluency at Partner level</span></div></div>
+                <table class="heat">
+                  <thead><tr><th>Competency</th><th>Principal</th><th>MD</th><th>Partner</th><th>All</th></tr></thead>
+                  <tbody>
+                    <tr><td>Investment Judgment</td><td class="c0">0%</td><td class="c0">0%</td><td class="c2">11%</td><td class="c1">2%</td></tr>
+                    <tr><td>Origination &amp; Relationships</td><td class="c1">9%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c1">4%</td></tr>
+                    <tr><td>Portfolio Value Creation</td><td class="c1">5%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c1">2%</td></tr>
+                    <tr><td>People Leadership</td><td class="c0">0%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c0">0%</td></tr>
+                    <tr><td>AI &amp; Data Fluency</td><td class="c2">18%</td><td class="c1">7%</td><td class="c5">89%</td><td class="c3">29%</td></tr>
+                    <tr><td>Transformation Leadership</td><td class="c3">27%</td><td class="c3">29%</td><td class="c4">56%</td><td class="c3">33%</td></tr>
+                  </tbody>
+                </table>
+                <div class="ramp"><span>0%</span><i style="background:var(--h0);border:1px solid var(--line)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i><span>51% or more below</span></div>
+                <div class="icard-f"><i></i>315 assessments · FY26<a href="#plan">Ask a follow-up<svg class="i"><use href="#i-arrow"/></svg></a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="fit-hint">Scroll sideways inside the frame to see the full screen.</p>
+    <p class="note" style="margin-top:10px">Figures are the PDF's own sample (a made-up 45-person firm). The other 13 cards follow the same card: trend lines, the traditional vs emerging path, where last year's below-target group went, risk by level, exits and levers.</p>
+  </section>
+
+  <!-- ===================== 8. GROW ===================== -->
+  <section class="part" id="grow">
+    <div class="sec-head">
+      <span class="k">8 · Grow</span>
+      <h2>Grow: the Development Plan, in the Assess look, with a working assistant</h2>
+      <p>The Development Plan keeps its scale, goals and progress. The navy header and its own blue give way to the Assess style. The agent does the legwork in the left panel (research, booking, follow-up). A drift check compares how a person rates themselves with how colleagues see them.</p>
+    </div>
+    <div class="view-cap"><h3>My Arc · Development plan</h3><span class="badge-sample">Illustrative sample data</span></div>
+    <div class="fit" data-w="1200"><div class="sizer">
+      <div class="app">
+        <div class="app-top">
+          <div class="lockup"><div class="mk"><svg viewBox="0 0 24 24"><use href="#logo-hex"/></svg></div><div class="wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></div></div>
+          <div class="vsep"></div><div class="icon-btn"><svg class="i"><use href="#i-home"/></svg></div>
+          <div class="crumbs"><svg class="i"><use href="#i-chev"/></svg>My Arc<svg class="i"><use href="#i-chev"/></svg>Development plan</div>
+          <div class="who"><span class="bell"><svg class="i" style="width:20px;height:20px"><use href="#i-bell"/></svg></span><div class="avatar">J</div><div class="nm"><b>Jordan Ellis</b><span>Principal, New York</span></div><svg class="i" style="color:var(--ink-2)"><use href="#i-down"/></svg></div>
+        </div>
+        <div class="app-sub">
+          <span class="back"><svg class="i"><use href="#i-back"/></svg></span>
+          <div class="ttl"><b>Development plan</b><span>CraftArc Agent</span></div>
+          <span class="doc-tab on"><svg class="i"><use href="#i-award"/></svg>Development plan</span><span class="doc-tab"><svg class="i"><use href="#i-list"/></svg>Tracking</span>
+          <span class="end" style="display:flex;gap:8px"><span class="btn primary">Review suggestions</span><span class="btn ghost"><svg class="i"><use href="#i-download"/></svg>Export plan</span></span>
+        </div>
+        <div class="app-body">
+          <aside class="agent">
+            <div class="agent-feed">
+              <div class="bubble">For "Own an origination channel", two people built one in the last three years: Priya Nair (MD) and Tom Weller (Partner). Priya has 30 minutes on Tuesday. <span class="src"><svg class="i"><use href="#i-users"/></svg>Mentor list</span></div>
+              <div class="bubble you"><div class="meta"><svg class="i"><use href="#i-mic"/></svg>You · Voice</div>Book Priya. Remind me on Monday what to bring.</div>
+              <div class="bubble">Booked for Tuesday 8 Dec at 9:00, and added to the goal as an activity. On Monday I will send you three questions from your last review.</div>
+              <div class="notice ok"><svg class="i" style="color:var(--above);margin-top:2px"><use href="#i-cal"/></svg><span>Activity added: Mentor session with Priya Nair · Tue 8 Dec</span></div>
+            </div>
+            <div class="composer"><span class="ph">Ask about your plan…</span>
+              <div class="ctl"><span class="dic"><svg class="i"><use href="#i-mic"/></svg></span>Dictate</div><span class="div"></span>
+              <div class="ctl"><div class="vc"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>Voice mode</div></div>
+            <div class="footnote">AI-generated · you own the final wording</div>
+          </aside>
+          <div class="work">
+            <div class="work-head"><div><h4>Where you are, and where the role needs you</h4><div class="sub">Each competency is scored against the target level for Principal. The gap is what the plan has to close.</div></div></div>
+            <div class="legend">
+              <span class="legchip" style="background:var(--at-bg);color:var(--blue-700)"><svg><use href="#m-you"/></svg>Current rating</span>
+              <span class="legchip" style="background:var(--std-bg);color:var(--std)"><svg><use href="#m-std"/></svg>Target for current role</span>
+              <span class="legchip" style="background:var(--band);color:var(--navy)"><svg><use href="#m-next"/></svg>Target for next role</span>
+            </div>
+            <div class="panel" style="overflow:hidden">
+              <table class="t">
+                <thead><tr><th style="width:22%">Competency domain</th><th style="width:28%">Rating scale</th><th style="width:27%">Active goals</th><th>Activity status</th></tr></thead>
+                <tbody>
+                  <tr><td class="nm">Deal Sourcing &amp; Origination</td><td><div class="rs big"><div class="rs-marks"><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="gap"></span><span></span></div></div><div style="margin-top:8px"><span class="lvl ri" style="width:100%">Room for improvement</span></div></td>
+                    <td><ul class="goals"><li>Own an origination channel</li><li>A repeatable sourcing rhythm</li><li>Two add-on leads with the access advantage named</li></ul></td>
+                    <td><div class="prog"><div class="top"><b>4</b>of 8 done<span class="p">50%</span></div><div class="trk"><i style="width:50%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 4</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 4</span></div></div></td></tr>
+                  <tr><td class="nm">Investment Judgment</td><td><div class="rs big"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span></span></div></div><div style="margin-top:8px"><span class="lvl dc" style="width:100%">Demonstrated Competence</span></div></td>
+                    <td><ul class="goals"><li>Write the entry view on every deal I lead</li><li>Test two drivers myself in diligence</li></ul></td>
+                    <td><div class="prog"><div class="top"><b>3</b>of 6 done<span class="p">50%</span></div><div class="trk"><i style="width:50%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 3</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 3</span></div></div></td></tr>
+                  <tr><td class="nm">Leadership &amp; Talent Development</td><td><div class="rs big"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on rs-good"></span><span class="on rs-good"></span><span class="on rs-good"></span></div></div><div style="margin-top:8px"><span class="lvl rs" style="width:100%">Real Strength</span></div></td>
+                    <td><ul class="goals"><li>Coach two VPs to lead a workstream</li></ul></td>
+                    <td><div class="prog"><div class="top"><b>1</b>of 4 done<span class="p">25%</span></div><div class="trk"><i style="width:25%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 1</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 3</span></div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid g2" style="gap:14px">
+              <div class="panel" style="padding:14px 16px;display:grid;gap:10px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14.5px;flex:1;min-width:0">Own an origination channel</b><span class="pill prog">On track</span><span class="chip" style="white-space:nowrap"><svg class="i" style="width:13px;height:13px"><use href="#i-cal"/></svg>Target 26 Feb 2027</span></div>
+                <div class="field"><b>Current behavior <span>what you do today</span></b><p>I rely mostly on referrals and respond to opportunities as they arise.</p></div>
+                <div class="field"><b>Target behavior <span>what you want to see instead</span></b><p>A repeatable outbound channel with weekly targets and three qualified leads a month.</p></div>
+                <div class="field"><b>Arena <span>where it will show</span></b><p>Founder outreach, industry events and the weekly pipeline meeting.</p></div>
+              </div>
+              <div class="panel" style="padding:14px 16px;display:grid;gap:10px;align-content:start">
+                <div style="display:grid;gap:2px"><b style="font-size:14.5px">Drift check</b><span class="small">Your self-assessment vs how colleagues see you</span></div>
+                <svg viewBox="0 0 470 170" role="img" aria-label="Self-assessment versus colleague view for three competencies" style="width:100%;height:auto">
+                  <g font-family="Inter, sans-serif" font-size="12" fill="#62748e">
+                    <text x="150" y="14" text-anchor="middle">Room for impr.</text><text x="300" y="14" text-anchor="middle">Demonstrated</text><text x="450" y="14" text-anchor="end">Real Strength</text>
+                  </g>
+                  <g stroke="#e2e8f0" stroke-width="1"><line x1="150" y1="22" x2="150" y2="160"/><line x1="300" y1="22" x2="300" y2="160"/><line x1="450" y1="22" x2="450" y2="160"/></g>
+                  <g font-family="Inter, sans-serif" font-size="13.5" fill="#314158">
+                    <text x="0" y="52">Deal Sourcing</text><text x="0" y="97">Investment Judgment</text><text x="0" y="142">Leadership &amp; Talent</text>
+                  </g>
+                  <line x1="174" y1="48" x2="270" y2="48" stroke="#cad5e2" stroke-width="2"/>
+                  <circle cx="174" cy="48" r="6" fill="#245de5" stroke="#fff" stroke-width="2"/><circle cx="270" cy="48" r="6" fill="#fff" stroke="#245de5" stroke-width="2"/>
+                  <line x1="240" y1="93" x2="440" y2="93" stroke="#e17100" stroke-width="2.5"/>
+                  <circle cx="240" cy="93" r="6" fill="#245de5" stroke="#fff" stroke-width="2"/><circle cx="440" cy="93" r="6" fill="#fff" stroke="#245de5" stroke-width="2"/>
+                  <line x1="420" y1="138" x2="440" y2="138" stroke="#cad5e2" stroke-width="2"/>
+                  <circle cx="420" cy="138" r="6" fill="#245de5" stroke="#fff" stroke-width="2"/><circle cx="440" cy="138" r="6" fill="#fff" stroke="#245de5" stroke-width="2"/>
+                </svg>
+                <div class="legend"><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#245de5"/></svg>Colleagues</span><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="#fff" stroke="#245de5" stroke-width="1.8"/></svg>Self</span><span><i class="sq" style="background:var(--below);height:3px;width:14px;border-radius:2px"></i>Gap widening</span></div>
+                <div class="notice" style="font-size:12.5px"><span>Investment Judgment: the gap grew since the last checkpoint. Shared with your evaluator, who decides whether to set a checkpoint.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="fit-hint">Scroll sideways inside the frame to see the full screen.</p>
+  </section>
+
+  <!-- ===================== 9. TEMPLATES ===================== -->
+  <section class="part" id="templates">
+    <div class="sec-head">
+      <span class="k">9 · Templates</span>
+      <h2>What gets built once and reused</h2>
+      <p>Every view above is assembled from the same parts. After you approve, each part becomes one reusable component that takes its data as input, and each template is a fixed arrangement of parts.</p>
+    </div>
+    <div class="grid g3">
+      <div class="tile"><div class="wire" style="grid-template-columns:34% 1fr"><i class="bl"></i><i style="display:grid;gap:6px;padding:8px;background:#fff"><i class="ln" style="width:60%"></i><i class="ln"></i><i class="ln" style="width:80%"></i></i></div>
+        <h3>T1 · Product moment</h3><p class="sub">Agent panel left, work right, with an optional script that plays the live agent. Used for each part on the site, and later for film frames.</p></div>
+      <div class="tile"><div class="wire" style="grid-template-rows:auto auto 1fr auto"><i class="ln" style="width:55%"></i><i class="bl" style="height:24px"></i><i></i><i class="ln" style="width:35%;justify-self:end"></i></div>
+        <h3>T2 · Insight card</h3><p class="sub">Question, agent read and next step, the evidence chart, then Ask a follow-up. Every Plan chart uses it.</p></div>
+      <div class="tile"><div class="wire" style="grid-template-columns:40% 1fr"><i style="display:grid;gap:6px;padding:8px;align-content:start;background:#fff"><i class="ln" style="width:50%"></i><i class="ln"></i><i class="ln"></i><i class="ln" style="width:70%"></i></i><i class="bl"></i></div>
+        <h3>T3 · How it works part</h3><p class="sub">Part name and its hero line, the numbered steps from your copy, and a product moment beside them.</p></div>
+      <div class="tile"><div class="wire" style="grid-template-columns:repeat(4,1fr)"><i></i><i></i><i></i><i></i></div>
+        <h3>T4 · Use-case tab</h3><p class="sub">Four boxes per tab. Each pain is paired with its solution and a small corner tag (Define, Assess, Plan or Grow), then one outcome.</p></div>
+      <div class="tile"><div class="wire" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i></i><i></i><i></i><i class="bl"></i></div>
+        <h3>T5 · Proof</h3><p class="sub">Context, what they tried, the CraftArc experience and the commitment. The firm is never named.</p></div>
+      <div class="tile"><div class="wire"><i class="ln" style="width:45%"></i><i style="height:18px"></i><i style="height:18px"></i><i style="height:18px"></i></div>
+        <h3>T6 · Trust questions</h3><p class="sub">The five questions and answers, each one a self-contained block.</p></div>
+    </div>
+    <div class="tile" style="margin-top:16px">
+      <span class="caps">The parts (each one a component)</span>
+      <div class="comp-list" style="margin-top:8px">
+        <div class="comp"><b>App frame</b><span>Craft ARC lockup, breadcrumb, person</span></div>
+        <div class="comp"><b>Agent panel</b><span>Bubbles, sources, notices, composer</span></div>
+        <div class="comp"><b>Voice circle</b><span>Ready, listening, thinking, speaking</span></div>
+        <div class="comp"><b>Rating scale</b><span>The three marks, the dashed gap</span></div>
+        <div class="comp"><b>Status set</b><span>Pills, level chips, evidence tags</span></div>
+        <div class="comp"><b>Journey stepper</b><span>The five Assess steps and their key</span></div>
+        <div class="comp"><b>Data table</b><span>Assess header, rows, highlight</span></div>
+        <div class="comp"><b>Insight card</b><span>Read, action, chart, follow-up</span></div>
+        <div class="comp"><b>Figure tile</b><span>Number, change, small trend line</span></div>
+        <div class="comp"><b>Charts</b><span>Stacked bar, heat map, trend, dumbbell</span></div>
+        <div class="comp"><b>Standard map</b><span>Domains by role, one square per skill</span></div>
+        <div class="comp"><b>Level comparison</b><span>Three levels, line by line</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 10. DECIDE ===================== -->
+  <section class="part" id="decide">
+    <div class="sec-head">
+      <span class="k">10 · Decide</span>
+      <h2>What I need from you</h2>
+      <p>Reply with the numbers you approve and anything to change. Items 7 to 10 are open questions.</p>
+    </div>
+    <ol class="dec">
+      <li><b>Assess as the base for every color, font and shape</b><p>The app blue, Inter, slate text, light borders, gray uppercase table headers, soft pills.</p><span class="rec">Recommended</span></li>
+      <li><b>The rating scale as the thread through all four parts</b><p>Triangle for the standard, diamond for the person, flag for the next role, dashed segment for the gap.</p><span class="rec">Recommended</span></li>
+      <li><b>Leadership status colors</b><p>Green for above target or Real Strength, blue for at target or Demonstrated Competence, amber for below. Red only for urgent states. Dashed outline for not enough evidence.</p><span class="rec">Recommended</span></li>
+      <li><b>The voice circle and its four states</b><p>Ready, listening, thinking, speaking. It grows from the composer into the agent panel while live.</p><span class="rec">Recommended</span></li>
+      <li><b>Plan restyled</b><p>Violet goes. Donuts become stacked bars so the levels compare on one scale. The agent sits in the left panel, as in Assess.</p><span class="rec">Recommended</span></li>
+      <li><b>Define as a standard map plus a level comparison</b><p>A view built from the system file, in place of the deck's text tables.</p><span class="rec">Recommended</span></li>
+      <li class="q"><b>How many levels does the rating scale have?</b><p>The system file has three (Room for improvement, Demonstrated Competence, Real Strength) plus Not enough evidence. The Development Plan prototype shows a 1 to 4 scale, and the Plan PDF uses 1 to 5.</p><span class="ask">I recommend the system file's three levels</span></li>
+      <li class="q"><b>Table header: Assess light gray, or the Development Plan's navy?</b><p>The light header keeps one look. The navy header is stronger, but only the Development Plan uses it.</p><span class="ask">I recommend light gray</span></li>
+      <li class="q"><b>Which world does the sample data show on the public site?</b><p>The views use a private equity firm, matching your proof story and the Professional Services tab. The skill names follow the system file, which mirrors the client's framework closely.</p><span class="ask">I recommend private equity, with domain names kept generic</span></li>
+      <li class="q"><b>What is the agent called?</b><p>The task name with "CraftArc Agent" under it, as in the Assess screens. For example "Contributor interviews / CraftArc Agent".</p><span class="ask">I recommend this everywhere</span></li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(function () {
+  function fitAll() {
+    document.querySelectorAll(".fit").forEach(function (f) {
+      var sizer = f.querySelector(".sizer"), inner = sizer && sizer.firstElementChild; if (!inner) return;
+      var W = Number(f.getAttribute("data-w")) || 1200;
+      var s = Math.max(0.6, Math.min(1.1, f.clientWidth / W));
+      inner.style.transform = "scale(" + s + ")";
+      sizer.style.width = Math.floor(W * s) + "px";
+      sizer.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+      f.classList.add("scaled");
+    });
+  }
+  fitAll();
+  window.addEventListener("resize", fitAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  if ("ResizeObserver" in window) {
+    var lastW = 0;
+    var ro = new ResizeObserver(function () { var w = document.querySelector(".page").clientWidth; if (w !== lastW) { lastW = w; fitAll(); } });
+    ro.observe(document.querySelector(".page"));
+  }
+})();
+</script>
