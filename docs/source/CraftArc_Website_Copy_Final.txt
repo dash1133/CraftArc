@@ -1,0 +1,627 @@
+CraftArc Website Copy — Final
+
+
+
+
+  CraftArc Website Copy — Final
+    Nov 28, 2026 · ​@Dash
+
+  The agreed website copy, in page order, clean of drafts and notes. Items still open are
+  listed at the end.
+
+
+  1. Hero
+  Security labels at the top: SOC 2 · ISO 27001
+
+  Headline: Can you show your board today how deep your bench really is?
+
+  Bridge line: CraftArc can, without drowning your leaders in process. Built on the methods
+  of leading management consulting firms, its AI agent holds the dialogues, applies your
+  standard consistently, acts as a sounding board, and looks around the corners of your
+  data, to help you:
+
+         Define: Set one clear standard for what great looks like at every level.
+         Assess: Know each leader's strengths and gaps, based on evidence, not opinion.
+         Plan: Close the gap between the bench you need and the bench you have.
+         Grow: Prepare leaders for their next role, and spot who's off track.
+
+  Buttons: Book a Briefing · Watch the 60s Story
+
+  Visual: the 60-second explainer video, with a poster frame until the film is ready.
+
+
+  2. Why now
+  Your own leaders are asking for it. Check your leaders' feedback from the last cycle. Year
+  after year, they ask for the same things: more dialogue, more evidence behind the
+  feedback, and more time on what helps them grow. Now you can give it to them.
+
+  Leadership in the AI era. AI is forcing every company to rethink its business model, and
+  94% of leaders say it's already changing the job (ON Partners, 2026 leadership report).
+  Leading firms are upgrading their leadership models. Are you building the leaders this
+  new world needs?
+
+  The hidden cost of inaction. It's real money in your P&L, just not on a line of its own. It
+  comes from delays in moving out off-track leaders, strong ones lost to blind spots, and
+  your best people held back by thin feedback.
+
+
+
+
+                                                                                            Page 1 of 14
+CraftArc Website Copy — Final
+
+
+
+
+  3. What makes us distinctive
+  Four use-case tabs. Each box leads with the pain, pairs each pain with its own solution,
+  and closes with one outcome. The tag after each solution is a small corner label, not a box
+  heading. Professional Services is locked; the other three tabs are pain-first drafts you
+  chose not to review line by line.
+
+
+  Tab 1: Professional Services (locked)
+  Box 1
+
+         Pain: What's required of a partner keeps evolving. Yet every refinement to the
+         competency model means rewriting guides and retraining every reviewer. So your
+         model stays years behind the partners you need.
+         Solution [Define]: Refine your competency model whenever the business needs it.
+         The agent becomes the steward of every change, carrying it into each conversation,
+         so there's no retraining and no rewriting of guides.
+         Outcome: Partners built for the world your firm is heading into.
+
+  Box 2
+
+         Pain: Partners are stretched thin, so feedback gets rushed. It's often incomplete, and
+         susceptible to bias from whoever speaks loudest.
+         Solution [Assess]: Gather complete, evidence-based feedback in a fraction of the
+         time. The agent collects input from everyone who works with each associate, weighs
+         it the same way for everyone, and applies guardrails against bias. Partners spend their
+         time on judgment and engagement, not chasing information.
+         Pain: The path to partner is long, and associates often lose line of sight to it. They're
+         never quite sure where they stand, or what it will really take to get there.
+         Solution [Assess, Grow]: Give every associate their own path to partner. The agent
+         shapes a route around each person's strengths, agreed with the firm. It shows them
+         the training, mentors and opportunities that fit, and lets them ask for feedback at any
+         time, so they always know if they're on track.
+         Pain: Even when feedback is accurate, it often lands badly. Delivered bluntly or in the
+         wrong tone, it feels harsh or demoralizing, and associates tune it out instead of acting
+         on it.
+         Solution [Assess]: Deliver feedback each associate can hear and act on. The agent
+         learns each person's preferences, and personalizes the tone without softening the
+         substance. Feedback stays honest, and lands as support, not judgment.
+
+
+
+                                                                                               Page 2 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Outcome: Your rising stars stay, instead of leaving in years three to five.
+
+  Box 3
+
+         Pain: Every person is expected to own their development, yet they're juggling clients,
+         managers and family. Development gets pushed to next week, every week.
+         Solution [Grow]: Give every person an assistant trained in supporting development
+         activities. It does the legwork: researching options, booking the time and following
+         up. So development actually happens, even in the busiest weeks.
+         Pain: Your firm offers rich training, mentors and on-the-job experiences. But they're
+         hard to discover, and busy people rarely find the right one at the right time. So much
+         of what's offered goes underused.
+         Solution [Grow]: Make every development resource easy to discover. An active
+         assistant is always at work for each person, matching their goals and gaps to the right
+         training, mentor or experience at the right moment. So more of what your firm offers
+         actually gets used.
+         Outcome: Your people feel they're learning and becoming better versions of
+         themselves.
+
+  Box 4
+
+         Pain: Performance issues are often detected late. And because correction cycles
+         follow the performance review cycle, they take a long time to resolve, either way.
+         Solution [Assess]: Resolve performance issues faster, and fairly. Anyone on
+         performance watch can be assessed as often as needed, without the usual overhead.
+         Each round gives them evidence-based feedback, so they either make the needed
+         corrections or move on sooner.
+         Outcome: Performance issues resolved sooner, and fairly, whether people correct
+         course or move on.
+
+
+  Tab 2: Global Teams (draft)
+  Box 1
+
+         Pain: Global firms want one leadership standard applied the same way everywhere.
+         But head office defines it while regional evaluators do the scoring, each through their
+         own culture, so ratings are harder to compare across offices.
+         Solution [Define]: Apply one standard the same way in every country. The agent
+         explains the standard in each region's language and business context, and applies it
+         consistently in every conversation.
+
+
+
+                                                                                              Page 3 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Outcome: One standard for leadership, understood the same way everywhere.
+
+  Box 2
+
+         Pain: Feedback that works well in one culture can land badly in another.
+         Solution [Assess]: Deliver feedback each leader can hear and act on, in their own
+         culture. The agent learns each person's preferences, and personalizes the tone
+         without softening the substance.
+         Pain: Performance issues in distant offices can take longer to surface and to resolve.
+         Solution [Assess]: Resolve performance issues faster, and fairly, in any office. Anyone
+         on performance watch can be assessed as often as needed, without the usual
+         overhead. Each round gives them evidence-based feedback, so they either make the
+         needed corrections or move on sooner.
+         Pain: Trust and contact naturally fade with distance from head office. Firms want
+         leaders in every office to be seen as clearly as those close to the centre.
+         Solution [Assess]: See every leader on their merits, wherever they sit. The agent
+         gathers first-hand evidence from colleagues across time zones, without adding
+         meetings, and weighs it the same way for everyone.
+         Pain: Ratings can drift by region, and it's hard to tell a real performance gap from a
+         cultural difference.
+         Solution [Assess]: Read every rating in its cultural context. The agent knows that
+         rating habits differ by country, with some evaluators rating generously and others
+         rarely giving top marks, and it adjusts for this. So a strong rating means the same
+         thing in every office.
+         Outcome: Talent is seen on its merits, wherever it sits.
+
+  Box 3
+
+         Pain: Leaders are expected to own their development while juggling clients, time
+         zones and travel.
+         Solution [Grow]: Give every leader an assistant trained in supporting development
+         activities. It does the legwork: researching options, booking the time and following
+         up, across time zones.
+         Pain: Leaders want to know where they stand and what comes next, wherever they
+         work.
+         Solution [Assess, Grow]: Give every leader their own path to their next role. The
+         agent shapes a route around each person's strengths, agreed with the firm, and lets
+         them ask for feedback at any time.
+
+
+
+                                                                                               Page 4 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Pain: Firms want development opportunities to reach every office. But mentors,
+         cross-border assignments and training elsewhere in the firm are harder to discover
+         from a regional office.
+         Solution [Grow]: Make every development opportunity discoverable, in any country.
+         An active assistant is always at work for each leader, matching their goals to the right
+         mentor, assignment or training anywhere in the firm.
+         Outcome: Your people feel they're growing, wherever they work.
+
+  Box 4
+
+         Pain: Talent reviews often happen country by country. When a leadership role opens,
+         it's hard to see strong candidates in other offices.
+         Solution [Plan]: Find strong candidates anywhere in the firm. When a role opens, the
+         agent searches the whole global bench against what the role requires, and surfaces
+         people the hiring leader may never have met.
+         Pain: Firms want more local leaders stepping into global roles. But from a regional
+         office, it's harder to see what those roles require, and harder to prepare for them.
+         Solution [Grow]: Grow more local leaders into global roles. The agent shows each one
+         what an international role requires, and an assistant trained in supporting
+         development activities helps them build toward it.
+         Outcome: A global bench you can deploy across borders.
+
+
+  Tab 3: Mergers & Acquisitions (draft)
+  Box 1
+
+         Pain: Where a leader's fit is uncertain after close, one assessment rarely settles it.
+         Solution [Assess]: Assess as often as needed through the integration. Anyone on
+         performance watch gets evidence-based feedback each round, so they either make
+         the needed corrections or move on sooner.
+         Pain: After a deal, leadership decisions have to be made fast, often on limited
+         information. Acquirers want to keep the strongest leaders from both sides, but a few
+         interviews give them little to go on.
+         Solution [Assess]: Know which leaders to keep within weeks of close. The agent
+         assesses leaders from both firms against one standard, using first-hand evidence
+         from the people who work with them.
+         Outcome: You keep the right leaders, decided quickly and fairly.
+
+  Box 2
+
+
+
+                                                                                              Page 5 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Pain: Each firm arrives with its own competency model and its own unwritten rules.
+         Bringing them into one way of judging leaders takes time, and until then two
+         standards run side by side.
+         Solution [Define]: Bring both firms onto one leadership standard. The agent becomes
+         the steward of that standard, carrying it into every conversation, so there's no
+         retraining and no rewriting of guides.
+         Pain: Cultural misalignment is the most commonly cited obstacle in integration, yet it's
+         hard to see where the two firms' expectations of a leader actually differ.
+         Solution [Assess]: Map where the two leadership cultures differ, before it causes
+         friction. The agent asks leaders from both firms how real decisions get made, such as
+         who approves an exception or how disagreements are resolved, and shows where the
+         answers diverge.
+         Outcome: One leadership culture, not two.
+
+  Box 3
+
+         Pain: In a period of uncertainty, feedback can easily land as a threat.
+         Solution [Assess]: Deliver feedback each leader can hear and act on. The agent learns
+         each person's preferences, and personalizes the tone without softening the
+         substance.
+         Pain: During integration, development tends to pause while everyone focuses on the
+         deal. And the combined firm's mentors, training and roles are hard to discover across
+         two organizations.
+         Solution [Grow]: Keep development moving through the integration. An assistant
+         trained in supporting development activities does the legwork for each leader, and
+         matches their goals to the right mentor, training or role on either side.
+         Pain: Acquired employees leave at higher rates than comparable hires, and the
+         strongest have the most options. With managers focused on integration, leaders can
+         go a long time without a clear view of their future.
+         Solution [Grow]: Give every leader a clear path in the combined firm. The agent
+         shapes a route around each person's strengths, agreed with the firm, and lets them
+         ask for feedback at any time.
+         Outcome: Key talent stays through the integration.
+
+  Box 4
+
+         Pain: Boards and employees want to understand why one leader stayed and another
+         left. Firms want those decisions grounded in evidence that's easy to show.
+
+
+
+                                                                                           Page 6 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Solution [Plan]: Make every keep, move or exit decision one you can defend. The
+         agent builds an evidence trail for each decision, and shows the combined bench:
+         where it is deep, where it is thin, and where to act.
+         Outcome: Leadership decisions you can defend to the board.
+
+
+  Tab 4: Fast Growth (draft; you're still deciding whether it stays)
+  Box 1
+
+         Pain: Fast-growing companies often promote their best individual contributors into
+         management out of necessity, not by design. They'd like to prepare them, but there's
+         rarely time.
+         Solution [Grow]: Turn first-time managers into leaders. An assistant trained in
+         supporting development activities coaches each new manager between reviews,
+         against a clear standard for their new level.
+         Pain: What's expected of a leader keeps evolving as the company grows. Yet every
+         refinement means rewriting guides and retraining evaluators, so the standard can fall
+         behind the company.
+         Solution [Define]: Refine your leadership standard whenever the company needs it.
+         The agent becomes the steward of every change, carrying it into each conversation.
+         Outcome: First-time managers who can lead, not just do.
+
+  Box 2
+
+         Pain: New managers often deliver feedback too bluntly or too softly.
+         Solution [Assess]: Deliver feedback each person can hear and act on. The agent
+         learns each person's preferences, and personalizes the tone without softening the
+         substance.
+         Pain: When a leader struggles in a fast-growing team, waiting for the next review
+         cycle costs momentum.
+         Solution [Assess]: Resolve performance issues faster, and fairly. Anyone on
+         performance watch can be assessed as often as needed, without the usual overhead.
+         Each round gives them evidence-based feedback, so they either make the needed
+         corrections or move on sooner.
+         Pain: As headcount grows, the review process often lags behind, or is built in a hurry.
+         Since the manager shapes most of a team's engagement, companies want to spot a
+         struggling leader early.
+
+
+
+
+                                                                                             Page 7 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Solution [Assess]: Assess leaders as often as needed, without building an HR team to
+         run it. The agent gathers the evidence and writes it up, so issues surface while they
+         can still be fixed.
+         Outcome: Leadership quality keeps pace with headcount.
+
+  Box 3
+
+         Pain: Early employees want to see where they can go as the company grows.
+         Solution [Assess, Grow]: Give every person their own path to their next role. The
+         agent shapes a route around each person's strengths, agreed with the company, and
+         lets them ask for feedback at any time.
+         Pain: Early employees joined for the growth. As the company scales, development
+         often stays informal, and people want it to keep pace with the company.
+         Solution [Grow]: Make every development opportunity discoverable as the company
+         adds them. An active assistant is always at work for each person, matching their goals
+         to the right mentor, stretch project or training.
+         Outcome: Your people feel they're growing as fast as the company.
+
+  Box 4
+
+         Pain: Every senior role raises the same question: promote someone who grew with the
+         company, or hire experience from outside. Companies want to make that call on
+         evidence.
+         Solution [Plan]: Know when to grow a leader and when to hire one. The agent shows
+         who is ready to step up, what each person still needs, and how long closing that gap
+         would take, so you hire from outside only where you need to.
+         Outcome: You know whether to grow leaders or hire them.
+
+
+  4. Proof
+  Sits right after What makes us distinctive, before How it works. The firm is never named.
+
+  Context. A fast-growing US private equity firm with more than $5 billion in assets under
+  management. Its leadership knew the firm was at an inflection point: without a systematic
+  way to grow its next set of leaders, its growth would stall. Yet the fast pace of private
+  equity life kept getting in the way. Partners were stretched thin, so feedback was rushed
+  and incomplete. The path to partner was long, and people lost sight of where they stood.
+  And development got pushed to next week, every week.
+
+
+
+
+                                                                                          Page 8 of 14
+CraftArc Website Copy — Final
+
+
+
+
+  What they tried. The firm thought an AI assistant could help, and tried to build one to its
+  own standards, then stopped, for two reasons. First, safeguards around AI take years of
+  experience to know and to execute. Second, agents need to be trained. Drafting
+  objectively, understanding development paths, running learning loops, and holding a
+  dialogue with leadership on the gap each take years of training to do well.
+
+  The CraftArc experience.
+
+         The firm's competency framework evolved through the agent, which deepened its
+         definitions, and identified and fixed gaps.
+         Launching the agent in assessment dramatically cut the evaluators' time.
+         A new self-review step was added. Its main purpose is to surface the gap between
+         how each person sees themselves and how colleagues see them, a leading indicator
+         of weak performance.
+         What reaches the executive committee now comes in a consistent tone, from a
+         consistent set of perspectives. Reviews used to be written ad hoc; a drafting agent
+         now brings consistency.
+         Giving feedback that is supportive, not discouraging, used to be almost an art.
+         Evaluators now get coaching from the agent and its understanding of each person, so
+         they can personalize feedback, aimed at better development outcomes.
+         The firm now has a distinct way to manage out poor performers. Previously this relied
+         on the routine review cycle and was weak on evidence.
+         The firm is in its first cycle of reviews, with development plans in progress.
+
+  The commitment. A four-year commitment. It starts with the partners, then extends to
+  principals and managing directors, with other groups planned for 2027. The senior leaders
+  chose to test it on themselves first, so they are bought in and can vouch for it, weighing
+  what AI contributes against the risks any new technology carries, before it reaches the
+  wider organization.
+
+
+  5. How it works
+  Four parts in hero order, each opening with its hero line, then numbered steps.
+
+
+  Define
+  Set one clear standard for what great looks like at every level.
+
+
+
+
+                                                                                          Page 9 of 14
+CraftArc Website Copy — Final
+
+
+
+
+     1. Start from a proven leadership framework. Its core attributes come from industry
+         leaders and global institutions.
+     2. Make the framework your own. Every leadership team already carries a picture of
+        what great looks like in their company. If yours isn't written down, the agent turns the
+        team's unstructured discussions on the topic into a coherent framework. If it is, the
+         agent checks it for consistency, so it holds up in every review.
+     3. Capture the thinking behind the standard, not just the words. The agent takes part
+        in your leadership discussions, takes notes, and can engage the team in dialogue,
+         offering an independent point of view. Those discussions become a knowledge base,
+         available as context in every self-assessment, every review, and every conversation
+         the agent has across your organization.
+     4. Give everyone the same message, in their own language. The agent carries the
+        standard and leadership's discussions into every language, reliably.
+     5. Close the learning loop. After each review cycle, the agent synthesizes every
+        conversation by theme: points of confusion, suggested new competencies, and how
+         people experienced the process. The leadership framework evolves with every cycle,
+         based on real feedback.
+     6. Roll out every change with far less effort. As the leadership framework evolves, the
+         agent applies the new standard consistently in every conversation, so there's no
+         retraining and no rewriting of guides.
+
+
+  Assess
+  Know each leader's strengths and gaps, based on evidence, not opinion.
+
+     1. Self-assessment. Each person reflects on their year in a conversation with the agent.
+        Drawing on their emails and conversations from across the year, the agent pulls
+        together what they've actually done, so the self-assessment is complete, not limited
+        to what they happen to remember.
+     2. The evaluator designs the feedback, with the agent. The agent helps shape the
+        questions, suggests who should take part, and checks that those people can give a
+        complete picture.
+     3. The agent gathers the evidence, on the evaluator's behalf. It holds a conversation
+        with each colleague, weighs every input the same way, and guards against bias. Each
+        fact is tagged as seen first-hand, heard from others, or opinion.
+
+
+
+
+                                                                                            Page 10 of 14
+CraftArc Website Copy — Final
+
+
+
+
+     4. The agent does the heavy lifting of synthesis. It reads every conversation, reconciles
+         where colleagues agree and where they differ, and turns dozens of inputs into one
+         coherent draft, in the evaluator's voice.
+     5. Two versions of the same assessment. The evaluator sharpens the observations,
+         using the agent as a sounding board and drawing on past feedback. The agent then
+         drafts two versions, and the evaluator approves both: a full and frank one for the
+         executive committee, and one for the person, written the way they prefer to receive
+         feedback, without softening the substance.
+     6. Request your own checkpoint. Anyone can request a checkpoint mid-cycle to gather
+        their own interim feedback.
+     7. Set checkpoints where performance is in doubt. Evaluators can set checkpoints
+         between reviews, and repeat them until the question is resolved.
+
+
+  Plan
+  Close the gap between the bench you need and the bench you have.
+
+     1. Know where your leadership bench stands. The agent reads every assessment and
+         answers the questions your leadership team asks. How many leaders are below
+         target, at each level? Which competencies fall short, and where? Is the gap closing?
+         Each answer opens with the agent's read, shows the evidence, and takes your follow-
+         up questions.
+     2. Decide where to focus. Once you know your gap, decide what you want to be
+        different, whether that's a competency, an emerging skill, or a group such as first-
+        time managers or local leaders moving into global roles. For each shortfall, the agent
+         sets out your options: accept it, accelerate development, widen the pool of
+         candidates, or rethink the role. It joins the discussion with an independent point of
+         view, so your priorities rest on evidence.
+     3. See which levers are working. Firms close leadership gaps by developing, promoting,
+         retaining, hiring, borrowing or exiting talent. Some of these levers run in this system,
+         and others run elsewhere, such as hiring in your recruiting system. Whichever you
+         choose, the agent tracks its effect on the gap, so you invest in what's yielding.
+     4. Track whether the gap is closing. The agent continuously checks progress against
+        the focus areas you agreed on, by level and by competency. It keeps your leadership
+        team and your board updated on where you stand.
+
+
+
+
+                                                                                            Page 11 of 14
+CraftArc Website Copy — Final
+
+
+
+
+  Grow
+  Prepare leaders for their next role, and spot who's off track.
+
+     1. Give every person their own path to their next role. The agent spells out what the
+        next role requires, in observable behaviors, not vague phrases like "ready for the next
+        step." It shapes a route around each person's strengths, agreed with the firm,
+         including moves across the firm, not just up. It then helps them build a development
+         plan with milestones along the way, and they can request a checkpoint anytime, so
+         they always know if they're on track.
+     2. Give every person a development assistant. It's trained in supporting development
+        activities, and it does the legwork that time pressure usually crowds out: researching
+        options, booking the time and following up. It matches each person's goals and gaps
+         to the right mix of training, mentors and experiences at the right moment. So
+         development actually happens, even in the busiest weeks, and more of what your firm
+         offers gets used.
+     3. Spot who's drifting off track, early. Warning signs often show up first in how
+         colleagues experience a leader, before they show in results. In every cycle and every
+         checkpoint, the agent compares each person's self-assessment with how their
+         colleagues see them. Where the gap is widening, it escalates to the evaluator, so they
+         can recognize it early and address it, setting checkpoints while course correction is
+         still easy.
+     4. Ground development paths in evidence. When your firm chooses to speed up a
+        group, such as first-time managers or local leaders moving into global roles, the agent
+         researches which development activities help that group grow. With every cycle, it
+         sees which activities are working in your firm and weaves them into specialized paths.
+         Each path is then personalized around where the person is and where they want to
+         go.
+
+
+  6. Trust
+  Headline: Built for trust, not automation.
+
+  Who makes the call? People do, always. The agent drafts, gathers evidence and offers its
+  point of view, but it has no ability to approve anything. Every assessment and decision
+  becomes final only when a person approves it in the system. On top of that, the agent
+  works within guardrails built into its core principles, and making a decision is one it cannot
+  cross.
+
+
+
+
+                                                                                          Page 12 of 14
+CraftArc Website Copy — Final
+
+
+
+
+  Is it fair? Fairness is built into how the agent works and how it learns. It weighs every
+  input the same way, and tags each fact as seen first-hand, heard from others, or opinion.
+  In every learning cycle, it runs counterfactual tests, checking that its read doesn't change
+  when only a name or a pronoun does. It also compares outcomes across groups, both in
+  how people meet competencies and in the development opportunities they receive, and
+  reports back on both. And because a person approves every assessment, anyone can ask
+  for a human review.
+
+  Where does our data go? Nowhere you don't control. Your data is never used to train AI
+  models, and that's written into our contract. Each client's data is isolated, so no one else
+  can ever query it. Everything is encrypted, and access is limited by role, with single sign-
+  on and multi-factor login. You choose where it's hosted, in your region or in your own
+  cloud. And our controls are independently audited to SOC 2 Type 2.
+
+  What happens to what I say? It stays where it belongs. Your conversations with the agent
+  are private, whether you're an employee or an evaluator. Feedback you give about a
+  colleague is seen only by their evaluator and HR. It's always masked for the person
+  receiving it, and never attributed in reports to the executive committee. And wherever
+  the agent shows what it recorded from your conversation, you can correct it.
+
+  Will people know AI is involved? Always, and not just as a label. Every communication
+  makes clear that an AI agent is part of the process, from the invitation to give feedback to
+  the start of a self-assessment. It explains what the agent does, what information it draws
+  on, and which decisions stay with people. So no one ever wonders whether they're talking
+  to a person or an agent, or how their information is used.
+
+
+  Open items before launch
+         Hero security labels say SOC 2 and ISO 27001, but you confirmed only SOC 2 Type 2. Is
+         ISO 27001 in place?
+         Button wording: the hero says "Book a Briefing"; you called the call to action "Request
+         a demo." Pick one for every button.
+         Professional Services Box 2 and the draft tabs still say "ask for feedback at any time";
+         How it works now says "request a checkpoint." Align them?
+         Fast Growth tab: keep or drop.
+         Tab header lines for the four use-case tabs.
+         Board view and Forms vs conversation sections: only unreviewed drafts exist, and the
+         board view figures must match the live dashboard.
+
+
+
+
+                                                                                            Page 13 of 14
+CraftArc Website Copy — Final
+
+
+
+
+         Imagery for every section (next session).
+
+
+
+
+                                                     Page 14 of 14
+
