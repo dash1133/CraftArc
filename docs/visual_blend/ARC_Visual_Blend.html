@@ -103,6 +103,7 @@ section.part { padding-top: 56px; scroll-margin-top: 64px; }
 .lvl.dc { background: var(--at-bg); color: var(--blue-700); }
 .lvl.ri { background: var(--below-bg); color: var(--below-ink); }
 .lvl.ne { background: #fff; color: var(--muted); border: 1px dashed var(--line-2); }
+.lvl.nt { background: #fff; color: var(--ink-2); border: 1px solid var(--line-2); }
 .btn { display: inline-flex; align-items: center; gap: 7px; font: 600 13.5px/1 var(--font); border-radius: var(--r); padding: 9px 14px; border: 1px solid transparent; }
 .btn.primary { background: var(--blue); color: #fff; }
 .btn.ghost { background: #fff; color: var(--ink-2); border-color: var(--line); }
@@ -531,13 +532,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
       <div class="tile">
         <span class="caps">Leadership status (reserved)</span>
         <div class="swatches" style="margin-top:12px">
-          <div class="sw"><i style="background:var(--above)"></i><div><b>Above target · Distinctive</b><span>#008236 on #DCFCE7</span></div></div>
-          <div class="sw"><i style="background:var(--at)"></i><div><b>At target · Proficient</b><span>#245DE5 on #EAF2FE</span></div></div>
-          <div class="sw"><i style="background:var(--below)"></i><div><b>Below target · Developing</b><span>#E17100 on #FEF3C6</span></div></div>
+          <div class="sw"><i style="background:var(--above)"></i><div><b>Above target</b><span>#008236 on #DCFCE7</span></div></div>
+          <div class="sw"><i style="background:var(--at)"></i><div><b>At target</b><span>#245DE5 on #EAF2FE</span></div></div>
+          <div class="sw"><i style="background:var(--below)"></i><div><b>Below target</b><span>#E17100 on #FEF3C6</span></div></div>
           <div class="sw"><i style="background:var(--risk)"></i><div><b>Urgent only</b><span>#C10007 · action required, past due, a gap held for years</span></div></div>
           <div class="sw"><i style="background:#fff;border:1.5px dashed var(--line-2)"></i><div><b>Not enough evidence</b><span>Dashed outline. A complete answer, never a low rating</span></div></div>
         </div>
-        <p class="note" style="margin-top:12px">Checked for color blindness. Below and above never sit side by side, and each always carries a word or a mark.</p>
+        <p class="note" style="margin-top:12px">Color always means where a rating sits against that person's standard. Level names (Developing, Proficient, Distinctive) carry no color of their own: Distinctive is blue for someone whose standard is Distinctive, and green for someone whose standard is Proficient. Checked for color blindness. Below and above never sit side by side, and each always carries a word or a mark.</p>
       </div>
       <div class="tile">
         <span class="caps">Type · Inter</span>
@@ -697,9 +698,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
           <span class="caps">3 levels · a standard for each role</span>
           <div class="ladder">
             <div class="lh"></div><div class="lh">Principal</div><div class="lh">MD</div><div class="lh">Partner</div>
-            <div><span class="lvl rs">Distinctive</span></div><div class="lc"></div><div class="lc"><svg><use href="#m-std"/></svg></div><div class="lc"><svg><use href="#m-std"/></svg></div>
-            <div><span class="lvl dc">Proficient</span></div><div class="lc"><svg><use href="#m-std"/></svg></div><div class="lc"></div><div class="lc"></div>
-            <div><span class="lvl ri">Developing</span></div><div class="lc"></div><div class="lc"></div><div class="lc"></div>
+            <div><span class="lvl nt">Distinctive</span></div><div class="lc"></div><div class="lc"><svg><use href="#m-std"/></svg></div><div class="lc"><svg><use href="#m-std"/></svg></div>
+            <div><span class="lvl nt">Proficient</span></div><div class="lc"><svg><use href="#m-std"/></svg></div><div class="lc"></div><div class="lc"></div>
+            <div><span class="lvl nt">Developing</span></div><div class="lc"></div><div class="lc"></div><div class="lc"></div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="lvl ne">Not enough evidence</span><span class="small">A complete answer, never a low rating</span></div>
           <div class="legend" style="margin-top:8px"><span class="legchip" style="background:var(--std-bg);color:var(--std)"><svg><use href="#m-std"/></svg>The standard for that role</span></div>
@@ -936,7 +937,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
                   <tr><td class="nm">Investment Judgment</td><td><div class="rs big"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span></span></div></div><div style="margin-top:8px"><span class="lvl dc" style="width:100%">Proficient</span></div></td>
                     <td><ul class="goals"><li>Write my own investment view on every deal I lead</li><li>Run one diligence workstream end to end</li></ul></td>
                     <td><div class="prog"><div class="top"><b>3</b>of 6 done<span class="p">50%</span></div><div class="trk"><i style="width:50%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 3</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 3</span></div></div></td></tr>
-                  <tr><td class="nm">People Leadership</td><td><div class="rs big"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on rs-good"></span><span class="on rs-good"></span><span class="on rs-good"></span></div></div><div style="margin-top:8px"><span class="lvl rs" style="width:100%">Distinctive</span></div></td>
+                  <tr><td class="nm">People Leadership</td><td><div class="rs big"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span class="on"></span></div></div><div style="margin-top:8px"><span class="lvl dc" style="width:100%">Distinctive · at target</span></div></td>
                     <td><ul class="goals"><li>Coach two associates to lead a workstream</li></ul></td>
                     <td><div class="prog"><div class="top"><b>1</b>of 4 done<span class="p">25%</span></div><div class="trk"><i style="width:25%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 1</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 3</span></div></div></td></tr>
                 </tbody>
@@ -1027,7 +1028,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
     <ol class="dec">
       <li><b>Assess is the base for every color, font and shape</b><p>Everything is built around the Assess app.</p><span class="rec">Approved</span></li>
       <li><b>One rating scale ties all four parts together</b><p>One consistent definition across the board: triangle for the standard, diamond for the person, flag for the next role, dashed segment for the gap.</p><span class="rec">Approved</span></li>
-      <li><b>Leadership status colors</b><p>Green above, blue at, amber below. Red only for urgent states. Dashed outline for not enough evidence.</p><span class="rec">Approved</span></li>
+      <li><b>Leadership status colors</b><p>Green above, blue at, amber below, always measured against that person's standard. Level names carry no color of their own. Red only for urgent states. Dashed outline for not enough evidence.</p><span class="rec">Approved</span></li>
       <li><b>The voice circle and its four states</b><p>Ready, listening, thinking, speaking.</p><span class="rec">Approved</span></li>
       <li><b>Plan restyled</b><p>Violet goes, donuts become stacked bars, the agent sits in the left panel.</p><span class="rec">Best effort, may revisit</span></li>
       <li><b>Define is a schematic, not a screen</b><p>Domains hold skills, skills share the three levels, each role has its standard, and the other parts read from it.</p><span class="rec">Approved</span></li>
