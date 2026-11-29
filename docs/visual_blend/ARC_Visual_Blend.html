@@ -308,29 +308,41 @@ table.t tr.hl td { background: #fbfdff; }
 .ramp { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
 .ramp i { width: 22px; height: 10px; border-radius: 3px; display: block; }
 
-/* Define: standard map + level comparison */
-.smap { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.smap th { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); background: var(--band); text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
-.smap td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.smap tr.dom td { background: #fff; }
-.smap tr.dom td:first-child b { font-weight: 600; color: var(--ink); }
-.smap .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-50); color: var(--blue); font-size: 11px; font-weight: 700; margin-right: 8px; }
-.smap tr.skill td { background: var(--wash); }
-.smap tr.skill td:first-child { padding-left: 44px; color: var(--ink-2); }
-.smap tr.sel td { background: var(--blue-50); }
-.smap tr.sel td:first-child { color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--blue); }
-.strip { display: flex; gap: 3px; }
-.strip i { width: 16px; height: 16px; border-radius: 4px; display: block; }
-.strip i.dc { background: var(--at); }
-.strip i.rs { background: var(--above); }
-.test { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--std); background: var(--std-bg); border-radius: 5px; padding: 2px 6px; margin-left: 8px; }
-.cmp { display: grid; grid-template-columns: 54px repeat(3, minmax(0, 1fr)); font-size: 12.5px; }
-.cmp > div { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink-2); line-height: 1.45; }
-.cmp .h { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); background: var(--band); display: flex; align-items: center; gap: 6px; }
-.cmp .a { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-.cmp .std { background: #fbf7ff; }
-.cmp .h.std { background: var(--std-bg); color: var(--std); }
-.cmp .h svg { width: 12px; height: 12px; }
+/* Define: the hierarchy schematic */
+.schem-wrap { padding: 20px; display: grid; gap: 20px; }
+.schem { display: grid; grid-template-columns: minmax(0, .9fr) 28px minmax(0, 1.2fr) 28px minmax(0, 1fr) 28px minmax(0, 1.35fr); align-items: start; }
+.sc-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.sc-arrow { align-self: center; display: grid; place-items: center; color: var(--line-2); }
+.sc-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sc-root { border: 1px solid var(--blue-line); background: var(--blue-50); border-radius: var(--r-lg); padding: 14px; display: grid; gap: 3px; }
+.sc-root b { font-size: 15px; } .sc-root > span:not(.pill):not(.sc-ic) { font-size: 12.5px; color: var(--ink-2); }
+.sc-ic { width: 32px; height: 32px; border-radius: var(--r); background: var(--blue); color: #fff; display: grid; place-items: center; margin-bottom: 6px; }
+.sc-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.sc-gl { width: 100%; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sc-chip { font-size: 12.5px; font-weight: 500; color: var(--ink-2); background: var(--band); border-radius: var(--r-sm); padding: 5px 9px; }
+.sc-chip.on { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); font-weight: 600; }
+.sc-chip.em { background: var(--sky); }
+.sc-skill { border: 1px solid var(--line); border-radius: var(--r); padding: 9px 11px; display: grid; gap: 1px; }
+.sc-skill b { font-size: 13.5px; font-weight: 600; } .sc-skill span { font-size: 12px; color: var(--muted); }
+.sc-skill.on { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-50); }
+.ladder { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, .7fr)); gap: 6px 4px; align-items: center; }
+.ladder .lh { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; }
+.ladder .lvl { width: 100%; }
+.ladder .lc { height: 28px; border-radius: var(--r-sm); background: var(--wash); border: 1px solid var(--line); display: grid; place-items: center; }
+.ladder .lc svg { width: 14px; height: 14px; }
+.sc-uses { border-top: 1px solid var(--line); padding-top: 16px; }
+.sc-use { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.sc-use b { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.tagp { font-size: 11px; font-weight: 700; border-radius: 5px; padding: 2px 7px; }
+.tagp { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1px var(--line-2); }
+.sc-behind { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; background: var(--wash); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; }
+.sc-agent { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; }
+.sc-b { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); }
+.sc-b svg.i { color: var(--blue); width: 15px; height: 15px; }
+@media (max-width: 980px) {
+  .schem { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sc-arrow { transform: rotate(90deg); height: 28px; }
+}
 
 /* Grow */
 .prog { display: grid; gap: 6px; }
@@ -423,21 +435,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
       </div>
       <nav aria-label="Sections">
         <a href="#sources">Sources</a><a href="#foundations">Foundations</a><a href="#signature">Signature</a><a href="#agent">Live agent</a>
-        <a href="#define">Define</a><a href="#assess">Assess</a><a href="#plan">Plan</a><a href="#grow">Grow</a><a href="#templates">Templates</a><a href="#decide">Decide</a>
+        <a href="#define">Define</a><a href="#assess">Assess</a><a href="#plan">Plan</a><a href="#grow">Grow</a><a href="#templates">Templates</a><a href="#decide">Decisions</a>
       </nav>
     </div>
   </div>
 
   <header class="intro">
     <div>
-      <span class="stamp">Draft 1 · for your approval · 29 Nov 2026</span>
+      <span class="stamp">Draft 2 · your decisions of 29 Nov applied</span>
       <h1>One visual system for Define, Assess, Plan and Grow</h1>
-      <p class="lede">Assess is the base. The Development Plan, the Plan insights, the agent video and the competency matrix are all restyled into it. Each view below is drawn in code from the parts it will be built from, so what you approve here is what we build.</p>
+      <p class="lede">Assess is the base. The Development Plan, the Plan insights, the agent video and the competency matrix are all restyled into it. Each view below is drawn in code from the parts it will be built from, so what you approve here is what we build. Define is shown as a schematic, because it works behind the scenes and shows up everywhere.</p>
     </div>
     <div class="rules">
       <div><b>Nothing is built yet.</b> No website change, no GIF and no MP4 until you approve this page.</div>
       <div><b>Website copy:</b> your final copy (28 Nov) goes in word for word. Where a section is long, the type gets smaller and we fix it together.</div>
-      <div><b>Sample data:</b> every name and number in the views is invented. The client's own deck is used for inspiration only. None of its wording, names or layout appears.</div>
+      <div><b>Sample data:</b> every name and number is invented. Competencies are a masked sample set, never names or wording from a client framework. The agent is always the CraftArc Agent.</div>
     </div>
   </header>
 
@@ -464,7 +476,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
           <span class="lab keep">Keep</span>
           <ul><li>The rating scale and its three marks</li><li>The gap drawn as a dashed segment</li><li>Activity progress, goals, status chips</li><li>Current behavior, target behavior, arena</li></ul>
           <span class="lab change">Change</span>
-          <ul><li>Navy table header becomes the Assess header</li><li>Its blue becomes the Assess blue</li><li>The ARC wordmark becomes Craft ARC</li></ul>
+          <ul><li>Navy table header becomes the Assess gray header</li><li>Its blue becomes the Assess blue</li><li>Its 1 to 4 scale becomes the three levels</li><li>The ARC wordmark becomes Craft ARC</li><li>"AI Executive Coach" becomes CraftArc Agent</li></ul>
         </div>
       </article>
       <article class="tile">
@@ -473,7 +485,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
           <span class="lab keep">Keep</span>
           <ul><li>The card: question, agent read, next action, chart, Ask a follow-up</li><li>Bench pulse numbers</li><li>The chart set</li></ul>
           <span class="lab change">Change</span>
-          <ul><li>Violet and gradients go</li><li>Pink, lavender and indigo become amber, blue and green</li><li>Donuts become stacked bars, so levels share one scale</li></ul>
+          <ul><li>Violet and gradients go</li><li>Pink, lavender and indigo become amber, blue and green</li><li>Donuts become stacked bars, so levels share one scale</li><li>The one 1 to 5 chart moves to the three levels</li><li>"Ask ARC" becomes CraftArc Agent</li></ul>
         </div>
       </article>
       <article class="tile">
@@ -489,9 +501,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
         <h3>Define matrix</h3><p class="sub">System file and the client's deck</p>
         <div class="kv">
           <span class="lab keep">Keep</span>
-          <ul><li>7 domains, their skills, 3 levels</li><li>The strong-performer level for each role</li><li>Core tests and the two central tests</li></ul>
+          <ul><li>The hierarchy: domains, skills, three levels</li><li>One standard for each role</li><li>The agent keeping the standard behind the scenes</li></ul>
           <span class="lab change">Change</span>
-          <ul><li>Dense text tables become a standard map and a line-by-line level comparison</li></ul>
+          <ul><li>Shown as a schematic, not a screen</li><li>Competencies masked with a sample set</li></ul>
         </div>
       </article>
     </div>
@@ -643,7 +655,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
     <div class="tile" style="margin-top:16px">
       <span class="caps">How a scripted moment plays (a storyboard, not a video)</span>
       <div class="grid g3" style="margin-top:12px">
-        <div><b style="font-size:14px">1 · The agent asks</b><p class="small" style="margin-top:3px">The circle speaks: "Nobody on the roster saw the banker meetings. Add an MD who did?" The Deal Sourcing row is flagged Action required.</p></div>
+        <div><b style="font-size:14px">1 · The agent asks</b><p class="small" style="margin-top:3px">The circle speaks: "Nobody on the roster saw the banker meetings. Add an MD who did?" The Origination &amp; Relationships row is flagged Action required.</p></div>
         <div><b style="font-size:14px">2 · You answer by voice</b><p class="small" style="margin-top:3px">The circle listens. Your words land as a "You · Voice" bubble: "Add Ravi Menon. He ran those meetings with Jordan."</p></div>
         <div><b style="font-size:14px">3 · The view changes</b><p class="small" style="margin-top:3px">The row flips to Assigned, the flag clears, and the agent confirms in one line. Nothing is final until a person approves it.</p></div>
       </div>
@@ -654,77 +666,66 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
   <section class="part" id="define">
     <div class="sec-head">
       <span class="k">5 · Define</span>
-      <h2>Define: the standard as a map, not a 49-page deck</h2>
-      <p>The client's deck explains the framework in pages of dense tables. The blend keeps its structure from the system file and shows it in two views. The standard map shows the bar rising by role at a glance, one square per skill. The level comparison lines up the three level descriptions row by row, the way the matrix says to read them.</p>
+      <h2>Define: a hierarchy that every other part reads from</h2>
+      <p>Define mostly works behind the scenes, and it shows up everywhere. So it gets a schematic, not a screen. Domains hold skills, every skill is rated on the same three levels, and each role has its own standard. Assess, Plan and Grow all read from it.</p>
     </div>
-    <div class="view-cap"><h3>Leadership standard</h3><span class="badge-sample">Illustrative sample data</span></div>
-    <div class="fit" data-w="1200"><div class="sizer">
-      <div class="app">
-        <div class="app-top">
-          <div class="lockup"><div class="mk"><svg viewBox="0 0 24 24"><use href="#logo-hex"/></svg></div><div class="wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></div></div>
-          <div class="vsep"></div><div class="icon-btn"><svg class="i"><use href="#i-home"/></svg></div>
-          <div class="crumbs"><svg class="i"><use href="#i-chev"/></svg>Admin<svg class="i"><use href="#i-chev"/></svg>Leadership standard</div>
-          <div class="who"><span class="bell"><svg class="i" style="width:20px;height:20px"><use href="#i-bell"/></svg></span><div class="avatar">M</div><div class="nm"><b>Morgan Hale</b><span>Partner, New York</span></div><svg class="i" style="color:var(--ink-2)"><use href="#i-down"/></svg></div>
+    <div class="view-cap"><h3>The leadership standard</h3><span class="badge-sample">Masked sample framework</span></div>
+    <div class="tile schem-wrap">
+      <div class="schem">
+        <div class="sc-col">
+          <span class="caps">The standard</span>
+          <div class="sc-root"><span class="sc-ic"><svg class="i"><use href="#i-award"/></svg></span><b>Leadership standard</b><span>One framework your leadership team owns</span><span class="pill done2" style="justify-self:start;margin-top:6px">Version 2 · in use</span></div>
         </div>
-        <div class="app-sub">
-          <span class="back"><svg class="i"><use href="#i-back"/></svg></span>
-          <div class="ttl"><b>Leadership standard</b><span>CraftArc Agent</span></div>
-          <span class="doc-tab on"><svg class="i"><use href="#i-list"/></svg>Standard map</span>
-          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>Rubric by role</span>
-          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>Core tests</span>
-          <span class="doc-tab"><svg class="i"><use href="#i-file"/></svg>Changes</span>
-          <span class="end pill done2">Version 2 · in use</span>
+        <div class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+        <div class="sc-col">
+          <span class="caps">7 competency domains</span>
+          <div class="sc-group"><span class="sc-gl">Traditional</span>
+            <span class="sc-chip">Origination &amp; Relationships</span><span class="sc-chip on">Investment Judgment</span><span class="sc-chip">Deal Execution</span><span class="sc-chip">Portfolio Value Creation</span><span class="sc-chip">People Leadership</span></div>
+          <div class="sc-group"><span class="sc-gl">Emerging</span>
+            <span class="sc-chip em">AI &amp; Data Fluency</span><span class="sc-chip em">Transformation Leadership</span></div>
         </div>
-        <div class="app-body">
-          <aside class="agent">
-            <div class="agent-feed">
-              <div class="done-line"><svg class="i"><use href="#i-check"/></svg>Read version 2 against last cycle's 45 conversations</div>
-              <div class="bubble">Two points need your call before the next cycle.
-                <ol><li>"Access advantage" was unclear in 12 conversations. Add a one-line definition to Proprietary Deal Flow? <span class="src"><svg class="i"><use href="#i-file"/></svg>12 notes</span></li>
-                <li>For Managing Directors, line A3 of Value &amp; Risk Instincts and of Investment Thesis Development both test whether IC relies on their read.</li></ol></div>
-              <div class="bubble you"><div class="meta"><svg class="i"><use href="#i-mic"/></svg>You · Voice</div>Add the definition. Show me the Value &amp; Risk lines for MDs side by side.</div>
-              <div class="bubble">Here they are, on the right. When you approve a change, I carry it into every conversation. Nobody rewrites a guide or retrains.</div>
-              <div class="qchips"><span>Compare with version 1</span><span>Where is the bar steepest?</span><span>Show the core tests</span></div>
-            </div>
-            <div class="composer"><span class="ph">Ask about the standard…</span>
-              <div class="ctl"><span class="dic"><svg class="i"><use href="#i-mic"/></svg></span>Dictate</div><span class="div"></span>
-              <div class="ctl"><div class="vc"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>Voice mode</div></div>
-            <div class="footnote">AI-generated · you own the final wording</div>
-          </aside>
-          <div class="work">
-            <div class="work-head"><div><h4>What great looks like, by role</h4><div class="sub">7 domains · 23 skills · the strong-performer level for each role</div></div>
-              <div class="end legend"><span><i class="sq" style="background:var(--at)"></i>Demonstrated Competence</span><span><i class="sq" style="background:var(--above)"></i>Real Strength</span></div></div>
-            <div class="panel" style="overflow:hidden">
-              <table class="smap">
-                <thead><tr><th style="width:40%">Domain and skill</th><th>Principal</th><th>Managing Director</th><th>Partner</th></tr></thead>
-                <tbody>
-                  <tr class="dom"><td><span class="num">01</span><b>Deal Sourcing &amp; Origination</b><span class="test">LP-capital test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="dc"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
-                  <tr class="dom"><td><span class="num">02</span><b>Investment Judgment</b><span class="test">LP-capital test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
-                  <tr class="skill sel"><td>Value &amp; Risk Instincts</td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td></tr>
-                  <tr class="skill"><td>Investment Thesis Development</td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td><td><div class="rs" style="--n:3;max-width:150px"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span></span><span></span><span></span></div></div></td></tr>
-                  <tr class="dom"><td><span class="num">03</span><b>Portfolio Value Creation</b><span class="test">LP-capital test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
-                  <tr class="dom"><td><span class="num">04</span><b>Leadership &amp; Talent Development</b></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
-                  <tr class="dom"><td><span class="num">05</span><b>Firm Leadership</b></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
-                  <tr class="dom"><td><span class="num">06</span><b>Culture Carrier</b><span class="test">Culture test</span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="dc"></i></span></td><td><span class="strip"><i class="rs"></i><i class="rs"></i><i class="rs"></i></span></td></tr>
-                  <tr class="dom"><td><span class="num">07</span><b>Driving AI</b></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="dc"></i><i class="dc"></i><i class="dc"></i></span></td><td><span class="strip"><i class="dc"></i><i class="rs"></i><i class="dc"></i></span></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="panel">
-              <div class="panel-head"><b>Value &amp; Risk Instincts · Managing Director</b><span class="sub">Each level covers the same three lines, in the same order</span><span class="live" style="color:var(--std)"><svg style="width:12px;height:12px"><use href="#m-std"/></svg>Standard for MD: Real Strength</span></div>
-              <div class="cmp">
-                <div class="h"></div><div class="h">Room for improvement</div><div class="h">Demonstrated Competence</div><div class="h std"><svg><use href="#m-std"/></svg>Real Strength</div>
-                <div class="a">A1</div><div>Forms views in IC that track consensus or the seller's materials.</div><div>Writes the entry view on each deal they lead, including where it departs from the model.</div><div class="std">Calls a risk others in IC rationalized away, or a value source they missed.</div>
-                <div class="a">A2</div><div>Sizes price and leverage to the base case, explaining away a known downside.</div><div>Makes the lean-in or walk-away call, setting price and terms to the downside case.</div><div class="std">Cuts the price or leverage on a deal the team wanted, or walks away from it.</div>
-                <div class="a" style="border-bottom:0">A3</div><div style="border-bottom:0">IC turns to others for the risks on deals in their vertical.</div><div style="border-bottom:0">IC acts on their read of deal quality in their vertical.</div><div class="std" style="border-bottom:0">Principals in their vertical bring them cases to test before IC.</div>
-              </div>
-            </div>
+        <div class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+        <div class="sc-col">
+          <span class="caps">Skills · 3 in each domain</span>
+          <div class="sc-skill on"><b>Underwriting Discipline</b><span>Investment Judgment</span></div>
+          <div class="sc-skill"><b>Thesis Building</b><span>Investment Judgment</span></div>
+          <div class="sc-skill"><b>Diligence Rigor</b><span>Investment Judgment</span></div>
+          <p class="small" style="margin-top:2px">Every skill describes each level as behavior a colleague could see.</p>
+        </div>
+        <div class="sc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+        <div class="sc-col">
+          <span class="caps">3 levels · a standard for each role</span>
+          <div class="ladder">
+            <div class="lh"></div><div class="lh">Principal</div><div class="lh">MD</div><div class="lh">Partner</div>
+            <div><span class="lvl rs">Real Strength</span></div><div class="lc"></div><div class="lc"><svg><use href="#m-std"/></svg></div><div class="lc"><svg><use href="#m-std"/></svg></div>
+            <div><span class="lvl dc">Demonstrated Competence</span></div><div class="lc"><svg><use href="#m-std"/></svg></div><div class="lc"></div><div class="lc"></div>
+            <div><span class="lvl ri">Room for improvement</span></div><div class="lc"></div><div class="lc"></div><div class="lc"></div>
           </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="lvl ne">Not enough evidence</span><span class="small">A complete answer, never a low rating</span></div>
+          <div class="legend" style="margin-top:8px"><span class="legchip" style="background:var(--std-bg);color:var(--std)"><svg><use href="#m-std"/></svg>The standard for that role</span></div>
         </div>
       </div>
-    </div></div>
-    <p class="fit-hint">Scroll sideways inside the frame to see the full screen.</p>
-    <p class="note" style="margin-top:10px">The structure and level text come from the system's competency file (a demo firm). On the public website, I would keep the domains generic or use another sample industry. Your call in Decide.</p>
+
+      <div class="sc-uses">
+        <span class="caps">Then it shows up everywhere</span>
+        <div class="grid g3" style="gap:12px;margin-top:10px">
+          <div class="sc-use"><b><span class="tagp t-assess">Assess</span>Rated against the standard</b><p class="small">Each skill gets one of the three levels, from evidence, against the role's triangle.</p>
+            <div class="rs" style="--n:3;max-width:180px"><div class="rs-marks"><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span class="on"></span><span class="gap"></span><span></span></div></div></div>
+          <div class="sc-use"><b><span class="tagp t-plan">Plan</span>Counted against the standard</b><p class="small">Every rating rolls up by level and domain: below, at or above.</p>
+            <div class="bar" style="max-width:220px;height:16px"><span class="b" style="flex:4"></span><span class="a" style="flex:10"></span><span class="u" style="flex:8"></span></div></div>
+          <div class="sc-use"><b><span class="tagp t-grow">Grow</span>Gaps become goals</b><p class="small">Each skill below its standard becomes a goal. The flag shows what the next role asks for.</p>
+            <div class="rs" style="--n:3;max-width:180px"><div class="rs-marks"><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="gap"></span><span></span></div></div></div>
+        </div>
+      </div>
+
+      <div class="sc-behind">
+        <span class="sc-agent"><span class="vc" style="--d:30px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></span><b>CraftArc Agent keeps the standard</b></span>
+        <span class="sc-b"><svg class="i"><use href="#i-check"/></svg>Carries each approved change into every conversation</span>
+        <span class="sc-b"><svg class="i"><use href="#i-msg"/></svg>Turns leadership discussions into context for every review</span>
+        <span class="sc-b"><svg class="i"><use href="#i-spark"/></svg>Learns each cycle: points of confusion, suggested competencies</span>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">The competencies are a masked sample set (the same set the Plan charts use). No names or wording come from a client framework. The three level names are the product's own labels from the Development Plan screens.</p>
   </section>
 
   <!-- ===================== 6. ASSESS ===================== -->
@@ -760,7 +761,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
             <div class="voice-live">
               <span class="who-speaks"><i></i>CraftArc Agent is speaking</span>
               <div class="vc speak"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>
-              <p class="said">Deal sourcing. Nobody on the roster saw the banker meetings. <mark>Add a Managing Director who did?</mark></p>
+              <p class="said">Origination. Nobody on the roster saw the banker meetings. <mark>Add a Managing Director who did?</mark></p>
               <div class="vctl"><span><svg class="i" style="width:13px;height:13px"><use href="#i-mic"/></svg>Mute</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-kbd"/></svg>Type instead</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-x"/></svg>End</span></div>
             </div>
             <div class="footnote">AI-generated · you own the final wording</div>
@@ -783,12 +784,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
               <table class="t">
                 <thead><tr><th style="width:21%">Competency</th><th style="width:15%">Contributors</th><th style="width:22%">Evidence</th><th style="width:19%">Read so far</th><th>Suggested action</th></tr></thead>
                 <tbody>
-                  <tr class="hl"><td class="nm">Deal Sourcing &amp; Origination</td><td class="muted">Unassigned</td><td class="muted">None yet</td><td><span class="lvl ne">Not enough evidence</span></td><td><span class="pill req">Action required</span><div class="small" style="margin-top:6px">Add an MD who saw the banker meetings.</div></td></tr>
+                  <tr class="hl"><td class="nm">Origination &amp; Relationships</td><td class="muted">Unassigned</td><td class="muted">None yet</td><td><span class="lvl ne">Not enough evidence</span></td><td><span class="pill req">Action required</span><div class="small" style="margin-top:6px">Add an MD who saw the banker meetings.</div></td></tr>
                   <tr><td class="nm">Investment Judgment</td><td>Lena Ortiz<br>Sam Patel</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>4</span><span class="tag-ev ev-heard"><svg class="i"><use href="#i-users"/></svg>2</span><span class="tag-ev ev-op"><svg class="i"><use href="#i-msg"/></svg>1</span></div></td>
                     <td><div class="rs" style="--n:3;max-width:140px"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg></span><span></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span></span></div></div></td><td><span class="pill done">Covered</span><div class="small" style="margin-top:6px">Ask Sam for one example either way.</div></td></tr>
                   <tr><td class="nm">Portfolio Value Creation</td><td>Sam Patel</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>3</span></div></td>
                     <td><div class="rs" style="--n:3;max-width:140px"><div class="rs-marks"><span></span><span><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-you"/></svg></span></div><div class="rs-track"><span class="on rs-good"></span><span class="on rs-good"></span><span class="on rs-good"></span></div></div></td><td><span class="pill done">Covered</span></td></tr>
-                  <tr><td class="nm">Leadership &amp; Talent Development</td><td>Mia Chen<br>Omar Haddad</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>1</span><span class="tag-ev ev-heard"><svg class="i"><use href="#i-users"/></svg>1</span><span class="tag-ev ev-op"><svg class="i"><use href="#i-msg"/></svg>3</span></div></td>
+                  <tr><td class="nm">People Leadership</td><td>Mia Chen<br>Omar Haddad</td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag-ev ev-seen"><svg class="i"><use href="#i-eye"/></svg>1</span><span class="tag-ev ev-heard"><svg class="i"><use href="#i-users"/></svg>1</span><span class="tag-ev ev-op"><svg class="i"><use href="#i-msg"/></svg>3</span></div></td>
                     <td><div class="rs" style="--n:3;max-width:140px"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span class="gap"></span></div></div></td><td><span class="pill risk">Probe</span><div class="small" style="margin-top:6px">Three of five accounts are opinion. Ask for an example.</div></td></tr>
                 </tbody>
               </table>
@@ -864,6 +865,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
                   <tbody>
                     <tr><td>Investment Judgment</td><td class="c0">0%</td><td class="c0">0%</td><td class="c2">11%</td><td class="c1">2%</td></tr>
                     <tr><td>Origination &amp; Relationships</td><td class="c1">9%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c1">4%</td></tr>
+                    <tr><td>Deal Execution</td><td class="c0">0%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c0">0%</td></tr>
                     <tr><td>Portfolio Value Creation</td><td class="c1">5%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c1">2%</td></tr>
                     <tr><td>People Leadership</td><td class="c0">0%</td><td class="c0">0%</td><td class="c0">0%</td><td class="c0">0%</td></tr>
                     <tr><td>AI &amp; Data Fluency</td><td class="c2">18%</td><td class="c1">7%</td><td class="c5">89%</td><td class="c3">29%</td></tr>
@@ -928,14 +930,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
               <table class="t">
                 <thead><tr><th style="width:22%">Competency domain</th><th style="width:28%">Rating scale</th><th style="width:27%">Active goals</th><th>Activity status</th></tr></thead>
                 <tbody>
-                  <tr><td class="nm">Deal Sourcing &amp; Origination</td><td><div class="rs big"><div class="rs-marks"><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="gap"></span><span></span></div></div><div style="margin-top:8px"><span class="lvl ri" style="width:100%">Room for improvement</span></div></td>
-                    <td><ul class="goals"><li>Own an origination channel</li><li>A repeatable sourcing rhythm</li><li>Two add-on leads with the access advantage named</li></ul></td>
+                  <tr><td class="nm">Origination &amp; Relationships</td><td><div class="rs big"><div class="rs-marks"><span><svg><use href="#m-you"/></svg></span><span><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="gap"></span><span></span></div></div><div style="margin-top:8px"><span class="lvl ri" style="width:100%">Room for improvement</span></div></td>
+                    <td><ul class="goals"><li>Own an origination channel</li><li>A repeatable sourcing rhythm</li><li>Two add-on leads a quarter</li></ul></td>
                     <td><div class="prog"><div class="top"><b>4</b>of 8 done<span class="p">50%</span></div><div class="trk"><i style="width:50%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 4</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 4</span></div></div></td></tr>
                   <tr><td class="nm">Investment Judgment</td><td><div class="rs big"><div class="rs-marks"><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg></span><span><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on"></span><span class="on"></span><span></span></div></div><div style="margin-top:8px"><span class="lvl dc" style="width:100%">Demonstrated Competence</span></div></td>
-                    <td><ul class="goals"><li>Write the entry view on every deal I lead</li><li>Test two drivers myself in diligence</li></ul></td>
+                    <td><ul class="goals"><li>Write my own investment view on every deal I lead</li><li>Run one diligence workstream end to end</li></ul></td>
                     <td><div class="prog"><div class="top"><b>3</b>of 6 done<span class="p">50%</span></div><div class="trk"><i style="width:50%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 3</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 3</span></div></div></td></tr>
-                  <tr><td class="nm">Leadership &amp; Talent Development</td><td><div class="rs big"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on rs-good"></span><span class="on rs-good"></span><span class="on rs-good"></span></div></div><div style="margin-top:8px"><span class="lvl rs" style="width:100%">Real Strength</span></div></td>
-                    <td><ul class="goals"><li>Coach two VPs to lead a workstream</li></ul></td>
+                  <tr><td class="nm">People Leadership</td><td><div class="rs big"><div class="rs-marks"><span></span><span></span><span><svg><use href="#m-you"/></svg><svg><use href="#m-std"/></svg><svg><use href="#m-next"/></svg></span></div><div class="rs-track"><span class="on rs-good"></span><span class="on rs-good"></span><span class="on rs-good"></span></div></div><div style="margin-top:8px"><span class="lvl rs" style="width:100%">Real Strength</span></div></td>
+                    <td><ul class="goals"><li>Coach two associates to lead a workstream</li></ul></td>
                     <td><div class="prog"><div class="top"><b>1</b>of 4 done<span class="p">25%</span></div><div class="trk"><i style="width:25%"></i></div><div class="legend" style="font-size:12px"><span><i class="sq" style="background:#38803f;border-radius:50%;width:8px;height:8px"></i>Done 1</span><span><i class="sq" style="background:var(--line-2);border-radius:50%;width:8px;height:8px"></i>Open 3</span></div></div></td></tr>
                 </tbody>
               </table>
@@ -955,7 +957,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
                   </g>
                   <g stroke="#e2e8f0" stroke-width="1"><line x1="150" y1="22" x2="150" y2="160"/><line x1="300" y1="22" x2="300" y2="160"/><line x1="450" y1="22" x2="450" y2="160"/></g>
                   <g font-family="Inter, sans-serif" font-size="13.5" fill="#314158">
-                    <text x="0" y="52">Deal Sourcing</text><text x="0" y="97">Investment Judgment</text><text x="0" y="142">Leadership &amp; Talent</text>
+                    <text x="0" y="52">Origination</text><text x="0" y="97">Investment Judgment</text><text x="0" y="142">People Leadership</text>
                   </g>
                   <line x1="174" y1="48" x2="270" y2="48" stroke="#cad5e2" stroke-width="2"/>
                   <circle cx="174" cy="48" r="6" fill="#245de5" stroke="#fff" stroke-width="2"/><circle cx="270" cy="48" r="6" fill="#fff" stroke="#245de5" stroke-width="2"/>
@@ -1009,8 +1011,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
         <div class="comp"><b>Insight card</b><span>Read, action, chart, follow-up</span></div>
         <div class="comp"><b>Figure tile</b><span>Number, change, small trend line</span></div>
         <div class="comp"><b>Charts</b><span>Stacked bar, heat map, trend, dumbbell</span></div>
-        <div class="comp"><b>Standard map</b><span>Domains by role, one square per skill</span></div>
-        <div class="comp"><b>Level comparison</b><span>Three levels, line by line</span></div>
+        <div class="comp"><b>Framework schematic</b><span>Domains, skills, levels, standard by role</span></div>
+        <div class="comp"><b>Sample data set</b><span>Masked competencies, one set for every view</span></div>
       </div>
     </div>
   </section>
@@ -1018,21 +1020,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
   <!-- ===================== 10. DECIDE ===================== -->
   <section class="part" id="decide">
     <div class="sec-head">
-      <span class="k">10 · Decide</span>
-      <h2>What I need from you</h2>
-      <p>Reply with the numbers you approve and anything to change. Items 7 to 10 are open questions.</p>
+      <span class="k">10 · Decisions</span>
+      <h2>Your decisions of 29 Nov, and what is still open</h2>
+      <p>Applied throughout this draft. Plan is a best effort for now, and we may revisit parts of it.</p>
     </div>
     <ol class="dec">
-      <li><b>Assess as the base for every color, font and shape</b><p>The app blue, Inter, slate text, light borders, gray uppercase table headers, soft pills.</p><span class="rec">Recommended</span></li>
-      <li><b>The rating scale as the thread through all four parts</b><p>Triangle for the standard, diamond for the person, flag for the next role, dashed segment for the gap.</p><span class="rec">Recommended</span></li>
-      <li><b>Leadership status colors</b><p>Green for above target or Real Strength, blue for at target or Demonstrated Competence, amber for below. Red only for urgent states. Dashed outline for not enough evidence.</p><span class="rec">Recommended</span></li>
-      <li><b>The voice circle and its four states</b><p>Ready, listening, thinking, speaking. It grows from the composer into the agent panel while live.</p><span class="rec">Recommended</span></li>
-      <li><b>Plan restyled</b><p>Violet goes. Donuts become stacked bars so the levels compare on one scale. The agent sits in the left panel, as in Assess.</p><span class="rec">Recommended</span></li>
-      <li><b>Define as a standard map plus a level comparison</b><p>A view built from the system file, in place of the deck's text tables.</p><span class="rec">Recommended</span></li>
-      <li class="q"><b>How many levels does the rating scale have?</b><p>The system file has three (Room for improvement, Demonstrated Competence, Real Strength) plus Not enough evidence. The Development Plan prototype shows a 1 to 4 scale, and the Plan PDF uses 1 to 5.</p><span class="ask">I recommend the system file's three levels</span></li>
-      <li class="q"><b>Table header: Assess light gray, or the Development Plan's navy?</b><p>The light header keeps one look. The navy header is stronger, but only the Development Plan uses it.</p><span class="ask">I recommend light gray</span></li>
-      <li class="q"><b>Which world does the sample data show on the public site?</b><p>The views use a private equity firm, matching your proof story and the Professional Services tab. The skill names follow the system file, which mirrors the client's framework closely.</p><span class="ask">I recommend private equity, with domain names kept generic</span></li>
-      <li class="q"><b>What is the agent called?</b><p>The task name with "CraftArc Agent" under it, as in the Assess screens. For example "Contributor interviews / CraftArc Agent".</p><span class="ask">I recommend this everywhere</span></li>
+      <li><b>Assess is the base for every color, font and shape</b><p>Everything is built around the Assess app.</p><span class="rec">Approved</span></li>
+      <li><b>One rating scale ties all four parts together</b><p>One consistent definition across the board: triangle for the standard, diamond for the person, flag for the next role, dashed segment for the gap.</p><span class="rec">Approved</span></li>
+      <li><b>Leadership status colors</b><p>Green above, blue at, amber below. Red only for urgent states. Dashed outline for not enough evidence.</p><span class="rec">Approved</span></li>
+      <li><b>The voice circle and its four states</b><p>Ready, listening, thinking, speaking.</p><span class="rec">Approved</span></li>
+      <li><b>Plan restyled</b><p>Violet goes, donuts become stacked bars, the agent sits in the left panel.</p><span class="rec">Best effort, may revisit</span></li>
+      <li><b>Define is a schematic, not a screen</b><p>Domains hold skills, skills share the three levels, each role has its standard, and the other parts read from it.</p><span class="rec">Approved</span></li>
+      <li><b>Three rating levels everywhere</b><p>Room for improvement, Demonstrated Competence, Real Strength, plus Not enough evidence. The Development Plan's 1 to 4 bar and the Plan PDF's one 1 to 5 chart both move to three.</p><span class="rec">Approved</span></li>
+      <li><b>Light gray table headers</b><p>The Development Plan's navy header goes.</p><span class="rec">Approved</span></li>
+      <li><b>Competencies are masked</b><p>One sample set everywhere: Origination &amp; Relationships, Investment Judgment, Deal Execution, Portfolio Value Creation, People Leadership, and the emerging AI &amp; Data Fluency and Transformation Leadership. No names or wording from a client framework.</p><span class="rec">Approved</span></li>
+      <li><b>The agent is always the CraftArc Agent</b><p>One name everywhere, with the task name above it. No other names.</p><span class="rec">Approved</span></li>
+      <li class="q"><b>Open: keep the three level names, or mask them too?</b><p>Room for improvement, Demonstrated Competence and Real Strength are the product's own labels on the Development Plan screens, and they also came from the client's world. Masked names could be Developing, Proficient and Distinctive.</p><span class="ask">I recommend keeping them, so the website and the real product screens use the same words</span></li>
     </ol>
   </section>
 </div>
