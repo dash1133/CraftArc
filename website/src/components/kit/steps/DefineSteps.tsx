@@ -1,51 +1,10 @@
 // How it works · Define: one image per step (600x375 design, 16:10). Sample data only.
-import { Building2, Landmark, Sparkles, HelpCircle, Lightbulb, MessageSquare, Check, BookOpen, Users } from "lucide-react";
-import { FRAMEWORK, EVALUATOR } from "@/content/sampleProduct";
+import { Sparkles, HelpCircle, Lightbulb, MessageSquare, Check, BookOpen, Users } from "lucide-react";
+import { EVALUATOR } from "@/content/sampleProduct";
 import { Card, StepFrame, Flow, VoiceCircle, SourceChip } from "../parts";
 import { StatusPill } from "../primitives";
+import { DefineStep1 } from "./DefineStep1Anim";
 
-const LEVEL_NAMES = ["Developing", "Proficient", "Distinctive"] as const;
-
-/** Step 1: start from a proven leadership framework, its core attributes from industry leaders and global institutions. */
-export function DefineStep1() {
-  const trad = FRAMEWORK.domains.filter((d) => d.group === "Traditional");
-  const em = FRAMEWORK.domains.filter((d) => d.group === "Emerging");
-  const Source = ({ icon: Icon, title, sub }: { icon: typeof Building2; title: string; sub: string }) => (
-    <div className="ck-card" style={{ padding: "11px 12px", display: "grid", gap: 6 }}>
-      <span className="ck-theme-ic"><Icon className="ck-ico" aria-hidden="true" /></span>
-      <b style={{ fontSize: 13 }}>{title}</b>
-      <span className="ck-small" style={{ fontSize: 11.5, lineHeight: 1.35 }}>{sub}</span>
-    </div>
-  );
-  return (
-    <StepFrame>
-      <div className="ck-row" style={{ alignItems: "center", gap: 10, height: "100%" }}>
-        <div className="ck-stack-v" style={{ width: 148, gap: 12 }}>
-          <Source icon={Building2} title="Industry leaders" sub="What strong leaders do in leading firms" />
-          <Source icon={Landmark} title="Global institutions" sub="Published leadership research" />
-        </div>
-        <Flow length={30} />
-        <Card title="Leadership framework" sub="Starting point · ready to make your own" right={<StatusPill kind="done">Proven base</StatusPill>} style={{ flex: 1 }}>
-          <div className="ck-stack-v" style={{ gap: 10 }}>
-            <div>
-              <div className="ck-sc-gl" style={{ marginBottom: 6 }}>Traditional</div>
-              <div className="ck-row" style={{ flexWrap: "wrap", gap: 6 }}>{trad.map((d) => <span key={d.name} className="ck-sc-chip">{d.name}</span>)}</div>
-            </div>
-            <div>
-              <div className="ck-sc-gl" style={{ marginBottom: 6 }}>Emerging</div>
-              <div className="ck-row" style={{ flexWrap: "wrap", gap: 6 }}>{em.map((d) => <span key={d.name} className="ck-sc-chip ck-sc-chip-em">{d.name}</span>)}</div>
-            </div>
-            <div className="ck-line" />
-            <div className="ck-row" style={{ justifyContent: "space-between", gap: 6 }}>
-              <span className="ck-small" style={{ whiteSpace: "nowrap" }}>7 domains · 21 skills · each on 3 levels</span>
-            </div>
-            <div className="ck-row" style={{ gap: 5 }}>{LEVEL_NAMES.map((l) => <span key={l} className="ck-lvl ck-lvl-none" style={{ fontSize: 11, padding: "3px 8px" }}>{l}</span>)}</div>
-          </div>
-        </Card>
-      </div>
-    </StepFrame>
-  );
-}
 
 /** Step 2: make the framework your own. The agent turns the team's discussion into a framework and checks it. */
 export function DefineStep2() {
