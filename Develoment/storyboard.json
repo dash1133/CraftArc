@@ -1,0 +1,547 @@
+{
+  "meta": {
+    "title": "ARC \u2014 How the Development Plan works",
+    "product": "ARC (executive development platform), My Arc > Development Plan",
+    "persona_on_screen": "Parth Yadav, Principal, New York",
+    "source": "Figma prototype 'ARC \u2013 In Progress'. Screens are crops of the prototype frame from browser screenshots taken 28 Nov 2026.",
+    "figma_file_key": "0blZz16jNl7jeyXvR3tV4o",
+    "figma_file_key_note": "Read from the screenshot URL bar; l/I and 0/O are ambiguous in that font. Replace with the key from the real Figma URL before using the Figma MCP.",
+    "coordinate_system": "All boxes are [x, y, w, h] in pixels of the screen PNGs (2746 x 1546). Origin top-left."
+  },
+  "output": {
+    "width": 1280,
+    "fps": 20,
+    "caption_band": true,
+    "band_height": 64,
+    "colors": {
+      "band": "#1C2A4C",
+      "accent": "#345CDD",
+      "text": "#FFFFFF",
+      "ripple": "#345CDD"
+    },
+    "also_mp4": true,
+    "gif_fps": 15,
+    "gif_dither": "none",
+    "gif_lossy": 30
+  },
+  "screens": {
+    "overview": {
+      "file": "screens/01_overview.png",
+      "figma_node_id": "3875:23099",
+      "what_it_shows": "Development Plan landing. One row per competency domain (Investment Judgment, Portfolio Value Creation, Deal Sourcing & Origination, Firm Leadership, +1 below the fold): rating scale with current rating, target for current role and target for next role; active goals; activity status (done/open, %).",
+      "hotspots": {
+        "where_header": [
+          825,
+          359,
+          1013,
+          60
+        ],
+        "legend": [
+          1947,
+          370,
+          732,
+          41
+        ],
+        "review_suggestions": [
+          2207,
+          252,
+          253,
+          52
+        ],
+        "export_plan": [
+          2489,
+          248,
+          206,
+          62
+        ],
+        "deal_sourcing_row": [
+          828,
+          970,
+          1848,
+          237
+        ],
+        "deal_sourcing_name": [
+          839,
+          1070,
+          302,
+          36
+        ],
+        "deal_sourcing_rating": [
+          1266,
+          1013,
+          469,
+          158
+        ],
+        "deal_sourcing_goals": [
+          1788,
+          998,
+          309,
+          183
+        ],
+        "deal_sourcing_status": [
+          2226,
+          1034,
+          402,
+          115
+        ],
+        "ai_coach": [
+          22,
+          574,
+          753,
+          259
+        ]
+      }
+    },
+    "domain": {
+      "file": "screens/02_domain_activities.png",
+      "figma_node_id": "4046:27077",
+      "what_it_shows": "One competency (Deal Sourcing & Origination) opened. Rating summary, activity status 4 of 8 done, Activity tab listing activities with notes count, target date, status and View Activity.",
+      "hotspots": {
+        "domain_dropdown": [
+          2299,
+          339,
+          396,
+          51
+        ],
+        "rating_summary": [
+          825,
+          445,
+          898,
+          93
+        ],
+        "activity_status": [
+          1785,
+          445,
+          887,
+          98
+        ],
+        "activity_tab": [
+          806,
+          625,
+          120,
+          40
+        ],
+        "goals_tab": [
+          954,
+          625,
+          94,
+          40
+        ],
+        "add_activity": [
+          2476,
+          616,
+          219,
+          52
+        ],
+        "activity_row_1": [
+          808,
+          761,
+          1885,
+          108
+        ],
+        "activity_row_1_title": [
+          890,
+          797,
+          689,
+          36
+        ],
+        "status_row_1": [
+          2219,
+          794,
+          108,
+          40
+        ],
+        "view_activity_1": [
+          2453,
+          794,
+          154,
+          40
+        ]
+      }
+    },
+    "activity": {
+      "file": "screens/03_activity_overview.png",
+      "figma_node_id": "3895:24448",
+      "panel_x": 1960,
+      "what_it_shows": "Activity overview side panel for 'Schedule intro calls with three bankers outside Marcus's network': type (On the job), target date, HOW'S IT GOING status chips, activity specifics & completion evidence, update-progress box, dated notes.",
+      "hotspots": {
+        "close": [
+          2689,
+          28,
+          29,
+          29
+        ],
+        "activity_title": [
+          1983,
+          194,
+          653,
+          89
+        ],
+        "status_chips": [
+          1985,
+          459,
+          643,
+          52
+        ],
+        "on_track_chip": [
+          1985,
+          459,
+          107,
+          52
+        ],
+        "evidence": [
+          1985,
+          597,
+          738,
+          291
+        ],
+        "progress_input": [
+          1985,
+          1003,
+          738,
+          136
+        ],
+        "notes": [
+          1985,
+          1178,
+          738,
+          368
+        ],
+        "cam_panel_top": [
+          1346,
+          110,
+          1400,
+          787
+        ],
+        "cam_panel_bottom": [
+          1346,
+          759,
+          1400,
+          787
+        ]
+      }
+    },
+    "goal": {
+      "file": "screens/04_goal_details.png",
+      "figma_node_id": "3891:23965",
+      "panel_x": 1960,
+      "what_it_shows": "Goals tab with Goal Details panel for 'Own an origination channel': status ON TRACK, target date, Current behavior, Target behavior, Arena.",
+      "hotspots": {
+        "goals_tab": [
+          954,
+          625,
+          94,
+          40
+        ],
+        "goal_row_1": [
+          808,
+          761,
+          1155,
+          112
+        ],
+        "goal_status": [
+          1985,
+          182,
+          165,
+          49
+        ],
+        "current_behavior": [
+          1985,
+          326,
+          738,
+          146
+        ],
+        "target_behavior": [
+          1985,
+          603,
+          738,
+          144
+        ],
+        "arena": [
+          1985,
+          836,
+          738,
+          148
+        ],
+        "cam_panel": [
+          1146,
+          100,
+          1600,
+          900
+        ]
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "start": {
+        "screen": "overview",
+        "cursor": [
+          1560,
+          1500
+        ]
+      },
+      "steps": [
+        {
+          "do": "caption",
+          "text": "See where you stand on each competency, and where the role needs you."
+        },
+        {
+          "do": "wait",
+          "s": 1.2
+        },
+        {
+          "do": "move",
+          "to": "overview.deal_sourcing_rating",
+          "s": 1.1
+        },
+        {
+          "do": "wait",
+          "s": 0.8
+        },
+        {
+          "do": "move",
+          "to": "overview.deal_sourcing_name",
+          "s": 0.7
+        },
+        {
+          "do": "wait",
+          "s": 0.2
+        },
+        {
+          "do": "click"
+        },
+        {
+          "do": "zoom_to",
+          "screen": "domain",
+          "focus": "overview.deal_sourcing_row",
+          "s": 1.0
+        }
+      ]
+    },
+    {
+      "id": "competency",
+      "label": "Competency",
+      "start": {
+        "screen": "domain",
+        "cursor": "overview.deal_sourcing_name"
+      },
+      "steps": [
+        {
+          "do": "caption",
+          "text": "Open a competency to see its activities, target dates and status."
+        },
+        {
+          "do": "wait",
+          "s": 0.7
+        },
+        {
+          "do": "move",
+          "to": "domain.activity_status",
+          "s": 0.9
+        },
+        {
+          "do": "wait",
+          "s": 0.8
+        },
+        {
+          "do": "move",
+          "to": "domain.view_activity_1",
+          "s": 0.9
+        },
+        {
+          "do": "wait",
+          "s": 0.2
+        },
+        {
+          "do": "click"
+        },
+        {
+          "do": "panel_in",
+          "screen": "activity",
+          "s": 0.55
+        }
+      ]
+    },
+    {
+      "id": "activity",
+      "label": "Activity",
+      "start": {
+        "screen": "activity",
+        "cursor": "domain.view_activity_1"
+      },
+      "steps": [
+        {
+          "do": "caption",
+          "text": "Each activity states what done looks like: specifics and completion evidence."
+        },
+        {
+          "do": "move",
+          "to": "activity.evidence",
+          "s": 0.9,
+          "camera": "activity.cam_panel_top"
+        },
+        {
+          "do": "wait",
+          "s": 1.8
+        },
+        {
+          "do": "caption",
+          "text": "Log progress notes and update how it's going as you work."
+        },
+        {
+          "do": "move",
+          "to": "activity.on_track_chip",
+          "s": 0.7
+        },
+        {
+          "do": "wait",
+          "s": 0.9
+        },
+        {
+          "do": "move",
+          "to": "activity.notes",
+          "s": 0.9,
+          "camera": "activity.cam_panel_bottom"
+        },
+        {
+          "do": "wait",
+          "s": 1.5
+        },
+        {
+          "do": "move",
+          "to": "activity.close",
+          "s": 0.8,
+          "camera": "full",
+          "handoff": true
+        },
+        {
+          "do": "wait",
+          "s": 0.15,
+          "handoff": true
+        },
+        {
+          "do": "click",
+          "handoff": true
+        },
+        {
+          "do": "panel_out",
+          "screen": "domain",
+          "s": 0.45,
+          "handoff": true
+        }
+      ]
+    },
+    {
+      "id": "goals",
+      "label": "Goals",
+      "start": {
+        "screen": "domain",
+        "cursor": "activity.close"
+      },
+      "steps": [
+        {
+          "do": "caption",
+          "text": "Each goal defines the behavior change: current behavior, target behavior and the arena to show it."
+        },
+        {
+          "do": "move",
+          "to": "domain.goals_tab",
+          "s": 1.0
+        },
+        {
+          "do": "wait",
+          "s": 0.2
+        },
+        {
+          "do": "click"
+        },
+        {
+          "do": "fade_to",
+          "screen": "goal",
+          "s": 0.35
+        },
+        {
+          "do": "move",
+          "to": "goal.current_behavior",
+          "s": 0.9,
+          "camera": "goal.cam_panel"
+        },
+        {
+          "do": "wait",
+          "s": 1.2
+        },
+        {
+          "do": "move",
+          "to": "goal.target_behavior",
+          "s": 0.6
+        },
+        {
+          "do": "wait",
+          "s": 1.2
+        },
+        {
+          "do": "move",
+          "to": "goal.arena",
+          "s": 0.6
+        },
+        {
+          "do": "wait",
+          "s": 1.5
+        },
+        {
+          "do": "camera",
+          "box": "full",
+          "s": 0.6
+        },
+        {
+          "do": "wait",
+          "s": 0.6
+        }
+      ]
+    }
+  ],
+  "gifs": [
+    {
+      "name": "arc-devplan-walkthrough",
+      "scenes": [
+        "overview",
+        "competency",
+        "activity",
+        "goals"
+      ],
+      "step_numbers": true,
+      "loop_fade": 0.6
+    },
+    {
+      "name": "arc-devplan-1-overview",
+      "scenes": [
+        "overview"
+      ],
+      "loop_fade": 0.5
+    },
+    {
+      "name": "arc-devplan-2-competency",
+      "scenes": [
+        "competency"
+      ],
+      "loop_fade": 0.5
+    },
+    {
+      "name": "arc-devplan-3-activity",
+      "scenes": [
+        "activity"
+      ],
+      "loop_fade": 0.5
+    },
+    {
+      "name": "arc-devplan-4-goals",
+      "scenes": [
+        "goals"
+      ],
+      "loop_fade": 0.5
+    }
+  ]
+}
