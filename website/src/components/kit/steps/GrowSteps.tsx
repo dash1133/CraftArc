@@ -1,7 +1,7 @@
 // How it works · Grow: one image per step (600x375 design, 16:10). Sample data only.
 import { Check, CalendarDays, GraduationCap, Users, Briefcase, Flag, AlertTriangle } from "lucide-react";
 import { EVALUATOR, SUBJECT, DRIFT } from "@/content/sampleProduct";
-import { Card, StepFrame, AgentBubble, YouBubble, VoiceCircle, stepHeading } from "../parts";
+import { Card, StepFrame, AgentBubble, YouBubble, VoiceOrb, stepHeading } from "../parts";
 import { StatusPill, RatingScale, MarkNext } from "../primitives";
 
 /** Step 1: every person gets their own path to the next role, in observable behaviors, with milestones and checkpoints. */
@@ -56,7 +56,7 @@ export function GrowStep2() {
   return (
     <StepFrame heading={stepHeading("Grow", 2)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(0,.95fr)", gap: 12, alignItems: "center" }}>
-        <Card icon={<VoiceCircle state="speaking" size={26} />} title="Development plan" sub="CraftArc Agent" pad={9}>
+        <Card icon={<VoiceOrb state="speaking" size={26} />} title="Development plan" sub="CraftArc Agent" pad={9}>
           <div className="ck-stack-v" style={{ gap: 8 }}>
             <AgentBubble style={{ fontSize: 12.5 }}>Priya Nair built an origination channel last year. She has 30 minutes on Tuesday. Book it?</AgentBubble>
             <YouBubble style={{ fontSize: 12.5 }}>Yes. Remind me Monday what to bring.</YouBubble>

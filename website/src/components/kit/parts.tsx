@@ -1,6 +1,6 @@
 // Shared parts of the CraftArc visual kit: the voice circle, cards, chat bubbles and the step-image frame.
 import type { ReactNode, CSSProperties } from "react";
-import { Mic, Keyboard, FileText, Check } from "lucide-react";
+import { Mic, Keyboard, FileText, Check, X } from "lucide-react";
 import { AGENT_NAME } from "@/content/sampleProduct";
 import { HOW, type PartName } from "@/content/copy";
 
@@ -11,6 +11,31 @@ export function VoiceCircle({ state = "ready", size = 40 }: { state?: VoiceState
     <span className={`ck-vc ck-vc-${state}`} style={{ "--d": `${size}px` } as CSSProperties} aria-hidden="true">
       <span className="ck-vc-bars"><i /><i /><i /><i /><i /></span>
     </span>
+  );
+}
+
+export type OrbState = "speaking" | "listening" | "thinking";
+/** The live voice orb from the CraftArc app (Dash's self-review screen, 30 Nov 2026): Speaking and Listening are the two
+ *  modes, plus a brief Thinking state while the agent checks its sources. The standard for the live agent everywhere. */
+export function VoiceOrb({ state = "speaking", size = 44, label, inline }: { state?: OrbState; size?: number; label?: boolean; inline?: boolean }) {
+  const text = state === "speaking" ? "Speaking" : state === "listening" ? "Listening" : "Checking sources";
+  return (
+    <span className={`ck-orbwrap ${inline ? "ck-orbwrap-inline" : ""}`} aria-label={label ? text : undefined}>
+      <span className={`ck-orb ck-orb-${state}`} style={{ "--d": `${size}px` } as CSSProperties} aria-hidden="true" />
+      {label && <span className="ck-orb-label">{text}</span>}
+    </span>
+  );
+}
+
+/** The composer while a voice session is live: what to talk about, then Mute and End voice. */
+export function VoiceComposer({ placeholder, compact }: { placeholder: string; compact?: boolean }) {
+  return (
+    <div className={`ck-composer ck-composer-live ${compact ? "ck-composer-compact" : ""}`}>
+      <span className="ck-composer-ph">{placeholder}</span>
+      <span className="ck-ctl"><span className="ck-dictate"><Mic className="ck-ico" aria-hidden="true" /></span>Mute</span>
+      <span className="ck-cdiv" />
+      <span className="ck-ctl"><span className="ck-endvoice"><X className="ck-ico" aria-hidden="true" /></span>End voice</span>
+    </div>
   );
 }
 

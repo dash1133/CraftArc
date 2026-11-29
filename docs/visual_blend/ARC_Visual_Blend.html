@@ -392,6 +392,18 @@ ol.dec { padding: 0; margin: 0; }
   .comp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* the live voice orb (CraftArc app) */
+.orb { --d: 44px; position: relative; width: var(--d); height: var(--d); border-radius: 50%; display: block; background: radial-gradient(circle at 34% 28%, #f2f6ff 0%, #b9cdff 14%, #5b86f5 40%, #2a55dc 70%, #1d3fae 100%); box-shadow: 0 0 calc(var(--d) * .45) rgba(66,112,240,.5), inset 0 calc(var(--d) * -.1) calc(var(--d) * .2) rgba(12,32,120,.35); }
+.orb-listen { box-shadow: 0 0 calc(var(--d) * .25) rgba(66,112,240,.35), inset 0 calc(var(--d) * -.1) calc(var(--d) * .2) rgba(12,32,120,.3); filter: saturate(.85); }
+.orb-listen::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid rgba(66,112,240,.45); }
+.orb-think::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.55) 60deg, rgba(255,255,255,0) 120deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .orb-speak { animation: orb-talk 1.3s ease-in-out infinite; }
+  .orb-listen::after { animation: orb-ring 1.8s ease-out infinite; }
+  .orb-think::after { animation: spin 1.2s linear infinite; }
+}
+@keyframes orb-talk { 0%, 100% { transform: scale(1); box-shadow: 0 0 calc(var(--d) * .35) rgba(66,112,240,.45), inset 0 calc(var(--d) * -.1) calc(var(--d) * .2) rgba(12,32,120,.35); } 50% { transform: scale(1.05); box-shadow: 0 0 calc(var(--d) * .75) rgba(66,112,240,.6), inset 0 calc(var(--d) * -.1) calc(var(--d) * .2) rgba(12,32,120,.35); } }
+@keyframes orb-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -632,8 +644,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
   <section class="part" id="agent">
     <div class="sec-head">
       <span class="k">4 · The live agent</span>
-      <h2>The Voice mode circle from Assess grows when the agent is live</h2>
-      <p>Same blue circle, same sound bars. At rest it sits in the composer. When a voice session starts it grows into the agent panel, with the words being said written under it. It has four states.</p>
+      <h2>The live agent is the voice orb: Listening and Speaking</h2>
+      <p>From the CraftArc self-review screen (Dash, 30 Nov 2026). At rest, the Voice mode button sits in the composer beside Dictate. In a live session, a glowing orb sits above the composer with its mode under it, Speaking or Listening, and the composer offers Mute and End voice. The conversation runs full width: the agent in gray, the person in light blue with their avatar, and “✓ Listening” under each reply.</p>
     </div>
     <div class="grid g4">
       <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
@@ -641,16 +653,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
         <b>Ready</b><span class="small">The Voice mode button, exactly as in Assess, beside Dictate.</span>
       </div>
       <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
-        <div style="height:110px;display:grid;place-items:center"><div class="vc listen" style="--d:64px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
-        <b>Listening</b><span class="small">You are speaking. The ring turns to an outline and the bars follow your voice.</span>
+        <div style="height:110px;display:grid;place-items:center"><span class="orb orb-listen" style="--d:60px"></span></div>
+        <b>Listening</b><span class="small">The person is speaking. The orb rests, with a soft ring going out from it.</span>
       </div>
       <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
-        <div style="height:110px;display:grid;place-items:center"><div class="vc think" style="--d:64px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
-        <b>Thinking</b><span class="small">Checking sources before it answers. A thin arc turns around the circle.</span>
+        <div style="height:110px;display:grid;place-items:center"><span class="orb orb-think" style="--d:60px"></span></div>
+        <b>Checking sources</b><span class="small">A short pause while the agent reads its knowledge base. A light sheen turns across the orb.</span>
       </div>
       <div class="tile" style="display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 16px">
-        <div style="height:110px;display:grid;place-items:center"><div class="vc speak" style="--d:72px"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div></div>
-        <b>Speaking</b><span class="small">The circle is at full size with a soft halo. Its words appear below as it speaks.</span>
+        <div style="height:110px;display:grid;place-items:center"><span class="orb orb-speak" style="--d:66px"></span></div>
+        <b>Speaking</b><span class="small">The agent is speaking. The orb glows and pulses, and its words appear in the conversation.</span>
       </div>
     </div>
     <div class="tile" style="margin-top:16px">
@@ -1029,7 +1041,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
       <li><b>Assess is the base for every color, font and shape</b><p>Everything is built around the Assess app.</p><span class="rec">Approved</span></li>
       <li><b>One rating scale ties all four parts together</b><p>One consistent definition across the board: triangle for the standard, diamond for the person, flag for the next role, dashed segment for the gap.</p><span class="rec">Approved</span></li>
       <li><b>Leadership status colors</b><p>Green above, blue at, amber below, always measured against that person's standard. Level names carry no color of their own. Red only for urgent states. Dashed outline for not enough evidence.</p><span class="rec">Approved</span></li>
-      <li><b>The voice circle and its four states</b><p>Ready, listening, thinking, speaking.</p><span class="rec">Approved</span></li>
+      <li><b>The live agent is the voice orb</b><p>Two modes, Listening and Speaking, plus a short Checking sources pause. The Voice mode button starts a session, and Mute and End voice sit in the composer while it runs (Dash, 30 Nov 2026).</p><span class="rec">Approved</span></li>
       <li><b>Plan restyled</b><p>Violet goes, donuts become stacked bars, the agent sits in the left panel.</p><span class="rec">Best effort, may revisit</span></li>
       <li><b>Define is a schematic, not a screen</b><p>Domains hold skills, skills share the three levels, each role has its standard, and the other parts read from it.</p><span class="rec">Approved</span></li>
       <li><b>Three rating levels everywhere</b><p>Developing, Proficient, Distinctive, plus Not enough evidence. The Development Plan's 1 to 4 bar and the Plan PDF's one 1 to 5 chart both move to three.</p><span class="rec">Approved</span></li>

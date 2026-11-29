@@ -1,7 +1,7 @@
 // How it works · Assess: one image per step (600x375 design, 16:10). Sample data only.
 import { Mail, CalendarDays, Check, Plus, FileText, Lock, Send, Flag } from "lucide-react";
 import { EVALUATOR, SUBJECT } from "@/content/sampleProduct";
-import { Card, StepFrame, Flow, VoiceCircle, AgentBubble, YouBubble, stepHeading } from "../parts";
+import { Card, StepFrame, Flow, VoiceOrb, AgentBubble, YouBubble, stepHeading } from "../parts";
 import { StatusPill, EvidenceTag, RatingScale, LevelChip } from "../primitives";
 
 /** Step 1: self-assessment. The agent pulls the year together from emails and conversations. */
@@ -14,7 +14,7 @@ export function AssessStep1() {
   return (
     <StepFrame heading={stepHeading("Assess", 1)}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.15fr) minmax(0,.85fr)", gap: 14, alignItems: "center" }}>
-        <Card icon={<VoiceCircle state="listening" size={28} />} title="Self-assessment" sub="CraftArc Agent · FY26" pad={12}>
+        <Card icon={<VoiceOrb state="listening" size={28} />} title="Self-assessment" sub="CraftArc Agent · FY26" pad={12}>
           <div className="ck-stack-v" style={{ gap: 9 }}>
             <AgentBubble source="14 moments">From your email and meetings this year, I found moments that speak to Investment Judgment. Shall we start with the Harbor deal?</AgentBubble>
             <YouBubble>Yes. I pushed back on the lender terms there.</YouBubble>
@@ -90,7 +90,7 @@ export function AssessStep3() {
   ];
   return (
     <StepFrame heading={stepHeading("Assess", 3)}>
-      <Card icon={<VoiceCircle state="speaking" size={26} />} title="Contributor interview · Lena Ortiz" sub="CraftArc Agent is asking about Investment Judgment" right={<span className="ck-livetag"><i />Live</span>} pad={12}>
+      <Card icon={<VoiceOrb state="speaking" size={26} />} title="Contributor interview · Lena Ortiz" sub="CraftArc Agent is asking about Investment Judgment" right={<span className="ck-livetag"><i />Live</span>} pad={12}>
         <div className="ck-stack-v" style={{ gap: 8 }}>
           {facts.map((f) => (
             <div key={f.k} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 10, alignItems: "center", padding: "8px 10px", borderRadius: 8, background: "var(--ck-wash)", border: "1px solid var(--ck-line)" }}>
@@ -122,7 +122,7 @@ export function AssessStep4() {
             </div>
           ))}
         </div>
-        <div className="ck-stack-v" style={{ justifyItems: "center", gap: 6 }}><VoiceCircle state="thinking" size={30} /><Flow length={30} /></div>
+        <div className="ck-stack-v" style={{ justifyItems: "center", gap: 6 }}><VoiceOrb state="thinking" size={30} /><Flow length={30} /></div>
         <Card title="Draft assessment" sub={`${SUBJECT.name} · in ${EVALUATOR.name}'s voice`} right={<StatusPill kind="progress">Draft</StatusPill>} style={{ flex: 1 }} pad={12}>
           <div className="ck-stack-v" style={{ gap: 8, fontSize: 12.5, color: "var(--ck-ink-2)", lineHeight: 1.45 }}>
             <span className="ck-caps" style={{ fontSize: 10.5 }}>Investment Judgment</span>

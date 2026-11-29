@@ -1,49 +1,12 @@
 // How it works · Define: one image per step (600x375 design, 16:10). Sample data only.
-import { Sparkles, HelpCircle, Lightbulb, MessageSquare, Check, BookOpen, Users } from "lucide-react";
+import { HelpCircle, Lightbulb, MessageSquare, Check, Users } from "lucide-react";
 import { EVALUATOR } from "@/content/sampleProduct";
-import { Card, StepFrame, Flow, VoiceCircle, SourceChip, stepHeading } from "../parts";
+import { Card, StepFrame, Flow, SourceChip, stepHeading } from "../parts";
 import { StatusPill } from "../primitives";
 import { DefineStep1 } from "./DefineStep1Anim";
 import { DefineStep2 } from "./DefineStep2Anim";
+import { DefineStep3 } from "./DefineStep3Anim";
 
-
-/** Step 3: the agent takes part in leadership discussions, takes notes and offers an independent view. */
-export function DefineStep3() {
-  const notes = [
-    ["14:02", "Raise the bar on AI & Data Fluency for Partners"],
-    ["14:09", "Coaching counts at MD level, not only Partner"],
-    ["14:15", "Keep Deal Execution as it is"],
-  ];
-  return (
-    <StepFrame heading={stepHeading("Define", 3)}>
-      <Card
-        icon={<VoiceCircle state="listening" size={28} />}
-        title="Leadership discussion"
-        sub="CraftArc Agent is taking notes"
-        right={<span className="ck-row" style={{ gap: 3 }}>{["MH", "PN", "TW", "RS"].map((x) => <span key={x} className="ck-ini">{x}</span>)}<span className="ck-livetag" style={{ marginLeft: 8 }}><i />Live</span></span>}
-      >
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(0,1fr)", gap: 14 }}>
-          <div className="ck-stack-v" style={{ gap: 0 }}>
-            <span className="ck-caps" style={{ fontSize: 10.5, marginBottom: 4 }}>Notes</span>
-            {notes.map(([t, n]) => (
-              <div key={t} style={{ display: "grid", gridTemplateColumns: "40px minmax(0,1fr)", gap: 6, padding: "7px 0", borderBottom: "1px solid var(--ck-line)", fontSize: 12.5 }}>
-                <span className="ck-tnum" style={{ color: "var(--ck-muted)" }}>{t}</span><span style={{ color: "var(--ck-ink-2)" }}>{n}</span>
-              </div>
-            ))}
-          </div>
-          <div className="ck-read" style={{ alignContent: "start" }}>
-            <Sparkles className="ck-ico" aria-hidden="true" />
-            <div><b style={{ color: "var(--ck-ink)", display: "block", marginBottom: 3 }}>Independent view</b>Your draft holds Principals and Partners to the same AI &amp; Data Fluency standard. Should Partners be held higher?</div>
-          </div>
-        </div>
-        <div className="ck-row" style={{ marginTop: 14, gap: 8, fontSize: 12, color: "var(--ck-ink-2)" }}>
-          <span className="ck-theme-ic" style={{ width: 22, height: 22 }}><BookOpen className="ck-ico" style={{ width: 12, height: 12 }} aria-hidden="true" /></span>
-          Saved to the knowledge base · used as context in every review
-        </div>
-      </Card>
-    </StepFrame>
-  );
-}
 
 /** Step 4: the same standard and message, in each person's own language. */
 export function DefineStep4() {
