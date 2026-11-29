@@ -1,17 +1,25 @@
-// Lead handling for the briefing form: first-touch attribution, fit scoring and delivery.
-// Delivery: JSON POST to leadEndpoint when it is set in public/config.js, otherwise a filled-in
-// email to leadEmail. With neither, the form says it is not connected (it never drops a lead silently).
+// Lead handling for the discovery call form: first-touch attribution, routing, fit scoring and delivery.
+// Delivery: JSON POST to leadEndpoint when it is set in public/config.js, otherwise a filled-in email to leadEmail
+// (dash@craftarc.ai). With neither, the form says it is not connected (it never drops a lead silently).
+// Routing (Dash, 29 Nov 2026): a timeline of 1–3 months, or the role Decide, goes to the calendar (calendarUrl in
+// public/config.js). Every other lead, and the calendar route while no calendar link is set, gets the 24-hour reply.
+import { MODAL, type DecisionRole, type Timeline } from "@/content/copy";
 
-export type LeadInput = { name: string; role: string; company: string; email: string; message: string };
+// The answers, as the form shows them (Dash's wording, in copy.ts).
+const [SOON, MID, LATER, NO_DATE] = MODAL.timelines;
+const [RESEARCH, RECOMMEND, DECIDE] = MODAL.roles;
 
-type Config = { leadEndpoint?: string; leadEmail?: string; personalEmailDomains?: string[] };
+export type LeadInput = { name: string; email: string; timeline: Timeline | ""; decision_role: DecisionRole | ""; must_show: string };
+export type Route = "calendar" | "follow_up";
+
+type Config = { leadEndpoint?: string; leadEmail?: string; calendarUrl?: string; personalEmailDomains?: string[] };
 
 declare global {
   interface Window {
     CRAFTARC_CONFIG?: Config;
     dataLayer?: Record<string, unknown>[];
     __craftarcNavigate?: (href: string) => void;
-    __craftarc?: { scoreLead: typeof scoreLead };
+    __craftarc?: { scoreLead: typeof scoreLead; routeFor: typeof routeFor };
   }
 }
 
@@ -20,6 +28,12 @@ const ATTR_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_
 
 export function config(): Config {
   return (typeof window !== "undefined" && window.CRAFTARC_CONFIG) || {};
+}
+
+/** The calendar link, if one is set and is a web address. */
+export function calendarUrl(): string {
+  const url = (config().calendarUrl || "").trim();
+  return /^https:\/\/\S+$/i.test(url) ? url : "";
 }
 
 /** First touch is kept for the session, so a visitor keeps their campaign tags after moving around. */
@@ -52,29 +66,34 @@ export function emailType(email: string): "work" | "personal" {
   return (config().personalEmailDomains || []).includes(domain) ? "personal" : "work";
 }
 
-/** Fit with the CraftArc buyer: business leaders first (memo: sell to business leaders, not HR). */
-export function scoreLead(d: { role: string; email_type: string; message: string; company: string; email: string }) {
-  const role = d.role.toLowerCase();
-  let score = 5;
-  if (/\b(ceo|chief executive|founder|president|managing partner|chair|board|director of the board)\b/.test(role)) score = 50;
-  else if (/\b(coo|cfo|chief|managing director|partner|general manager|head of)\b/.test(role)) score = 35;
-  else if (/\b(vp|vice president|director|principal)\b/.test(role)) score = 25;
-  else if (/\b(hr|talent|people|learning|l&d)\b/.test(role)) score = 15;
-  if (d.email_type === "work") score += 30;
-  if (d.message.trim().length >= 20) score += 10;
-  const domain = (d.email.split("@")[1] || "").toLowerCase().split(".")[0];
-  if (domain && d.company.toLowerCase().replace(/[^a-z0-9]/g, "").includes(domain.replace(/[^a-z0-9]/g, ""))) score += 10;
-  score = Math.max(0, Math.min(100, score));
-  return { fit_score: score, priority: score >= 70 ? "hot" : score >= 45 ? "warm" : "nurture" };
+/** Dash's routing rule: 1–3 months or Decide goes to the calendar, everything else to a reply within 24 hours. */
+export function routeFor(d: { timeline: string; decision_role: string }): Route {
+  return d.timeline === SOON || d.decision_role === DECIDE ? "calendar" : "follow_up";
+}
+
+const TIMELINE_POINTS: Record<string, number> = { [SOON]: 50, [MID]: 30, [LATER]: 10, [NO_DATE]: 0 };
+const ROLE_POINTS: Record<string, number> = { [DECIDE]: 40, [RECOMMEND]: 25, [RESEARCH]: 10 };
+
+/** Fit with the CraftArc buyer, from the form's answers. priority: hot for a timeline of 1–3 months or the role
+ *  Decide, warm for 3–6 months or Recommend, otherwise nurture. fit_score (0 to 100) orders leads within a priority:
+ *  timeline (1–3 months 50, 3–6 months 30, 6 months + 10, No date 0) plus role (Decide 40, Recommend 25,
+ *  Research 10), plus 10 for a work email. */
+export function scoreLead(d: { timeline: string; decision_role: string; email_type: string }) {
+  const score = Math.min(100, (TIMELINE_POINTS[d.timeline] ?? 0) + (ROLE_POINTS[d.decision_role] ?? 0) + (d.email_type === "work" ? 10 : 0));
+  const priority =
+    d.timeline === SOON || d.decision_role === DECIDE ? "hot"
+      : d.timeline === MID || d.decision_role === RECOMMEND ? "warm"
+        : "nurture";
+  return { fit_score: score, priority };
 }
 
 export function buildLead(input: LeadInput) {
   const email_type = emailType(input.email);
-  const s = scoreLead({ ...input, email_type });
   return {
     ...input,
     email_type,
-    ...s,
+    ...scoreLead({ ...input, email_type }),
+    route: routeFor(input),
     source: "craftarc-website",
     page: window.location.href.split("#")[0],
     submitted_at: new Date().toISOString(),
@@ -82,11 +101,19 @@ export function buildLead(input: LeadInput) {
   };
 }
 
-export function mailtoHref(lead: ReturnType<typeof buildLead>, to: string) {
+export type Lead = ReturnType<typeof buildLead>;
+
+export function mailtoHref(lead: Lead, to: string) {
   const lines = [
-    `Name: ${lead.name}`, `Role: ${lead.role}`, `Company: ${lead.company}`, `Email: ${lead.email}`, "", lead.message,
+    `Name: ${lead.name}`,
+    `Email: ${lead.email}`,
+    `Need a solution by: ${lead.timeline}`,
+    `Role: ${lead.decision_role}`,
+    `One thing this demo must show: ${lead.must_show || "(none)"}`,
+    "",
+    `Route: ${lead.route === "calendar" ? "calendar" : "reply within 24 hours"}, priority: ${lead.priority}`,
   ];
-  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`CraftArc briefing request: ${lead.company}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`CraftArc discovery call request: ${lead.name}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 export function track(event: string, data: Record<string, unknown> = {}) {

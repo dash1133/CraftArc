@@ -12,9 +12,11 @@ function emphasize(text: string, phrase: string) {
 }
 
 /** 4. Proof: the context, what they tried, the CraftArc experience and the commitment. The firm is never named.
- *  id="setup" is kept as a second anchor, because the unchanged footer's About link lands on /#setup. */
+ *  Each of the seven experience boxes has a short header (Dash, 29 Nov 2026), written by us from the box's own
+ *  content (PROOF.experience.headers). id="setup" is kept as a second anchor, because the unchanged footer's About
+ *  link lands on /#setup. */
 export default function ProofSection() {
-  const points = PROOF.experience.points;
+  const { points, headers } = PROOF.experience;
   return (
     <section id="proof" className="relative overflow-hidden bg-ink text-white">
       <span id="setup" data-anchor aria-hidden="true" />
@@ -41,19 +43,25 @@ export default function ProofSection() {
               const Icon = ICONS[i];
               return (
                 <li key={pt} data-point className="rounded-2xl bg-white/[0.04] p-6 ring-1 ring-inset ring-white/10">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/15">
-                    <Icon size={19} strokeWidth={1.5} className="text-white" aria-hidden="true" />
-                  </span>
-                  <p className="mt-4 text-[15px] leading-relaxed text-slate-200">{pt}</p>
+                  <div className="flex items-center gap-3.5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/15">
+                      <Icon size={19} strokeWidth={1.5} className="text-white" aria-hidden="true" />
+                    </span>
+                    <h4 data-point-header className="text-[16.5px] font-semibold leading-snug text-white">{headers[i]}</h4>
+                  </div>
+                  <p className="mt-4 text-[15px] leading-relaxed text-slate-300">{pt}</p>
                 </li>
               );
             })}
-            <li data-point className="flex items-center gap-4 rounded-2xl bg-white/[0.07] p-6 ring-1 ring-inset ring-white/15 sm:col-span-2 lg:col-span-3">
+            <li data-point className="flex items-start gap-4 rounded-2xl bg-white/[0.07] p-6 ring-1 ring-inset ring-white/15 sm:col-span-2 sm:items-center lg:col-span-3">
               <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/15">
                 <Sprout size={19} strokeWidth={1.5} className="text-white" aria-hidden="true" />
                 <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-white" aria-hidden="true" />
               </span>
-              <p className="text-[16px] font-medium leading-relaxed text-white sm:text-[17px]">{points[points.length - 1]}</p>
+              <div className="min-w-0">
+                <h4 data-point-header className="text-[16.5px] font-semibold leading-snug text-white">{headers[headers.length - 1]}</h4>
+                <p className="mt-1 text-[16px] font-medium leading-relaxed text-slate-200 sm:text-[17px]">{points[points.length - 1]}</p>
+              </div>
             </li>
           </ul>
         </div>

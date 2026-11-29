@@ -1,7 +1,9 @@
 // Image slots: every place on the page where an image goes (Dash, 29 Nov 2026: "Allow an image for every section
 // except What makes us distinctive and Proof. There is an image section for each step in How it works.").
-// Later the same day Dash made Why now three plain columns with no image ("Maybe we don't have an image"), so
-// there are 23 slots: the hero video poster, Trust, and one for each of the 21 How it works steps.
+// Later the same day Dash made Why now three plain columns with no image ("Maybe we don't have an image"), and then
+// took the image out of Trust ("no image needed. The accordion alone is good enough"). So there are 22 slots: the
+// hero video poster, and one for each of the 21 How it works steps (shown beside the step titles, with the step's
+// text under the image as its caption).
 //
 // How to fill a slot:
 //   1. Put the image in website/public/images/slots/, named after the slot, for example how-define-3.png.
@@ -24,8 +26,8 @@
 
 import type { PartName } from "./copy";
 
-export type SlotSection = "Hero" | "How it works" | "Trust";
-export type SlotAspect = "16/9" | "16/10" | "4/3";
+export type SlotSection = "Hero" | "How it works";
+export type SlotAspect = "16/9" | "16/10";
 export type ImageSlotEntry = {
   id: string;
   section: SlotSection;
@@ -38,9 +40,8 @@ export type ImageSlotEntry = {
 };
 
 export const IMAGE_SLOTS = [
-  // ---------------------------------------------------------------- one slot each: Hero, Trust
+  // ---------------------------------------------------------------- Hero
   { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the 60-second explainer film, shown until the film is ready and before it plays" },
-  { id: "trust", section: "Trust", aspect: "4/3", brief: "A person approving an assessment in the system, with each fact tagged by source and the CraftArc Agent clearly labeled as AI" },
 
   // ---------------------------------------------------------------- How it works: Define (6 steps)
   { id: "how-define-1", section: "How it works", part: "Define", step: 1, aspect: "16/10", brief: "Define step 1: a proven leadership framework, its core attributes drawn from industry leaders and global institutions" },

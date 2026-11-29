@@ -9,6 +9,14 @@
 #   Lines starting with "#" are comments.
 #   Lines starting with "label: " are structural labels the copy itself uses (section names, tab names, part names,
 #   Pain, Solution, Outcome, button labels). The page may show them, but need not.
+#   Lines starting with "outcome: " are copy (an outcome in What makes us distinctive). The page shows them without
+#   their final period (Dash, 29 Nov 2026: "No period after the outcome title"), so the lint accepts them with or
+#   without it. They keep the period here, as in the PDF.
+#   Lines starting with "dash: " are Dash's own wording from his instructions after the final copy (29 Nov 2026): the
+#   call to action and the discovery call form's questions and options. They are not in the PDF. The page may show
+#   them anywhere, and the writing rules are warnings for them, as for the final copy (they keep his en dashes).
+#   Lines starting with "added: " are text we wrote at Dash's request (the Proof box headers, 29 Nov 2026). They are
+#   not in the PDF, they must appear on the page, and the writing rules are errors for them, as for all our own text.
 #   Every other line is copy, and must appear on the page.
 #
 # Left out on purpose: the PDF's run-in labels ("Headline:", "Bridge line:", "Pain:", "Solution [Assess]:",
@@ -30,7 +38,6 @@ label: Plan
 Close the gap between the bench you need and the bench you have.
 label: Grow
 Prepare leaders for their next role, and spot who's off track.
-label: Book a Briefing
 label: Watch the 60s Story
 
 ## 2. Why now
@@ -49,7 +56,7 @@ label: Professional Services
 # Box 1
 What's required of a partner keeps evolving. Yet every refinement to the competency model means rewriting guides and retraining every reviewer. So your model stays years behind the partners you need.
 Refine your competency model whenever the business needs it. The agent becomes the steward of every change, carrying it into each conversation, so there's no retraining and no rewriting of guides.
-Partners built for the world your firm is heading into.
+outcome: Partners built for the world your firm is heading into.
 # Box 2
 Partners are stretched thin, so feedback gets rushed. It's often incomplete, and susceptible to bias from whoever speaks loudest.
 Gather complete, evidence-based feedback in a fraction of the time. The agent collects input from everyone who works with each associate, weighs it the same way for everyone, and applies guardrails against bias. Partners spend their time on judgment and engagement, not chasing information.
@@ -57,23 +64,23 @@ The path to partner is long, and associates often lose line of sight to it. They
 Give every associate their own path to partner. The agent shapes a route around each person's strengths, agreed with the firm. It shows them the training, mentors and opportunities that fit, and lets them ask for feedback at any time, so they always know if they're on track.
 Even when feedback is accurate, it often lands badly. Delivered bluntly or in the wrong tone, it feels harsh or demoralizing, and associates tune it out instead of acting on it.
 Deliver feedback each associate can hear and act on. The agent learns each person's preferences, and personalizes the tone without softening the substance. Feedback stays honest, and lands as support, not judgment.
-Your rising stars stay, instead of leaving in years three to five.
+outcome: Your rising stars stay, instead of leaving in years three to five.
 # Box 3
 Every person is expected to own their development, yet they're juggling clients, managers and family. Development gets pushed to next week, every week.
 Give every person an assistant trained in supporting development activities. It does the legwork: researching options, booking the time and following up. So development actually happens, even in the busiest weeks.
 Your firm offers rich training, mentors and on-the-job experiences. But they're hard to discover, and busy people rarely find the right one at the right time. So much of what's offered goes underused.
 Make every development resource easy to discover. An active assistant is always at work for each person, matching their goals and gaps to the right training, mentor or experience at the right moment. So more of what your firm offers actually gets used.
-Your people feel they're learning and becoming better versions of themselves.
+outcome: Your people feel they're learning and becoming better versions of themselves.
 # Box 4
 Performance issues are often detected late. And because correction cycles follow the performance review cycle, they take a long time to resolve, either way.
 Resolve performance issues faster, and fairly. Anyone on performance watch can be assessed as often as needed, without the usual overhead. Each round gives them evidence-based feedback, so they either make the needed corrections or move on sooner.
-Performance issues resolved sooner, and fairly, whether people correct course or move on.
+outcome: Performance issues resolved sooner, and fairly, whether people correct course or move on.
 ### Tab: Global Teams (draft)
 label: Global Teams
 # Box 1
 Global firms want one leadership standard applied the same way everywhere. But head office defines it while regional evaluators do the scoring, each through their own culture, so ratings are harder to compare across offices.
 Apply one standard the same way in every country. The agent explains the standard in each region's language and business context, and applies it consistently in every conversation.
-One standard for leadership, understood the same way everywhere.
+outcome: One standard for leadership, understood the same way everywhere.
 # Box 2
 Feedback that works well in one culture can land badly in another.
 Deliver feedback each leader can hear and act on, in their own culture. The agent learns each person's preferences, and personalizes the tone without softening the substance.
@@ -83,7 +90,7 @@ Trust and contact naturally fade with distance from head office. Firms want lead
 See every leader on their merits, wherever they sit. The agent gathers first-hand evidence from colleagues across time zones, without adding meetings, and weighs it the same way for everyone.
 Ratings can drift by region, and it's hard to tell a real performance gap from a cultural difference.
 Read every rating in its cultural context. The agent knows that rating habits differ by country, with some evaluators rating generously and others rarely giving top marks, and it adjusts for this. So a strong rating means the same thing in every office.
-Talent is seen on its merits, wherever it sits.
+outcome: Talent is seen on its merits, wherever it sits.
 # Box 3
 Leaders are expected to own their development while juggling clients, time zones and travel.
 Give every leader an assistant trained in supporting development activities. It does the legwork: researching options, booking the time and following up, across time zones.
@@ -91,13 +98,13 @@ Leaders want to know where they stand and what comes next, wherever they work.
 Give every leader their own path to their next role. The agent shapes a route around each person's strengths, agreed with the firm, and lets them ask for feedback at any time.
 Firms want development opportunities to reach every office. But mentors, cross-border assignments and training elsewhere in the firm are harder to discover from a regional office.
 Make every development opportunity discoverable, in any country. An active assistant is always at work for each leader, matching their goals to the right mentor, assignment or training anywhere in the firm.
-Your people feel they're growing, wherever they work.
+outcome: Your people feel they're growing, wherever they work.
 # Box 4
 Talent reviews often happen country by country. When a leadership role opens, it's hard to see strong candidates in other offices.
 Find strong candidates anywhere in the firm. When a role opens, the agent searches the whole global bench against what the role requires, and surfaces people the hiring leader may never have met.
 Firms want more local leaders stepping into global roles. But from a regional office, it's harder to see what those roles require, and harder to prepare for them.
 Grow more local leaders into global roles. The agent shows each one what an international role requires, and an assistant trained in supporting development activities helps them build toward it.
-A global bench you can deploy across borders.
+outcome: A global bench you can deploy across borders.
 ### Tab: Mergers & Acquisitions (draft)
 label: Mergers & Acquisitions
 # Box 1
@@ -105,13 +112,13 @@ Where a leader's fit is uncertain after close, one assessment rarely settles it.
 Assess as often as needed through the integration. Anyone on performance watch gets evidence-based feedback each round, so they either make the needed corrections or move on sooner.
 After a deal, leadership decisions have to be made fast, often on limited information. Acquirers want to keep the strongest leaders from both sides, but a few interviews give them little to go on.
 Know which leaders to keep within weeks of close. The agent assesses leaders from both firms against one standard, using first-hand evidence from the people who work with them.
-You keep the right leaders, decided quickly and fairly.
+outcome: You keep the right leaders, decided quickly and fairly.
 # Box 2
 Each firm arrives with its own competency model and its own unwritten rules. Bringing them into one way of judging leaders takes time, and until then two standards run side by side.
 Bring both firms onto one leadership standard. The agent becomes the steward of that standard, carrying it into every conversation, so there's no retraining and no rewriting of guides.
 Cultural misalignment is the most commonly cited obstacle in integration, yet it's hard to see where the two firms' expectations of a leader actually differ.
 Map where the two leadership cultures differ, before it causes friction. The agent asks leaders from both firms how real decisions get made, such as who approves an exception or how disagreements are resolved, and shows where the answers diverge.
-One leadership culture, not two.
+outcome: One leadership culture, not two.
 # Box 3
 In a period of uncertainty, feedback can easily land as a threat.
 Deliver feedback each leader can hear and act on. The agent learns each person's preferences, and personalizes the tone without softening the substance.
@@ -119,11 +126,11 @@ During integration, development tends to pause while everyone focuses on the dea
 Keep development moving through the integration. An assistant trained in supporting development activities does the legwork for each leader, and matches their goals to the right mentor, training or role on either side.
 Acquired employees leave at higher rates than comparable hires, and the strongest have the most options. With managers focused on integration, leaders can go a long time without a clear view of their future.
 Give every leader a clear path in the combined firm. The agent shapes a route around each person's strengths, agreed with the firm, and lets them ask for feedback at any time.
-Key talent stays through the integration.
+outcome: Key talent stays through the integration.
 # Box 4
 Boards and employees want to understand why one leader stayed and another left. Firms want those decisions grounded in evidence that's easy to show.
 Make every keep, move or exit decision one you can defend. The agent builds an evidence trail for each decision, and shows the combined bench: where it is deep, where it is thin, and where to act.
-Leadership decisions you can defend to the board.
+outcome: Leadership decisions you can defend to the board.
 ### Tab: Fast Growth (draft; you're still deciding whether it stays)
 label: Fast Growth
 # Box 1
@@ -131,7 +138,7 @@ Fast-growing companies often promote their best individual contributors into man
 Turn first-time managers into leaders. An assistant trained in supporting development activities coaches each new manager between reviews, against a clear standard for their new level.
 What's expected of a leader keeps evolving as the company grows. Yet every refinement means rewriting guides and retraining evaluators, so the standard can fall behind the company.
 Refine your leadership standard whenever the company needs it. The agent becomes the steward of every change, carrying it into each conversation.
-First-time managers who can lead, not just do.
+outcome: First-time managers who can lead, not just do.
 # Box 2
 New managers often deliver feedback too bluntly or too softly.
 Deliver feedback each person can hear and act on. The agent learns each person's preferences, and personalizes the tone without softening the substance.
@@ -139,23 +146,31 @@ When a leader struggles in a fast-growing team, waiting for the next review cycl
 Resolve performance issues faster, and fairly. Anyone on performance watch can be assessed as often as needed, without the usual overhead. Each round gives them evidence-based feedback, so they either make the needed corrections or move on sooner.
 As headcount grows, the review process often lags behind, or is built in a hurry. Since the manager shapes most of a team's engagement, companies want to spot a struggling leader early.
 Assess leaders as often as needed, without building an HR team to run it. The agent gathers the evidence and writes it up, so issues surface while they can still be fixed.
-Leadership quality keeps pace with headcount.
+outcome: Leadership quality keeps pace with headcount.
 # Box 3
 Early employees want to see where they can go as the company grows.
 Give every person their own path to their next role. The agent shapes a route around each person's strengths, agreed with the company, and lets them ask for feedback at any time.
 Early employees joined for the growth. As the company scales, development often stays informal, and people want it to keep pace with the company.
 Make every development opportunity discoverable as the company adds them. An active assistant is always at work for each person, matching their goals to the right mentor, stretch project or training.
-Your people feel they're growing as fast as the company.
+outcome: Your people feel they're growing as fast as the company.
 # Box 4
 Every senior role raises the same question: promote someone who grew with the company, or hire experience from outside. Companies want to make that call on evidence.
 Know when to grow a leader and when to hire one. The agent shows who is ready to step up, what each person still needs, and how long closing that gap would take, so you hire from outside only where you need to.
-You know whether to grow leaders or hire them.
+outcome: You know whether to grow leaders or hire them.
 
 ## 4. Proof
 label: Proof
 Context. A fast-growing US private equity firm with more than $5 billion in assets under management. Its leadership knew the firm was at an inflection point: without a systematic way to grow its next set of leaders, its growth would stall. Yet the fast pace of private equity life kept getting in the way. Partners were stretched thin, so feedback was rushed and incomplete. The path to partner was long, and people lost sight of where they stood. And development got pushed to next week, every week.
 What they tried. The firm thought an AI assistant could help, and tried to build one to its own standards, then stopped, for two reasons. First, safeguards around AI take years of experience to know and to execute. Second, agents need to be trained. Drafting objectively, understanding development paths, running learning loops, and holding a dialogue with leadership on the gap each take years of training to do well.
 The CraftArc experience.
+# The seven box headers, in the order of the points below (Dash, 29 Nov 2026: "a header for each box"; written by us)
+added: A stronger competency framework
+added: Less evaluator time
+added: Self-view against colleagues' view
+added: Consistent reviews for the committee
+added: Feedback that supports growth
+added: Evidence for hard calls
+added: First cycle under way
 The firm's competency framework evolved through the agent, which deepened its definitions, and identified and fixed gaps.
 Launching the agent in assessment dramatically cut the evaluators' time.
 A new self-review step was added. Its main purpose is to surface the gap between how each person sees themselves and how colleagues see them, a leading indicator of weak performance.
@@ -209,3 +224,19 @@ Is it fair? Fairness is built into how the agent works and how it learns. It wei
 Where does our data go? Nowhere you don't control. Your data is never used to train AI models, and that's written into our contract. Each client's data is isolated, so no one else can ever query it. Everything is encrypted, and access is limited by role, with single sign-on and multi-factor login. You choose where it's hosted, in your region or in your own cloud. And our controls are independently audited to SOC 2 Type 2.
 What happens to what I say? It stays where it belongs. Your conversations with the agent are private, whether you're an employee or an evaluator. Feedback you give about a colleague is seen only by their evaluator and HR. It's always masked for the person receiving it, and never attributed in reports to the executive committee. And wherever the agent shows what it recorded from your conversation, you can correct it.
 Will people know AI is involved? Always, and not just as a label. Every communication makes clear that an AI agent is part of the process, from the invitation to give feedback to the start of a self-assessment. It explains what the agent does, what information it draws on, and which decisions stay with people. So no one ever wonders whether they're talking to a person or an agent, or how their information is used.
+
+## Dash's own wording after the final copy (29 Nov 2026), not in the PDF
+# The call to action. Dash settled the final copy's open item ("Book a Briefing" or "Request a demo"):
+# "Request Discovery Call", in the navbar and the hero.
+dash: Request Discovery Call
+# The discovery call form's questions and options, as Dash wrote them (the ranges keep his en dash).
+dash: Need a solution by?
+dash: 1–3 months
+dash: 3–6 months
+dash: 6 months +
+dash: No date
+dash: Your role:
+dash: Research
+dash: Recommend
+dash: Decide
+dash: One thing this demo must show you?

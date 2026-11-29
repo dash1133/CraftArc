@@ -24,7 +24,7 @@ step "1-3. Copy lint: the page against Dash's final copy (both ways), client nam
 out=$(python3 website/tests/copy_lint.py 2>&1); rc=$?
 echo "$out" | grep -v "  WARN " ; [ "$rc" -eq 0 ] || fail=1
 
-step "5. Browser tests: the six sections, the video slot, the tabs, How it works, image slots, the briefing form, the footer"
+step "5. Browser tests: the six sections, the video slot, the tabs, How it works, image slots, the discovery call form and its routing, the footer"
 out=$(node website/tests/e2e.mjs 2>&1); rc=$?
 echo "$out" | grep -E "FAIL|passed, " ; [ "$rc" -eq 0 ] || fail=1
 

@@ -86,7 +86,7 @@ await test("footer is the live footer, with links pointed at this page", async (
   await ctx.close();
 });
 
-await test("everything works: video lightbox, use-case tabs and their slider, How it works panel, Trust accordion, briefing form", async () => {
+await test("everything works: video lightbox, use-case tabs and their slider, How it works steps, Trust accordion, discovery call form", async () => {
   const { ctx, p, errors } = await open();
   await p.click('[data-cta="watch-pill"]');
   await p.waitForSelector("#story[open]");
@@ -94,18 +94,22 @@ await test("everything works: video lightbox, use-case tabs and their slider, Ho
   await p.keyboard.press("Escape");
   await p.locator('#distinctive [role="tab"]').nth(2).click();
   assert(await p.locator("#panel-mergers-acquisitions").isVisible(), "Mergers & Acquisitions tab");
-  assert((await p.locator("#panel-mergers-acquisitions [data-box]").count()) === 4, "four boxes");
+  assert((await p.locator("#panel-mergers-acquisitions [data-slide]").count()) === 8, "one slide per pain and solution (8)");
+  assert((await p.locator("#panel-mergers-acquisitions [data-outcome]").count()) === 4, "four outcomes");
   await p.click("#panel-mergers-acquisitions [data-slide-next]");
   await p.waitForFunction(() => document.querySelector("#panel-mergers-acquisitions [data-slider-root]").dataset.index === "1", null, { timeout: 3000 });
-  await p.locator("#how-define-4").click();
+  await p.locator("#how-define-4-title").click();
   await p.waitForFunction(() => document.querySelector('[data-part="Define"]').dataset.activeStep === "how-define-4", null, { timeout: 3000 });
-  assert((await p.locator("[data-slot]").count()) >= 23, "image slots render");
+  assert(await p.locator("#how-define-4-panel figcaption").isVisible(), "the step's text shows under its image");
+  assert(new Set(await p.$$eval("[data-slot]", (els) => els.map((e) => e.dataset.slot))).size === 22, "the 22 image slots render");
   await p.click("#trust-q-1");
   await p.waitForFunction(() => document.getElementById("trust-q-1").getAttribute("aria-expanded") === "true", null, { timeout: 3000 });
+  assert((await p.textContent('header [data-cta="header"]')).trim() === "Request Discovery Call", "the call to action");
   await p.click('header [data-cta="header"]');
   await p.waitForSelector("#briefing[open]");
+  assert((await p.textContent("#bf-title")).trim() === "Glad you're here.", "the discovery call form");
   await p.click("#bf-submit");
-  assert(await p.locator("#bf-name-err").isVisible(), "form validation");
+  assert(await p.locator("#bf-name-err").isVisible() && await p.locator("#bf-timeline-err").isVisible(), "form validation");
   assert(errors.length === 0, `console errors: ${errors.join(" | ")}`);
   await p.screenshot({ path: path.join(SITE, "preview", "dist", "preview-form.png") });
   await ctx.close();

@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { TRUST } from "@/content/copy";
-import ImageSlot from "../visuals/ImageSlot";
 
-/** 6. Trust: the headline and the section's image slot beside an accordion of the five questions (Dash, 29 Nov 2026:
- *  "a FAQ type, where you have the question and you can open it, like with a plus"). Each question is a button
- *  that opens its answer. The first is open on arrival, and more than one can be open at a time. id="faq" is kept
- *  as an anchor, because the unchanged footer's FAQ link lands on /#faq. */
+/** 6. Trust: the headline beside an accordion of the five questions (Dash, 29 Nov 2026: "a FAQ type, where you have
+ *  the question and you can open it, like with a plus"), with no image ("no image needed. The accordion alone is good
+ *  enough"). On desktop the headline stays in view on the left while the reader opens answers on the right. Each
+ *  question is a button that opens its answer. The first is open on arrival, and more than one can be open at a time.
+ *  id="faq" is kept as an anchor, because the unchanged footer's FAQ link lands on /#faq. */
 export default function TrustSection() {
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set([0]));
   const toggle = (i: number) => setOpen((cur) => {
@@ -28,8 +28,7 @@ export default function TrustSection() {
                 <span className="h-px w-6 bg-ink-2" aria-hidden="true" />
                 {TRUST.title}
               </p>
-              <h2 className="mt-4 font-serif text-[2.6rem] leading-[1.02] tracking-tight text-ink sm:text-[3.6rem]">{TRUST.headline}</h2>
-              <ImageSlot id="trust" className="mt-8 lg:mt-10" />
+              <h2 className="mt-4 font-serif text-[2.6rem] leading-[1.02] tracking-tight text-ink sm:text-[3.6rem] lg:text-[4.1rem]">{TRUST.headline}</h2>
             </div>
           </div>
           <div className="border-t border-slate-300 lg:col-span-7" data-accordion>

@@ -21,7 +21,10 @@ GROUPS = [
         ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
         ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows a poster placeholder and the lightbox shows the same poster. The film drops in with no design change.", B),
-        ("Pick one button wording", "\"Book a Briefing\" (on the site, as the final copy says) or \"Request a demo\" for every button (ledger flag 22).", P),
+        ("Send the calendar link for discovery calls", "Requests with a timeline of 1–3 months, or the role Decide, should get a button to your booking page. Until the link arrives they get the 24-hour reply, and the launch check fails (ledger flag 25).", B),
+        ("Choose how requests reach dash@craftarc.ai", "Pick Formspree, Web3Forms, FormSubmit, a Zapier or Make webhook, or a CRM (options in website/README.md). Today the form opens the visitor's email app, so a request is lost if they do not press send (ledger flag 26).", B),
+        ("Approve the seven Proof box headers", "Written by us from each box's content, for example \"Less evaluator time\" and \"First cycle under way\" (ledger flag 27).", P),
+        ("Confirm the 24-hour reply", "The form promises \"Our team will get back to you within 24 hours.\" Someone has to answer every request within a day (ledger flag 24).", P),
         ("Align the feedback wording", "Professional Services Box 2 and the draft tabs say \"ask for feedback at any time\", How it works says \"request a checkpoint\". The site keeps both as written (ledger flag 22).", P),
         ("Write tab header lines, if wanted", "The final copy has none for the four use-case tabs, so the tabs open straight into their boxes.", A),
         ("Confirm the footer text", "The unchanged footer mentions product screens, a video and the old module names. Say if it may change (ledger flag 18).", P),
@@ -32,13 +35,13 @@ GROUPS = [
     ]),
     ("Engineering", "Website, deployment and lead handling.", [
         ("Confirm the Vercel deployment", "craftarc-website.vercel.app serves the prebuilt website/out from main (vercel.json builds nothing), and the craftarc.ai domain points to it.", B),
-        ("Connect a lead endpoint", "A form service (for example Formspree) forwarding to dash@craftarc.ai, set as leadEndpoint in website/public/config.js, so leads arrive without the visitor's email app.", B),
+        ("Connect a lead endpoint", "The service Dash picks, forwarding to dash@craftarc.ai, set as leadEndpoint in website/public/config.js (then rebuild and commit website/out), so requests arrive without the visitor's email app.", B),
+        ("Turn on the calendar step", "Put Dash's booking link in calendarUrl in website/public/config.js, rebuild and commit website/out. The form's calendar step then opens it in a new tab.", B),
         ("Remove noindex and run the launch check", "Delete robots from src/app/layout.tsx and run website/tests/launch_check.py until it prints READY TO LAUNCH.", B),
-        ("Add scheduling to the briefing form", "Coming soon (Dash, 24 Nov): a calendar after the form, so a request becomes a booked meeting. Pick the tool (HubSpot Meetings, Calendly or Chili Piper).", P),
-        ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click and lead_submitted events the site already sends.", A),
+        ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted and calendar_click events the site already sends.", A),
     ]),
     ("Design", "The images for the page (the visual blend session).", [
-        ("Fill the 23 image slots", "Hero poster, Trust and one per How it works step. Each slot's id, aspect ratio and brief are in website/src/content/imageSlots.ts, and README explains how to add an image.", B),
+        ("Fill the 22 image slots", "The hero poster and one per How it works step. Each slot's id, aspect ratio and brief are in website/src/content/imageSlots.ts, and README explains how to add an image.", B),
     ]),
     ("Marketing and content", "Film, figures and reviews.", [
         ("Verify the ON Partners figure at source", "\"94% of leaders say it's already changing the job\". Search results support it (\"The Widening Gap\", May 2026), but the report could not be opened. Record the check in the claims ledger and remove the mark (ledger flag 19).", B),
@@ -48,7 +51,7 @@ GROUPS = [
     ]),
     ("Legal and compliance", "Policies and the claims the site makes.", [
         ("Confirm the footer legal links cover CraftArc", "AgenticPM's Terms of Service, Privacy Policy and Trust Center apply to CraftArc, or CraftArc versions are published.", B),
-        ("Publish a full privacy notice", "Replaces the short statement in the footer, and covers the briefing form.", B),
+        ("Publish a full privacy notice", "Replaces the short statement in the footer, and covers the discovery call form and the service that delivers its requests.", B),
         ("Check the trust answers with counsel", "Data isolation, no training on client data (\"written into our contract\"), hosting choice and the fairness tests are public promises now.", P),
         ("Check AI rules on promotion decisions", "The EU AI Act treats AI in promotion decisions as high-risk from December 2027 (memo). The site says people make every call. Confirm with counsel before EU or New York City clients.", P),
         ("Add cookie consent if analytics go live", "Consent banner and settings in line with the analytics Engineering adds.", A),
@@ -58,8 +61,9 @@ GROUPS = [
 LIVE = [
     "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer unchanged.",
     "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
-    "Image slots: 23 calm empty frames with briefs, ready for the visuals. ?review shows each slot's id and brief.",
-    "Briefing form: accessible dialog with validation, attribution, lead scoring and email fallback to dash@craftarc.ai. 39 browser tests pass.",
+    "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
+    "Image slots: 22 calm empty frames with briefs, ready for the visuals. ?review shows each slot's id and brief.",
+    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 46 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 

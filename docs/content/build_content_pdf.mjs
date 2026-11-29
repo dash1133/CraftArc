@@ -81,20 +81,26 @@ const body = [
     kv("Buttons", `${C.CTA.primary} · ${C.CTA.watch}`),
   ].join("")),
   sec("2", W.title, W.items.map((x) => lead(x.lead, x.body)).join("")),
-  sec("3", D.title, D.tabs.map((t) => `<h3>${esc(t.name)}${t.status === "draft" ? ' <span class="tag">Draft</span>' : ""}</h3>` +
-    t.boxes.map((b, i) => `<div class="box"><p class="label">Slide ${i + 1}</p><p class="out"><span class="k">Outcome ${i + 1}</span> ${esc(b.outcome)}</p>${b.pairs.map((x) => `<p><span class="k">Pain</span> ${esc(x.pain)}</p><p><span class="k">Solution [${esc(x.tags.join(", "))}]</span> ${esc(x.solution)}</p>`).join("")}</div>`).join("")).join("")),
+  sec("3", D.title, `<p class="sub">One pain and its solution per slide. Each outcome sits fixed above its slides, numbered 1 to 4, with a pair count (1/3, 2/3, 3/3), and shows without its final period.</p>` +
+    D.tabs.map((t) => `<h3>${esc(t.name)}${t.status === "draft" ? ' <span class="tag">Draft</span>' : ""}</h3>` +
+    t.boxes.map((b, i) => `<div class="box"><p class="out"><span class="k">Outcome ${i + 1}</span> ${esc(b.outcome)}</p>${b.pairs.map((x, k) => `<p class="label">Slide, pair ${k + 1}/${b.pairs.length}</p><p><span class="k">Pain</span> ${esc(x.pain)}</p><p><span class="k">Solution [${esc(x.tags.join(", "))}]</span> ${esc(x.solution)}</p>`).join("")}</div>`).join("")).join("")),
   sec("4", PR.title, [
     lead(PR.context.lead, PR.context.body), lead(PR.tried.lead, PR.tried.body),
-    `<p><strong>${esc(PR.experience.lead)}</strong></p><ul>${PR.experience.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`,
+    `<p><strong>${esc(PR.experience.lead)}</strong> <span class="k">Box headers written by us at Dash's request, awaiting approval</span></p><ul>${PR.experience.points.map((x, i) => `<li><strong>${esc(PR.experience.headers[i])}</strong> ${esc(x)}</li>`).join("")}</ul>`,
     lead(PR.commitment.lead, `${PR.commitment.headline} ${PR.commitment.body}`),
   ].join("")),
-  sec("5", HW.title, HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">Image slot ${esc(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1).id)}: ${esc(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1).brief)}</div></li>`).join("")}</ol>`).join("")),
+  sec("5", HW.title, `<p class="sub">Each part shows its step titles on the left and the active step's image on the right, with the step's text under the image.</p>` + HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">Image slot ${esc(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1).id)}: ${esc(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1).brief)}</div></li>`).join("")}</ol>`).join("")),
   sec("6", T.title, [`<h3>${esc(T.headline)}</h3>`, T.qa.map((x) => lead(x.q, x.a)).join(""), slotNote(slots("Trust"))].join("")),
-  sec("", "Briefing form", [
+  sec("", "Discovery call form", [
     `<h3>${esc(M.title)}</h3>`, p(M.intro),
-    kv("Fields", Object.values(M.fields).join(" · ")), kv("Button", C.CTA.submit), kv("Privacy line", M.privacy),
+    kv("Fields", `${M.fields.name} · ${M.fields.email} · ${M.fields.timeline} · ${M.fields.role} · ${M.fields.mustShow} ${M.fields.optional}`),
+    kv(M.fields.timeline, M.timelines.join(" · ")), kv(M.fields.role, M.roles.join(" · ")),
+    kv("Button", C.CTA.submit), kv("Privacy line", M.privacy),
     kv("When fields are missing", V.formErrors.join(" ")),
-    kv("Thank-you", `${M.thanksTitle} ${M.thanksBody}`),
+    kv("Routing", "1–3 months or Decide: the calendar step (when the calendar link is set). Otherwise: the 24-hour reply."),
+    kv("Calendar step", `${M.calendar.title} ${M.calendar.body} Button: ${M.calendar.button}`),
+    kv("24-hour reply", `${M.followUp.title} ${M.followUp.body}`),
+    kv("Email fallback", `${M.email.title} ${M.email.followUp} (calendar route: ${M.email.calendar}) ${M.email.missing.replace("{email}", "dash@craftarc.ai")}`),
   ].join("")),
   sec("", "Review-mode badges (hidden from visitors)", `<ul>${V.badges.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`),
   sec("", "Footer (unchanged from the earlier site)", [
@@ -136,7 +142,7 @@ ul, ol { margin: 2px 0 8px 18px; padding: 0; } li { margin: 3px 0; }
 </style></head><body>
 <div class="cover"><h1>CraftArc website content</h1>
 <p>Every word on the website, section by section, in page order, as published from commit ${esc(commit)} on ${new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}.</p>
-<p>The page copy is Dash's final website copy (28 Nov 2026), verbatim, from website/src/content/copy.ts. Image-slot briefs come from website/src/content/imageSlots.ts.</p></div>
+<p>The page copy is Dash's final website copy (28 Nov 2026), verbatim, from website/src/content/copy.ts, plus Dash's later wording of 29 Nov 2026 (the call to action and the form's questions) and the Proof box headers we wrote at his request. Image-slot briefs come from website/src/content/imageSlots.ts.</p></div>
 ${body}
 </body></html>`;
 

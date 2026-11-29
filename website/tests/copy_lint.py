@@ -8,14 +8,25 @@ Since issue 017 the page copy is Dash's final website copy (docs/source/CraftArc
 verbatim: "final wording. do not change." So the lint checks the page against that copy, kept as plain text in
 tests/approved_copy.txt:
 
-  1. Every line of approved_copy.txt is in the PDF's text (docs/source/CraftArc_Website_Copy_Final.txt).
+  1. Every line of approved_copy.txt that comes from the final copy is in the PDF's text
+     (docs/source/CraftArc_Website_Copy_Final.txt).
   2. Every copy line of approved_copy.txt appears on the built page, word for word (nothing dropped or changed).
+     Outcome lines ("outcome: ") may appear without their final period (Dash, 29 Nov 2026).
   3. Every visible text block in the page body (<main>) comes from approved_copy.txt (nothing invented).
   4. Never on any page, approved or not: the client's name, internal details, or a price (FORBIDDEN).
   5. Dash's writing rules (fingerprints, banned words, word rules, American spelling, ASD-STE100, the number
-     allowlist) are errors for text that is not in the approved copy: the navbar, the briefing form, alt text,
+     allowlist) are errors for text that is not in the approved copy: the navbar, the discovery call form, alt text,
      aria labels, review badges and the footer. For approved copy they are warnings only, because the final
      copy wins (it has semicolons, "centre", long sentences and the client's own attempt).
+
+Since issue 019, approved_copy.txt also holds two kinds of line that are not in the PDF (Dash, 29 Nov 2026):
+  - "dash: " lines, Dash's own wording from his later instructions (the call to action "Request Discovery Call" and
+    the discovery call form's questions and options). Like the final copy, they may break the writing rules (the
+    ranges keep his en dash), so findings are warnings.
+  - "added: " lines, text we wrote at Dash's request (the Proof box headers). They count as approved for check 3 and
+    must be on the page (check 2), but they are our text, so the writing rules are errors.
+The discovery call form's result screens only appear after a request is sent, so they are not in the built page.
+The lint also reads the form's text from src/content/copy.ts (MODAL) and applies check 4 and the writing rules to it.
 
 Text inside data-sample is illustrative sample data (exempt from the number allowlist). Text inside
 data-placeholder is listed as a warning, because launch_check.py blocks it. Text inside .ph-badge is a review-mode
@@ -33,6 +44,8 @@ REPO = SITE.parent
 OUT = SITE / "out"
 APPROVED = SITE / "tests" / "approved_copy.txt"
 SOURCE_TXT = REPO / "docs" / "source" / "CraftArc_Website_Copy_Final.txt"
+COPY_TS = SITE / "src" / "content" / "copy.ts"
+LEAD_EMAIL = "dash@craftarc.ai"  # stands in for {email} in the form's text (public/config.js leadEmail)
 
 BANNED_WORDS = [
     "delve", "leverage", "unlock", "seamless", "robust", "game-changer", "game changer", "landscape", "navigate",
@@ -105,6 +118,7 @@ PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ed|\w+en)\s+by\b"
 # Each traces to docs/Claims_Ledger.md.
 ALLOWED_NUMBERS = {
     "2026": "copyright year in the unchanged footer",
+    "24": "the discovery call form's reply within 24 hours, Dash 29 Nov 2026 (docs/Claims_Ledger.md, D02)",
 }
 
 
@@ -177,18 +191,38 @@ def norm(s):
     return re.sub(r"\s+", " ", s.replace(" ", " ").replace("​", "")).strip()
 
 
-def load_approved(text):
-    """Returns (copy_lines, label_lines) from the approved_copy.txt format."""
-    copy, labels = [], []
-    for ln in text.split("\n"):
-        s = ln.strip()
-        if not s or s.startswith("#"):
-            continue
-        if s.startswith("label: "):
-            labels.append(norm(s[7:]))
-        else:
-            copy.append(norm(s))
-    return copy, labels
+class Approved:
+    """approved_copy.txt, by kind of line (see the file's header): copy, labels and outcomes from the final copy PDF,
+    Dash's later wording ("dash: ") and text we added at his request ("added: ")."""
+
+    PREFIXES = {"label: ": "labels", "outcome: ": "outcomes", "dash: ": "dash", "added: ": "added"}
+
+    def __init__(self, text=""):
+        self.copy, self.labels, self.outcomes, self.dash, self.added = [], [], [], [], []
+        for ln in text.split("\n"):
+            s = ln.strip()
+            if not s or s.startswith("#"):
+                continue
+            prefix = next((p for p in self.PREFIXES if s.startswith(p)), None)
+            if prefix:
+                getattr(self, self.PREFIXES[prefix]).append(norm(s[len(prefix):]))
+            else:
+                self.copy.append(norm(s))
+
+    @property
+    def final(self):
+        """Lines from the final copy PDF (checked against its text)."""
+        return self.copy + self.outcomes + self.labels
+
+    @property
+    def soft(self):
+        """Approved text whose writing-rule findings are warnings: the final copy and Dash's own wording."""
+        return self.final + self.dash
+
+    @property
+    def corpus(self):
+        """Everything the page body may show."""
+        return self.soft + self.added
 
 
 def source_text(raw):
@@ -270,12 +304,31 @@ def style_findings(t, kind, badge):
     return found
 
 
-def check(items, copy_lines, labels, source=None):
+def form_items():
+    """The discovery call form's text from copy.ts (MODAL). Its result screens only appear after a request is sent,
+    so the built page does not hold them. "{email}" stands for the lead email."""
+    src = COPY_TS.read_text(encoding="utf-8")
+    m = re.search(r"export const MODAL = \{(.*?)\n\} as const;", src, flags=re.S)
+    if not m:
+        return []
+    block = re.sub(r"/\*.*?\*/|//[^\n]*", "", m.group(1), flags=re.S)
+    return [{"kind": "site", "text": s.replace("{email}", LEAD_EMAIL), "badge": False, "main": False, "page": "copy.ts MODAL"}
+            for s in re.findall(r'"((?:[^"\\]|\\.)*)"', block)]
+
+
+def on_page(line, body, outcome=False):
+    """True if the line is in the page body, word for word. An outcome may leave off its final period."""
+    if line in body:
+        return True
+    return outcome and line.endswith(".") and re.search(re.escape(line[:-1]) + r"(?!\w)", body) is not None
+
+
+def check(items, ap, source=None):
     errors, warnings = [], []
-    corpus = copy_lines + labels
-    # 1. approved_copy.txt against the PDF's text
+    corpus, soft = ap.corpus, ap.soft
+    # 1. approved_copy.txt against the PDF's text (Dash's later wording and our additions are not in the PDF)
     if source is not None:
-        for line in corpus:
+        for line in ap.final:
             if line not in source:
                 errors.append(f"[approved_copy.txt line not found in the final copy PDF text] {line[:90]}")
     for it in items:
@@ -283,6 +336,8 @@ def check(items, copy_lines, labels, source=None):
         where = f"{it['page']} {'badge' if it['badge'] else kind}{' main' if it['main'] else ''}"
         low = t.lower()
         approved = not it["badge"] and is_approved(t, corpus)
+        # Our additions ("added: ") are approved for the page body, but the writing rules still apply in full.
+        approved_soft = approved and is_approved(t, soft)
         if kind == "placeholder" and not it["badge"]:
             warnings.append(f"[placeholder, blocked by launch_check.py] {t[:90]}")
         # 4. never on any page
@@ -298,7 +353,7 @@ def check(items, copy_lines, labels, source=None):
         found = style_findings(t, kind, it["badge"])
         if PASSIVE.search(t):
             warnings.append(f"[STE: passive voice, prefer active] {where}: {t[:90]}")
-        if approved:
+        if approved_soft:
             warnings += [f"[approved copy kept verbatim: {m}] {where}: {t[:90]}" for m in found]
             continue
         errors += [f"[{m}] {where}: {t[:90]}" for m in found]
@@ -306,11 +361,14 @@ def check(items, copy_lines, labels, source=None):
             for n in re.findall(r"(?<![\w.])\d+(?:,\d{3})*", t):
                 if n not in ALLOWED_NUMBERS:
                     errors.append(f"[number '{n}' not in the approved copy or the claims ledger] {where}: {t[:90]}")
-    # 2. every copy line on the homepage, word for word
+    # 2. every copy line (and every addition) on the homepage, word for word. Outcomes may leave off the final period.
     body = " ".join(norm(it["text"]) for it in items
                     if it.get("page") == "index.html" and it["main"] and not it["badge"] and it["kind"] != "attr")
-    for line in copy_lines:
-        if line not in body:
+    for line in ap.copy + ap.added:
+        if not on_page(line, body):
+            errors.append(f"[approved copy missing or changed on the page] {line[:90]}")
+    for line in ap.outcomes:
+        if not on_page(line, body, outcome=True):
             errors.append(f"[approved copy missing or changed on the page] {line[:90]}")
     return errors, warnings
 
@@ -319,16 +377,19 @@ def main():
     if not (OUT / "index.html").exists():
         print("copy lint: no build found, run `npm run build` in website/ first")
         sys.exit(1)
-    copy_lines, labels = load_approved(APPROVED.read_text(encoding="utf-8"))
+    ap = Approved(APPROVED.read_text(encoding="utf-8"))
     source = source_text(SOURCE_TXT.read_text(encoding="utf-8"))
-    items = site_items()
-    errors, warnings = check(items, copy_lines, labels, source)
-    approved_items = sum(1 for it in items if not it["badge"] and is_approved(it["text"], copy_lines + labels))
+    items = site_items() + form_items()
+    errors, warnings = check(items, ap, source)
+    approved_items = sum(1 for it in items if not it["badge"] and is_approved(it["text"], ap.corpus))
+    n_copy = len(ap.copy) + len(ap.outcomes)
     report = {"errors": errors, "warnings": warnings, "checked_items": len(items), "approved_items": approved_items,
-              "approved_copy_lines": len(copy_lines), "sample_items": sum(1 for it in items if it["kind"] == "sample")}
+              "approved_copy_lines": n_copy, "dash_lines": len(ap.dash), "added_lines": len(ap.added),
+              "sample_items": sum(1 for it in items if it["kind"] == "sample")}
     (SITE / "tests" / "copy-lint-results.json").write_text(json.dumps(report, indent=1))
     print(f"copy lint: {len(items)} text blocks checked ({approved_items} from the approved copy), "
-          f"{len(copy_lines)} approved copy lines all checked against the PDF text and the page, "
+          f"{n_copy} final copy lines all checked against the PDF text and the page, "
+          f"{len(ap.added)} added lines on the page, {len(ap.dash)} lines of Dash's later wording, "
           f"{len(errors)} errors, {len(warnings)} warnings")
     for e in errors:
         print("  ERROR", e)
@@ -382,61 +443,82 @@ def self_test():
             it["page"] = "index.html"
         return g.items
 
-    def run(markup, c, l):
+    def run(markup, a):
         """Errors for one sample, leaving out the coverage check (it has its own case below)."""
-        errs, warns = check(grab(markup), c, l)
+        errs, warns = check(grab(markup), a)
         return [e for e in errs if "missing or changed on the page" not in e], warns
 
     # sample data is exempt from the number allowlist, our own text is not
-    copy, labels = load_approved("label: Pain\nReviews used to be written ad hoc; a drafting agent now brings consistency.\n"
-                                 "A fast-growing US private equity firm with more than $5 billion in assets under management.\n"
-                                 "Brightstar runs on CraftArc.\nThe firm is in its first cycle of reviews.")
-    errs, _ = check(grab('<p>We have 99 leaders.</p><div data-sample><p>56% below target.</p></div><p data-placeholder>[slot 42]</p>'), [], [])
+    ap = Approved("label: Pain\nReviews used to be written ad hoc; a drafting agent now brings consistency.\n"
+                  "A fast-growing US private equity firm with more than $5 billion in assets under management.\n"
+                  "Brightstar runs on CraftArc.\nThe firm is in its first cycle of reviews.\n"
+                  "outcome: One leadership culture, not two.\ndash: 1–3 months\nadded: Faster reviews; less time")
+    errs, _ = check(grab('<p>We have 99 leaders.</p><div data-sample><p>56% below target.</p></div><p data-placeholder>[slot 42]</p>'), Approved())
     nums = [e for e in errs if "number" in e]
     if len(nums) != 1 or "99" not in nums[0]:
         failed.append(f"sample-data number exemption ({nums})")
     # approved copy keeps its semicolon (warning), our own text may not (error)
-    errs, warns = run("<main><p>Reviews used to be written ad hoc; a drafting agent now brings consistency.</p></main>", copy, labels)
+    errs, warns = run("<main><p>Reviews used to be written ad hoc; a drafting agent now brings consistency.</p></main>", ap)
     if errs or not any("semicolon" in w for w in warns):
         failed.append(f"approved copy with a semicolon should warn, not fail ({errs})")
-    errs, _ = run("<nav><a>Call us; we reply.</a></nav>", copy, labels)
+    errs, _ = run("<nav><a>Call us; we reply.</a></nav>", ap)
     if not any("[semicolon]" in e for e in errs):
         failed.append("semicolon in our own text")
     # nothing invented in the page body, but labels and review badges are fine
-    errs, _ = run('<main><h2>Four parts, one agent.</h2><p>Pain</p><span class="ph-badge">Draft</span></main>', copy, labels)
+    errs, _ = run('<main><h2>Four parts, one agent.</h2><p>Pain</p><span class="ph-badge">Draft</span></main>', ap)
     if len([e for e in errs if "not in the approved copy" in e]) != 1:
         failed.append(f"invented headline in the page body ({errs})")
     # the client's name fails even inside approved copy
-    errs, _ = run("<main><p>Brightstar runs on CraftArc.</p></main>", copy, labels)
+    errs, _ = run("<main><p>Brightstar runs on CraftArc.</p></main>", ap)
     if not any("forbidden 'brightstar'" in e for e in errs):
         failed.append("client name inside approved copy")
     # a price fails, the approved copy's $5 billion does not
-    errs, _ = run("<footer><p>From $35,000 a year.</p></footer>", copy, labels)
+    errs, _ = run("<footer><p>From $35,000 a year.</p></footer>", ap)
     if not any("price" in e for e in errs):
         failed.append("price in our own text")
-    errs, _ = run("<main><p>A fast-growing US private equity firm with more than $5 billion in assets under management.</p></main>", copy, labels)
+    errs, _ = run("<main><p>A fast-growing US private equity firm with more than $5 billion in assets under management.</p></main>", ap)
     if any("price" in e for e in errs):
         failed.append("the approved $5 billion was flagged as a price")
     # an approved line missing from the page is reported
-    errs, _ = check(grab("<main><p>Pain</p></main>"), copy, labels)
+    errs, _ = check(grab("<main><p>Pain</p></main>"), ap)
     if not any("missing or changed on the page" in e and "first cycle" in e for e in errs):
         failed.append("missing approved line")
+    # an outcome may leave off its final period (Dash, 29 Nov 2026), but it may not be missing
+    errs, _ = check(grab("<main><h3>One leadership culture, not two</h3></main>"), ap)
+    if any("leadership culture" in e for e in errs):
+        failed.append(f"outcome without its final period ({errs})")
+    if not any("missing or changed" in e and "leadership culture" in e for e in check(grab("<main><p>Pain</p></main>"), ap)[0]):
+        failed.append("missing outcome")
+    # Dash's later wording keeps his en dash (warning), our additions follow the writing rules (error)
+    errs, warns = run("<dialog><label><span>1–3 months</span></label></dialog>", ap)
+    if errs or not any("en dash" in w for w in warns):
+        failed.append(f"Dash's wording with an en dash should warn, not fail ({errs})")
+    errs, _ = run("<main><h4>Faster reviews; less time</h4></main>", ap)
+    if not any("[semicolon]" in e for e in errs) or any("not in the approved copy" in e for e in errs):
+        failed.append(f"an added line is approved for the page but keeps the writing rules ({errs})")
+    if not any("missing or changed" in e and "Faster reviews" in e for e in check(grab("<main><p>Pain</p></main>"), ap)[0]):
+        failed.append("missing added line")
     # approved_copy.txt is checked against the PDF text, with layout hyphen breaks joined
     src = source_text("CraftArc Website Copy — Final\n  with single sign-\n  on and login.\n Page 3 of 14\n")
     if src != "with single sign-on and login.":
         failed.append(f"PDF text join ({src})")
-    errs, _ = check([], ["Not in the PDF."], [], source=src)
-    if not any("not found in the final copy PDF text" in e for e in errs):
-        failed.append("approved line not in the PDF")
+    errs, _ = check([], Approved("Not in the PDF.\ndash: Request Discovery Call\nadded: A header we wrote"), source=src)
+    pdf = [e for e in errs if "not found in the final copy PDF text" in e]
+    if len(pdf) != 1 or "Not in the PDF" not in pdf[0]:
+        failed.append(f"approved line not in the PDF, Dash's later wording and our additions exempt ({pdf})")
+    form = [it["text"] for it in form_items()]
+    if "Glad you're here." not in form or not any("24 hours" in t for t in form) or any("{email}" in t for t in form):
+        failed.append("the form's text is read from copy.ts")
     if not style_findings("our organisations grow", "site", False):
         failed.append("British spelling check")
     if len(sentences("One. Two. Three. Four. Five. Six. Seven.")) <= STE_MAX_PARAGRAPH:
         failed.append("STE paragraph limit")
     if not PASSIVE.search("The memo is drafted by the agent."):
         failed.append("STE passive voice check")
-    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 15
+    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 21
     print(f"self-test: {total - len(failed)} of {total} checks fire (AI fingerprints, word rules, approved copy, "
-          f"client name, price, coverage, PDF text, sample data, spelling, ASD-STE100)"
+          f"outcomes without a period, Dash's later wording, our additions, the form's text, client name, price, "
+          f"coverage, PDF text, sample data, spelling, ASD-STE100)"
           + ("" if not failed else f", FAILED: {failed}"))
     sys.exit(1 if failed else 0)
 

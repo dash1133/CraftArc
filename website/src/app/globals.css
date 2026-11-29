@@ -43,19 +43,61 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 
 /* How it works: step numbers come from CSS, so the copy itself carries no numbers */
 .step-n::before { content: attr(data-n); }
+/* How it works, one part (HowItWorksSection). In the page each step title is followed by its panel (image and text).
+   Phones: one column, and only the active step's panel shows, under its title.
+   Desktop: the titles in the left column (row by row, from --row), and every panel in the right column, all in the
+   same cell. Hidden panels keep their space there, so the cell is as tall as the tallest step and the part does not
+   jump when the reader picks another step. The last row (1fr) takes any extra height under the titles. */
+.how-steps { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.how-title { margin: 0; }
+.how-panel { padding: 10px 4px 18px; }
+.how-panel[data-active="false"] { display: none; }
+@media (min-width: 1024px) {
+  .how-steps { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: 48px; }
+  .how-title { grid-column: 1; grid-row: var(--row); }
+  /* The chosen step shows at once and fades in. The one it replaces fades out, then hides. */
+  .how-panel { grid-column: 2; grid-row: 1 / -1; padding: 0; transition: opacity 0.35s ease, visibility 0s linear 0s; }
+  .how-panel[data-active="false"] { display: block; visibility: hidden; opacity: 0; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
+}
 
-/* What makes us distinctive: one slide per outcome. Native horizontal scroll with snap points, the next slide
-   peeking in at the edge, and a spacer after the last slide so it snaps to the start like the others.
-   The 8px side padding (px-2 on the track) gives the cards' shadows room. The track takes the height of the slide
-   in view (set from DistinctiveSection), and taller slides beside it are cut off, never scrolled.
-   The slide numbers also come from CSS. */
-.outcome-track { --slide: calc(100% - 28px); --gap: 12px; display: flex; align-items: flex-start; gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 8px; scrollbar-width: none; transition: height 0.35s ease; }
-.outcome-track::-webkit-scrollbar { display: none; }
-.outcome-track > li { flex: 0 0 var(--slide); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.outcome-track::after { content: ""; flex: 0 0 calc(100% - var(--slide) - var(--gap) + 8px); align-self: stretch; }
-@media (min-width: 640px) { .outcome-track { --slide: 88%; --gap: 16px; } }
-@media (min-width: 1024px) { .outcome-track { --slide: 82%; --gap: 20px; } }
+/* What makes us distinctive: one pain and its solution per slide (DistinctiveSection). Native horizontal scroll with
+   snap points, a spacer after the last slide so it snaps to the start like the others, one card per screen width on
+   phones and the next card peeking in at the edge from 640px. The 8px side padding (px-2 on the track) gives the
+   cards' shadows room.
+   Every card has the same size in every tab (Dash, 29 Nov 2026: "Fix the card size and make it constant"): the
+   width is --slide and the height is --pair-h, chosen per screen width so the longest pair fits at the type sizes
+   below (tests/e2e.mjs checks it). Inside a card the pain and the solution take only the height of their text.
+   The cards in a track stretch to one height, so if text ever needs more room (a larger default font), every card
+   in that tab grows together and nothing is cut off or scrolled. The numbers come from CSS. */
+.pair-track { --slide: 100%; --gap: 12px; --pair-h: 470px; display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 8px; scrollbar-width: none; }
+.pair-track::-webkit-scrollbar { display: none; }
+.pair-track > li { flex: 0 0 var(--slide); min-width: 0; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
+.pair-track::after { content: ""; flex: 0 0 max(0px, calc(100% - var(--slide) - var(--gap) + 8px)); }
+.pair-card { flex: 1 1 auto; min-width: 0; min-height: var(--pair-h); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 14px; }
+.pair-pain, .pair-solution { padding: 13px 15px; }
+.pair-label { font-size: 12px; line-height: 1.5; }
+.pair-pain-text { margin-top: 3px; font-size: 13.5px; line-height: 1.55; }
+.pair-solution-text { margin-top: 4px; font-size: 14px; line-height: 1.55; }
+.pair-rest { margin-top: 8px; }
+@media (min-width: 640px) {
+  .pair-track { --slide: 88%; --gap: 16px; --pair-h: 390px; }
+  .pair-card { gap: 14px; padding: 22px; }
+  .pair-pain, .pair-solution { padding: 16px 18px; }
+}
+@media (min-width: 768px) {
+  .pair-track { --pair-h: 305px; }
+  .pair-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; align-content: start; }
+}
+@media (min-width: 1024px) {
+  .pair-track { --slide: 82%; --gap: 20px; --pair-h: 315px; }
+  .pair-card { gap: 22px; padding: 30px; }
+  .pair-pain, .pair-solution { padding: 18px 20px; }
+  .pair-pain-text { font-size: 14.5px; }
+  .pair-solution-text { font-size: 15.5px; }
+}
 .slide-pos::before { content: attr(data-pos) " / " attr(data-total); }
+.pair-count::before { content: attr(data-pair) "/" attr(data-pairs); }
+.pair-count[data-pairs="1"] { display: none; }
 
 /* Trust: each answer opens and closes by animating its row height. A closed answer is hidden from everyone. */
 .acc-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.3s ease, visibility 0.3s; }

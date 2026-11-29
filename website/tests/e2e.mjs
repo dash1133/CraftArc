@@ -73,13 +73,17 @@ async function openForm(page) {
   await page.waitForSelector("#briefing[open]");
 }
 
+// Picks an option the way a visitor does: a click on its visible segmented button (the label around the radio).
+const choose = (page, name, value) => page.locator("#briefing label", { has: page.locator(`input[name="${name}"][value="${value}"]`) }).click();
+
+// The default answers route to the follow-up (3–6 months, Recommend). Pass over to change any field.
 async function fillValid(page, over = {}) {
-  const v = { name: "Alex Morgan", role: "CEO", company: "Example Industrial", email: "alex.morgan@exampleindustrial.com", message: "We want a read on our top 40 leaders.", ...over };
+  const v = { name: "Alex Morgan", email: "alex.morgan@exampleindustrial.com", timeline: "3–6 months", decision_role: "Recommend", must_show: "How the evaluator gets two versions of one assessment.", ...over };
   await page.fill("#bf-name", v.name);
-  await page.fill("#bf-role", v.role);
-  await page.fill("#bf-company", v.company);
   await page.fill("#bf-email", v.email);
-  if (v.message) await page.fill("#bf-message", v.message);
+  if (v.timeline) await choose(page, "timeline", v.timeline);
+  if (v.decision_role) await choose(page, "decision_role", v.decision_role);
+  if (v.must_show) await page.fill("#bf-must-show", v.must_show);
   return v;
 }
 
@@ -93,6 +97,12 @@ const SLOT_IDS = [...REGISTRY.matchAll(/\{ id: "([a-z0-9-]+)", section: "/g)].ma
 const PAIRS = { "professional-services": [1, 3, 2, 1], "global-teams": [1, 4, 3, 2], "mergers-acquisitions": [2, 2, 3, 1], "fast-growth": [2, 3, 2, 1] };
 const STEPS = { Define: 6, Assess: 7, Plan: 4, Grow: 4 };
 const HEADLINE = "Can you show your board today how deep your bench really is?";
+const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Book a Briefing")
+const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
+const ROLES = ["Research", "Recommend", "Decide"];
+// approved_copy.txt line kinds: "added:" are the Proof headers we wrote, "outcome:" the outcomes (shown without the period).
+const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]);
+const OUTCOMES = [...APPROVED.matchAll(/^outcome: (.+)$/gm)].map((m) => m[1]);
 const visibleText = (page, sel) => page.locator(sel).first().evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
 
 // ---------------------------------------------------------------- page
@@ -120,7 +130,7 @@ await test("exactly the final copy's six sections, in its order", async () => {
   await ctx.close();
 });
 
-await test("navbar: sticky, the five section names as links that land, and Book a Briefing opens the form", async () => {
+await test("navbar: sticky, the five section names as links that land, and Request Discovery Call opens the discovery call form", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq(await page.evaluate(() => getComputedStyle(document.querySelector("header")).position), "sticky", "sticky header");
   const links = await page.$$eval("header nav a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
@@ -131,7 +141,7 @@ await test("navbar: sticky, the five section names as links that land, and Book 
     await page.click(`header nav a[href="${href}"]`);
     await page.waitForFunction((h) => { const r = document.querySelector(h).getBoundingClientRect(); return Math.abs(r.top - 80) < 40; }, href, { timeout: 4000 });
   }
-  eq((await page.textContent('header [data-cta="header"]')).trim(), "Book a Briefing", "header CTA wording");
+  eq((await page.textContent('header [data-cta="header"]')).trim(), CTA_PRIMARY, "header CTA wording (Dash, 29 Nov 2026)");
   await openForm(page);
   await ctx.close();
 });
@@ -146,7 +156,7 @@ await test("hero: security labels, headline, bridge line, the four parts, and bo
   const parts = await page.$$eval("#top ul > li", (els) => els.map((li) => [...li.querySelectorAll("p")].map((p) => p.textContent.trim())));
   eq(parts.map((p) => p[0]).join(" "), "Define Assess Plan Grow", "the four parts in hero order");
   eq(parts[1][1], "Know each leader's strengths and gaps, based on evidence, not opinion.", "Assess hero line");
-  eq((await page.textContent('#top [data-cta="hero"]')).trim(), "Book a Briefing", "primary button");
+  eq((await page.textContent('#top [data-cta="hero"]')).trim(), CTA_PRIMARY, "primary button (Dash, 29 Nov 2026)");
   eq((await page.textContent('#top [data-cta="watch"]')).trim(), "Watch the 60s Story", "secondary button");
   await page.click('#top [data-cta="hero"]');
   await page.waitForSelector("#briefing[open]");
@@ -234,7 +244,7 @@ await test("why now: three equal columns on desktop, stacked on phones, led by t
   await phone.ctx.close();
 });
 
-await test("what makes us distinctive: four tabs, click and arrow keys, each tab shows four boxes (slides) of pains, solutions, tags and one outcome", async () => {
+await test("what makes us distinctive: four tabs, click and arrow keys, and every slide is one pain and its one solution, with its corner tag", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   const tabs = page.locator('#distinctive [role="tab"]');
   eq(await tabs.count(), 4, "four tabs");
@@ -248,15 +258,16 @@ await test("what makes us distinctive: four tabs, click and arrow keys, each tab
     eq(await page.locator('#distinctive [role="tabpanel"]:not([hidden])').count(), 1, "one panel at a time");
     const panel = page.locator(`#panel-${ids[i]}`);
     assert(await panel.isVisible(), `${ids[i]} panel visible`);
-    const boxes = await panel.locator("[data-box]").evaluateAll((els) => els.map((b) => ({
-      pairs: b.querySelectorAll("[data-pair]").length,
-      pains: b.querySelectorAll("[data-pain]").length,
-      tagged: [...b.querySelectorAll("[data-solution]")].every((s) => s.querySelectorAll("[data-tag]").length >= 1),
-      outcomes: b.querySelectorAll("[data-outcome]").length,
+    const slides = await panel.locator("[data-slide]").evaluateAll((els) => els.map((li) => ({
+      box: Number(li.dataset.box), pains: li.querySelectorAll("[data-pain]").length, solutions: li.querySelectorAll("[data-solution]").length,
+      tags: li.querySelectorAll("[data-solution] [data-tag]").length, outcomeInside: !!li.querySelector("[data-outcome]"),
     })));
-    eq(boxes.length, 4, `${ids[i]}: four boxes`);
-    eq(boxes.map((b) => b.pairs).join(","), PAIRS[ids[i]].join(","), `${ids[i]}: each pain paired with its own solution`);
-    assert(boxes.every((b) => b.pains === b.pairs && b.tagged && b.outcomes === 1), `${ids[i]}: every solution tagged, one outcome per box`);
+    const expect = PAIRS[ids[i]].flatMap((n, b) => Array(n).fill(b + 1));
+    eq(slides.map((s) => s.box).join(","), expect.join(","), `${ids[i]}: one slide per pair, a box's pairs in a row`);
+    assert(slides.every((s) => s.pains === 1 && s.solutions === 1), `${ids[i]}: exactly one pain and one solution per slide`);
+    assert(slides.every((s) => s.tags >= 1), `${ids[i]}: every solution keeps its corner tag`);
+    assert(slides.every((s) => !s.outcomeInside), `${ids[i]}: the outcome sits above the slides, not in them`);
+    eq(await panel.locator("[data-outcome]").count(), PAIRS[ids[i]].length, `${ids[i]}: one outcome per box`);
   }
   await tabs.nth(0).click();
   await tabs.nth(0).focus();
@@ -275,99 +286,141 @@ await test("what makes us distinctive: four tabs, click and arrow keys, each tab
   await ctx.close();
 });
 
-// The slider in each tab (Dash, 29 Nov 2026): one slide per box, the outcome numbered at the top.
+// The slider in each tab (Dash, 29 Nov 2026): one pain and solution per slide, the box's outcome fixed above.
 const sliderState = (page, id) => page.evaluate((tab) => {
-  const track = document.getElementById(`outcomes-${tab}`);
+  const track = document.getElementById(`pairs-${tab}`);
   const root = track.closest("[data-slider-root]");
   const pos = root.querySelector("[data-slide-pos]");
+  const pc = root.querySelector("[data-pair-count]");
+  const on = [...root.querySelectorAll("[data-outcome]")].filter((h) => h.dataset.active === "true" && getComputedStyle(h).visibility === "visible");
   return {
     index: Number(root.dataset.index), left: Math.round(track.scrollLeft),
     pos: getComputedStyle(pos, "::before").content,
     prev: root.querySelector("[data-slide-prev]").getAttribute("aria-disabled"),
     next: root.querySelector("[data-slide-next]").getAttribute("aria-disabled"),
+    outcomes: on.map((h) => Number(h.dataset.outcome)), title: on[0] ? on[0].innerText.trim() : "",
+    badge: getComputedStyle(root.querySelector("[data-outcome-n]"), "::before").content,
+    pairCount: getComputedStyle(pc).display === "none" ? "hidden" : getComputedStyle(pc, "::before").content,
+    headerTop: Math.round(root.querySelector("[data-outcome-header]").getBoundingClientRect().top - root.getBoundingClientRect().top),
   };
 }, id);
 // Waits until slide i is the active one and the track has come to rest on it.
 const sliderAt = (page, id, i) => page.waitForFunction(([tab, n]) => {
-  const track = document.getElementById(`outcomes-${tab}`);
+  const track = document.getElementById(`pairs-${tab}`);
   const s = [...track.children];
   const want = Math.min(s[n].offsetLeft - s[0].offsetLeft, track.scrollWidth - track.clientWidth);
   return Number(track.closest("[data-slider-root]").dataset.index) === n && Math.abs(track.scrollLeft - want) < 2;
 }, [id, i], { timeout: 4000 });
 
-await test("distinctive slider: one slide per box in every tab, each led by its numbered outcome with its pairs under it, the next slide peeking in", async () => {
+await test("distinctive outcome header: fixed above the slides, numbered 1 to 4, a 1/3, 2/3 pair count, changes at the next box, and no period on screen", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   for (const id of Object.keys(PAIRS)) {
     await page.locator(`#tab-${id}`).click();
     await sliderAt(page, id, 0);
-    const slides = await page.$$eval(`#outcomes-${id} > li`, (els) => els.map((li) => {
-      const card = li.firstElementChild;
-      const head = card.firstElementChild;
-      const badge = head.querySelector(".step-n");
-      const hb = head.getBoundingClientRect();
-      const pairs = [...li.querySelectorAll("[data-pair]")];
-      return {
-        box: li.hasAttribute("data-box"), n: badge && badge.dataset.n, shown: badge && getComputedStyle(badge, "::before").content,
-        outcomeFirst: head.hasAttribute("data-outcome") && !!head.querySelector("h3"),
-        pairsUnder: pairs.length > 0 && pairs.every((p) => p.getBoundingClientRect().top >= hb.bottom - 1),
-        pairs: pairs.length, tagged: [...li.querySelectorAll("[data-solution]")].every((s) => s.querySelector("[data-tag]")),
-      };
-    }));
-    eq(slides.length, PAIRS[id].length, `${id}: one slide per box`);
-    assert(slides.every((s) => s.box), `${id}: every slide is a box`);
-    eq(slides.map((s) => s.n).join(","), slides.map((_, j) => j + 1).join(","), `${id}: outcomes numbered by their place in the tab`);
-    eq(slides.map((s) => s.shown).join(","), slides.map((_, j) => `"${j + 1}"`).join(","), `${id}: the number shows on each badge`);
-    assert(slides.every((s) => s.outcomeFirst && s.pairsUnder), `${id}: the outcome leads each slide, with the pairs under it`);
-    eq(slides.map((s) => s.pairs).join(","), PAIRS[id].join(","), `${id}: all of a box's pairs are on its slide`);
-    assert(slides.every((s) => s.tagged), `${id}: every solution keeps its corner tag`);
-    const st = await sliderState(page, id);
-    eq(st.pos, `"1 / ${PAIRS[id].length}"`, `${id}: the position count starts at 1`);
-    eq(`${st.prev},${st.next}`, "true,false", `${id}: at slide 1 only Next is active`);
-    const peek = await page.evaluate((tab) => {
-      const track = document.getElementById(`outcomes-${tab}`).getBoundingClientRect();
-      const second = document.querySelector(`#outcomes-${tab} > li:nth-child(2)`).getBoundingClientRect();
-      return { visible: Math.round(track.right - second.left), width: Math.round(second.width) };
-    }, id);
-    assert(peek.visible >= 60 && peek.visible < peek.width / 2, `${id}: the next slide peeks in at the edge (${peek.visible}px of ${peek.width}px)`);
+    const plan = PAIRS[id].flatMap((n, b) => Array.from({ length: n }, (_, k) => ({ box: b + 1, pair: k + 1, pairs: n })));
+    let top;
+    for (let i = 0; i < plan.length; i++) {
+      if (i > 0) { await page.click(`#panel-${id} [data-slide-next]`); await sliderAt(page, id, i); }
+      await page.waitForTimeout(350); // the outcome cross-fade
+      const st = await sliderState(page, id);
+      const want = plan[i];
+      eq(st.outcomes.join(","), String(want.box), `${id} slide ${i + 1}: only its box's outcome shows`);
+      eq(st.badge, `"${want.box}"`, `${id} slide ${i + 1}: the outcome's number`);
+      eq(st.pairCount, want.pairs > 1 ? `"${want.pair}/${want.pairs}"` : "hidden", `${id} slide ${i + 1}: the pair count`);
+      assert(!st.title.endsWith("."), `${id} slide ${i + 1}: no period after the outcome title (${st.title})`);
+      assert(OUTCOMES.includes(`${st.title}.`), `${id} slide ${i + 1}: the outcome is the copy's, word for word (${st.title})`);
+      if (i === 0) top = st.headerTop; else eq(st.headerTop, top, `${id} slide ${i + 1}: the header stays in place`);
+    }
   }
+  const shown = await page.$$eval("#distinctive [data-outcome]", (els) => els.map((e) => e.textContent.trim()));
+  assert(shown.length === 16 && shown.every((t) => !t.endsWith(".")), "no outcome on the page ends with a period");
+  await ctx.close();
+});
+
+await test("distinctive cards: one constant size for every slide in every tab, at phone, tablet and desktop widths, with no scrolling inside a card", async () => {
+  for (const width of [360, 390, 640, 768, 1024, 1440]) {
+    const { ctx, page } = await openPage({ viewport: { width, height: 900 } });
+    const sizes = [];
+    for (const id of Object.keys(PAIRS)) {
+      await page.locator(`#tab-${id}`).click();
+      await page.waitForTimeout(80);
+      sizes.push(...await page.$$eval(`#pairs-${id} [data-card]`, (els) => els.map((c) => {
+        const r = c.getBoundingClientRect();
+        const kids = [...c.querySelectorAll("*")].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+        const want = parseFloat(getComputedStyle(c.closest(".pair-track")).getPropertyValue("--pair-h"));
+        return { w: Math.round(r.width), h: Math.round(r.height), fits: c.scrollHeight <= c.clientHeight + 1, scrollers: kids.length, want };
+      })));
+    }
+    eq(sizes.length, 33, `${width}px: 33 slides across the four tabs (7, 10, 8 and 8)`);
+    eq(new Set(sizes.map((s) => s.w)).size, 1, `${width}px: one card width (${[...new Set(sizes.map((s) => s.w))].join(", ")})`);
+    eq(new Set(sizes.map((s) => s.h)).size, 1, `${width}px: one card height (${[...new Set(sizes.map((s) => s.h))].join(", ")})`);
+    eq(sizes[0].h, Math.round(sizes[0].want), `${width}px: the card keeps its set height, so the longest pair fits`);
+    assert(sizes.every((s) => s.fits && s.scrollers === 0), `${width}px: no card overflows or scrolls inside`);
+    await ctx.close();
+  }
+});
+
+await test("distinctive cards: the pain and the solution take the height of their text, and the solution's bold first sentence sits on its own line with space under it", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const r = await page.$$eval("#pairs-professional-services [data-card]", (els) => els.map((c) => {
+    const card = c.getBoundingClientRect();
+    const pain = c.querySelector("[data-pain]").getBoundingClientRect();
+    const sol = c.querySelector("[data-solution]").getBoundingClientRect();
+    const lead = c.querySelector("[data-solution-lead]");
+    const rest = lead.nextElementSibling;
+    return {
+      shorter: pain.height < card.height - 40 && sol.height < card.height - 40, differ: Math.abs(pain.height - sol.height) > 2,
+      block: getComputedStyle(lead).display === "block" && getComputedStyle(lead).fontWeight >= 600,
+      gap: rest ? Math.round(rest.getBoundingClientRect().top - lead.getBoundingClientRect().bottom) : 99,
+      text: c.querySelector("[data-solution] p:last-child").textContent.replace(/\s+/g, " ").trim(),
+    };
+  }));
+  assert(r.every((x) => x.shorter), "pain and solution boxes are shorter than the card: they size to their text");
+  assert(r.some((x) => x.differ), "the pain and the solution are not forced to one height");
+  assert(r.every((x) => x.block && x.gap >= 6), `the bold first sentence is its own line with space under it (${r.map((x) => x.gap).join(", ")}px)`);
+  assert(APPROVED.includes(r[0].text), "the solution's words are unchanged");
   await ctx.close();
 });
 
 await test("distinctive slider: Next and Previous move one slide, arrow keys work on the focused track, the count follows, and a tab switch resets to slide 1", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   const id = "professional-services";
+  const total = PAIRS[id].reduce((a, b) => a + b, 0);
   const root = `#panel-${id} [data-slider-root]`;
-  eq(await page.getAttribute(`${root} [data-slide-next]`, "aria-label"), "Next outcome", "Next button label");
-  eq(await page.getAttribute(`${root} [data-slide-prev]`, "aria-label"), "Previous outcome", "Previous button label");
-  eq(await page.getAttribute(`${root} [data-slide-next]`, "aria-controls"), `outcomes-${id}`, "the buttons control the track");
+  eq(await page.getAttribute(`${root} [data-slide-next]`, "aria-label"), "Next pain and solution", "Next button label");
+  eq(await page.getAttribute(`${root} [data-slide-prev]`, "aria-label"), "Previous pain and solution", "Previous button label");
+  eq(await page.getAttribute(`${root} [data-slide-next]`, "aria-controls"), `pairs-${id}`, "the buttons control the track");
+  let st = await sliderState(page, id);
+  eq(st.pos, `"1 / ${total}"`, "the position count starts at 1");
+  eq(`${st.prev},${st.next}`, "true,false", "at slide 1 only Next is active");
   await page.click(`${root} [data-slide-next]`);
   await sliderAt(page, id, 1);
-  eq((await sliderState(page, id)).pos, '"2 / 4"', "Next moves to slide 2");
+  eq((await sliderState(page, id)).pos, `"2 / ${total}"`, "Next moves to slide 2");
   await page.click(`${root} [data-slide-next]`);
   await sliderAt(page, id, 2);
   await page.click(`${root} [data-slide-prev]`);
   await sliderAt(page, id, 1);
-  eq((await sliderState(page, id)).pos, '"2 / 4"', "Previous moves back one slide");
-  await page.focus(`#outcomes-${id}`);
+  eq((await sliderState(page, id)).pos, `"2 / ${total}"`, "Previous moves back one slide");
+  await page.focus(`#pairs-${id}`);
   await page.keyboard.press("ArrowRight");
   await sliderAt(page, id, 2);
-  await page.keyboard.press("ArrowRight");
-  await sliderAt(page, id, 3);
-  let st = await sliderState(page, id);
-  eq(st.pos, '"4 / 4"', "ArrowRight reaches the last slide");
+  await page.keyboard.press("End");
+  await sliderAt(page, id, total - 1);
+  st = await sliderState(page, id);
+  eq(st.pos, `"${total} / ${total}"`, "End reaches the last slide");
   eq(`${st.prev},${st.next}`, "false,true", "at the last slide only Previous is active");
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(300);
-  eq((await sliderState(page, id)).index, 3, "ArrowRight stops at the last slide");
+  eq((await sliderState(page, id)).index, total - 1, "ArrowRight stops at the last slide");
   await page.keyboard.press("ArrowLeft");
-  await sliderAt(page, id, 2);
+  await sliderAt(page, id, total - 2);
   await page.keyboard.press("Home");
   await sliderAt(page, id, 0);
-  await page.keyboard.press("End");
-  await sliderAt(page, id, 3);
-  // Scrolling the track, as a swipe does, moves the count too.
-  await page.evaluate((tab) => { const t = document.getElementById(`outcomes-${tab}`); const s = [...t.children]; t.scrollTo({ left: s[1].offsetLeft - s[0].offsetLeft, behavior: "instant" }); }, id);
-  await sliderAt(page, id, 1);
+  // Scrolling the track, as a swipe does, moves the count and the outcome too.
+  await page.evaluate((tab) => { const t = document.getElementById(`pairs-${tab}`); const s = [...t.children]; t.scrollTo({ left: s[2].offsetLeft - s[0].offsetLeft, behavior: "instant" }); }, id);
+  await sliderAt(page, id, 2);
+  await page.waitForTimeout(350);
+  eq((await sliderState(page, id)).outcomes.join(","), "2", "a swipe to slide 3 shows box 2's outcome");
   // Tab order: tab, then Previous and Next, then the track.
   await page.focus(`#tab-${id}`);
   await page.keyboard.press("Tab");
@@ -375,10 +428,7 @@ await test("distinctive slider: Next and Previous move one slide, arrow keys wor
   await page.keyboard.press("Tab");
   eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-next")), true, "then Next");
   await page.keyboard.press("Tab");
-  eq(await page.evaluate(() => document.activeElement.id), `outcomes-${id}`, "then the track");
-  await page.click(`${root} [data-slide-next]`);
-  await sliderAt(page, id, 2);
-  await page.locator(`#panel-${id}`).screenshot({ path: path.join(SHOTS, "distinctive-slider-desktop.png") });
+  eq(await page.evaluate(() => document.activeElement.id), `pairs-${id}`, "then the track");
   await page.click("#tab-global-teams");
   await sliderAt(page, "global-teams", 0);
   await page.click("#panel-global-teams [data-slide-next]");
@@ -386,34 +436,38 @@ await test("distinctive slider: Next and Previous move one slide, arrow keys wor
   await page.click(`#tab-${id}`);
   await sliderAt(page, id, 0);
   st = await sliderState(page, id);
-  eq(`${st.index},${st.left},${st.pos}`, '0,0,"1 / 4"', "switching back to a tab starts it at slide 1");
+  eq(`${st.index},${st.left},${st.pos},${st.outcomes}`, `0,0,"1 / ${total}",1`, "switching back to a tab starts it at slide 1");
   await page.click("#tab-global-teams");
   await sliderAt(page, "global-teams", 0);
   eq((await sliderState(page, "global-teams")).left, 0, "and the other tab starts at slide 1 too");
   await ctx.close();
 });
 
-await test("distinctive slider on a phone: the track scrolls sideways inside itself, never the page, and the slide in view sets the height", async () => {
+await test("distinctive slider on a phone: one card per screen width, the outcome header above it, the buttons in reach, and no sideways page scroll", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
   const id = "global-teams";
   await page.click(`#tab-${id}`);
-  await page.locator(`#outcomes-${id}`).scrollIntoViewIfNeeded();
-  const fit = () => page.evaluate((tab) => {
-    const t = document.getElementById(`outcomes-${tab}`);
-    const li = t.children[Number(t.closest("[data-slider-root]").dataset.index)];
-    return Math.abs(t.getBoundingClientRect().height - (li.getBoundingClientRect().height + 24)) < 3;
-  }, id);
-  await page.waitForTimeout(450);
-  assert(await fit(), "the track is as tall as slide 1");
-  for (let i = 1; i < PAIRS[id].length; i++) {
+  await page.locator(`#pairs-${id}`).scrollIntoViewIfNeeded();
+  const total = PAIRS[id].reduce((a, b) => a + b, 0);
+  for (let i = 1; i < total; i++) {
     await page.click(`#panel-${id} [data-slide-next]`);
     await sliderAt(page, id, i);
     eq(await page.evaluate(() => document.documentElement.scrollWidth), 390, `no sideways page scroll at slide ${i + 1}`);
   }
-  await page.waitForTimeout(450);
-  assert(await fit(), "the track is as tall as the last slide");
-  const card = await page.locator(`#outcomes-${id} > li:last-child`).boundingBox();
-  assert(card.x >= 0 && card.x + card.width <= 390, "the last slide fits the screen");
+  const g = await page.evaluate((tab) => {
+    const track = document.getElementById(`pairs-${tab}`);
+    const li = track.children[Number(track.closest("[data-slider-root]").dataset.index)].getBoundingClientRect();
+    const t = track.getBoundingClientRect();
+    const head = track.closest("[data-slider-root]").querySelector("[data-outcome-header]").getBoundingClientRect();
+    const next = track.closest("[data-slider-root]").querySelector("[data-slide-next]").getBoundingClientRect();
+    const prevSlide = track.children[Number(track.closest("[data-slider-root]").dataset.index) - 1]?.getBoundingClientRect();
+    return { liL: li.left, liR: li.right, tL: t.left, tR: t.right, headBottom: head.bottom, liTop: li.top, nextR: next.right, nextW: next.width, prevVisible: prevSlide ? prevSlide.right > t.left + 4 : false };
+  }, id);
+  assert(g.liL >= 0 && g.liR <= 390, "the card fits the screen");
+  assert(g.liR - g.liL >= 390 - 40 - 4, `one card per screen width (${Math.round(g.liR - g.liL)}px)`);
+  assert(!g.prevVisible, "no neighbour card peeks in on a phone");
+  assert(g.headBottom <= g.liTop, "the outcome header sits above the card");
+  assert(g.nextR <= 390 && g.nextW >= 40, "the Next button is on screen and a good tap target");
   await page.locator(`#panel-${id}`).screenshot({ path: path.join(SHOTS, "distinctive-slider-phone.png") });
   await ctx.close();
 });
@@ -445,13 +499,20 @@ await test("draft tabs: review-mode Draft badges on tabs 2 to 4, and Fast Growth
   await ctx.close();
 });
 
-await test("proof: context, what they tried, seven experience points with icons, the commitment set large, and the #setup anchor", async () => {
+await test("proof: context, what they tried, seven experience points with icons and a header each, the commitment set large, and the #setup anchor", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   const h3 = await page.$$eval("#proof h3", (els) => els.map((e) => e.textContent.trim()));
   eq(h3.join(" | "), "Context. | What they tried. | The CraftArc experience. | The commitment.", "proof blocks");
-  const points = await page.$$eval("#proof [data-point]", (els) => els.map((e) => !!e.querySelector("svg")));
+  const points = await page.$$eval("#proof [data-point]", (els) => els.map((e) => ({
+    icon: !!e.querySelector("svg"), header: (e.querySelector("[data-point-header]") || {}).textContent?.trim() || "",
+    headerFirst: !!e.querySelector("[data-point-header]") && e.querySelector("[data-point-header]").getBoundingClientRect().top < e.querySelector("p").getBoundingClientRect().top,
+  })));
   eq(points.length, 7, "seven points");
-  assert(points.every(Boolean), "each point has a line icon");
+  assert(points.every((p) => p.icon), "each point has a line icon");
+  eq(ADDED.length, 7, "approved_copy.txt lists the seven headers as added lines");
+  eq(points.map((p) => p.header).join(" | "), ADDED.join(" | "), "each box has its header, in order (Dash, 29 Nov 2026)");
+  assert(points.every((p) => p.headerFirst), "each header sits above its box's text");
+  assert(ADDED.every((h) => h.split(" ").length >= 2 && h.split(" ").length <= 5 && !/[.!?;:]$/.test(h)), "headers are 2 to 5 words, with no end punctuation");
   const big = page.locator("#proof p", { hasText: /^A four-year commitment\.$/ });
   assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 48, "A four-year commitment. is set large");
   eq(await page.locator("#proof #setup").count(), 1, "#setup anchor sits on Proof (footer About link)");
@@ -459,71 +520,125 @@ await test("proof: context, what they tried, seven experience points with icons,
   await ctx.close();
 });
 
-await test("how it works: four parts with their hero lines, 21 steps, and every step keeps its own image slot id", async () => {
+// How it works (Dash, 29 Nov 2026): four stacked parts, each with its step titles on the left and the active step's
+// image on the right, with the step's text under the image.
+const howState = (page, part) => page.evaluate((p) => {
+  const root = document.querySelector(`[data-part="${p}"]`);
+  const shown = [...root.querySelectorAll("[data-step-panel]")].filter((e) => e.checkVisibility({ visibilityProperty: true }));
+  return {
+    step: root.dataset.activeStep, shown: shown.map((e) => e.dataset.stepPanel),
+    expanded: [...root.querySelectorAll("button[data-step]")].filter((b) => b.getAttribute("aria-expanded") === "true").map((b) => b.dataset.step),
+    height: Math.round(root.getBoundingClientRect().height),
+  };
+}, part);
+
+await test("how it works: four parts in hero order with their hero lines, 21 step titles, and each step's own image slot and text in the page", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, line: e.querySelector("header p").textContent.trim(), steps: e.querySelectorAll("li[data-step]").length })));
+  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, line: e.querySelector("header p").textContent.trim(), steps: e.querySelectorAll("button[data-step]").length })));
   eq(parts.map((p) => p.name).join(" "), "Define Assess Plan Grow", "parts in hero order");
   eq(parts[0].line, "Set one clear standard for what great looks like at every level.", "Define opens with its hero line");
   eq(parts.map((p) => p.steps).join(","), Object.values(STEPS).join(","), "6, 7, 4 and 4 steps");
   const stepIds = Object.entries(STEPS).flatMap(([p, n]) => Array.from({ length: n }, (_, i) => `how-${p.toLowerCase()}-${i + 1}`));
   eq(stepIds.length, 21, "21 step slots");
   for (const id of stepIds) {
-    eq(await page.locator(`li#${id}[data-step="${id}"]`).count(), 1, `step ${id}`);
-    assert((await page.locator(`[data-slot="${id}"]`).count()) >= 1, `slot ${id} exists`);
+    const s = await page.evaluate((x) => {
+      const b = document.getElementById(`${x}-title`);
+      const panel = document.getElementById(`${x}-panel`);
+      return { button: !!b && b.tagName === "BUTTON" && b.dataset.step === x, controls: b && b.getAttribute("aria-controls") === `${x}-panel`,
+        labelled: panel && panel.getAttribute("aria-labelledby") === `${x}-title`, slots: panel ? panel.querySelectorAll(`[data-slot="${x}"]`).length : 0,
+        title: b ? b.textContent.trim() : "", caption: panel ? panel.querySelector("figcaption").textContent.trim() : "" };
+    }, id);
+    assert(s.button && s.controls && s.labelled, `${id}: a title button that controls its own panel`);
+    eq(s.slots, 1, `${id}: its own image slot in its panel`);
     assert(SLOT_IDS.includes(id), `${id} is in the registry`);
+    assert(APPROVED.includes(`${s.title} ${s.caption}`), `${id}: the title and the text under the image are the copy's step, word for word`);
   }
   for (const [anchor, part] of [["review-cycle", "how-assess"], ["cockpit", "how-plan"], ["development-arc", "how-grow"]]) {
     eq(await page.locator(`#${part} #${anchor}`).count(), 1, `footer anchor #${anchor} sits on ${part}`);
   }
+  eq(await page.locator("#how [data-panel], #how [data-panel-slot]").count(), 0, "the old scroll-driven sticky panel is gone");
   await ctx.close();
 });
 
-await test("how it works: the sticky panel shows the active step's slot, changing on click, on the panel buttons and on scroll", async () => {
+await test("how it works on desktop: titles on the left, the active step's image on the right with its text under it, step 1 first, a click or the keyboard swaps them", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  const activeSlot = (part) => page.evaluate((p) => {
-    const on = [...document.querySelectorAll(`[data-panel="${p}"] [data-panel-slot]`)].filter((e) => e.dataset.active === "true");
-    return on.map((e) => e.dataset.panelSlot).join(",") + "|" + (on[0] ? Math.round(parseFloat(getComputedStyle(on[0]).opacity)) : "");
-  }, part);
-  eq(await activeSlot("Define"), "how-define-1|1", "step 1 shown first");
-  assert(await page.locator('[data-panel="Define"]').isVisible(), "panel visible at desktop");
-  await page.locator("#how-define-3").click();
-  await page.waitForTimeout(600);
-  eq(await activeSlot("Define"), "how-define-3|1", "click selects step 3");
-  eq(await page.getAttribute("#how-define-3", "aria-current"), "step", "the step is marked current");
-  eq(await page.locator('[data-panel="Define"] [data-panel-slot="how-define-3"] [data-slot="how-define-3"]').count(), 1, "the panel shows that step's own slot");
-  await page.locator('[data-panel="Assess"] button').nth(4).click();
-  await page.waitForTimeout(600);
-  eq(await activeSlot("Assess"), "how-assess-5|1", "panel button selects Assess step 5");
-  await page.evaluate(() => document.getElementById("how-grow-3").scrollIntoView({ block: "center" }));
-  await page.waitForFunction(() => document.querySelector('[data-part="Grow"]').dataset.activeStep === "how-grow-3", null, { timeout: 4000 });
-  await page.waitForTimeout(500);
-  eq(await page.getAttribute('[data-part="Grow"]', "data-active-step"), "how-grow-3", "scrolling to step 3 keeps step 3 active");
-  eq(await activeSlot("Grow"), "how-grow-3|1", "the panel shows step 3's slot");
-  await page.evaluate(() => document.getElementById("how-grow-1").scrollIntoView({ block: "center" }));
-  await page.waitForFunction(() => document.querySelector('[data-part="Grow"]').dataset.activeStep === "how-grow-1", null, { timeout: 4000 });
-  await page.evaluate(() => document.getElementById("how-grow-3").scrollIntoView({ block: "center" }));
-  await page.waitForFunction(() => document.querySelector('[data-part="Grow"]').dataset.activeStep === "how-grow-3", null, { timeout: 4000 });
-  await page.waitForTimeout(700);
-  const top = await page.locator('[data-panel="Grow"]').evaluate((e) => e.getBoundingClientRect().top);
-  assert(top >= 60 && top <= 140, `the panel sticks under the header while scrolling (${top}px)`);
-  await page.screenshot({ path: path.join(SHOTS, "how-it-works-desktop.png") });
-  await ctx.close();
-});
-
-await test("how it works on a phone: each step shows its own slot under its text, and the sticky panel is hidden", async () => {
-  const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
-  assert(!(await page.locator('[data-panel="Define"]').isVisible()), "panel hidden on phones");
-  for (const id of ["how-define-1", "how-assess-7", "how-plan-2", "how-grow-4"]) {
-    const inline = page.locator(`li#${id} [data-slot="${id}"]`);
-    await inline.scrollIntoViewIfNeeded();
-    assert(await inline.isVisible(), `${id} slot inline under its step`);
-    const [t, s] = await Promise.all([page.locator(`li#${id} p`).boundingBox(), inline.boundingBox()]);
-    assert(s.y >= t.y + t.height - 1, `${id} slot sits under its text`);
+  for (const part of Object.keys(STEPS)) {
+    const st = await howState(page, part);
+    const first = `how-${part.toLowerCase()}-1`;
+    eq(`${st.step}|${st.shown}|${st.expanded}`, `${first}|${first}|${first}`, `${part}: step 1 is active at first, and only its panel shows`);
   }
+  const geo = await page.evaluate(() => {
+    const b = document.getElementById("how-define-2-title").getBoundingClientRect();
+    const panel = document.getElementById("how-define-1-panel");
+    const img = panel.querySelector("[data-slot]").getBoundingClientRect();
+    const cap = panel.querySelector("figcaption").getBoundingClientRect();
+    return { titleRight: b.right, imgLeft: img.left, imgBottom: img.bottom, capTop: cap.top, capLeft: cap.left };
+  });
+  assert(geo.titleRight <= geo.imgLeft, "the titles sit to the left of the image");
+  assert(geo.capTop >= geo.imgBottom && Math.abs(geo.capLeft - geo.imgLeft) < 2, "the step's text sits under the image, as its caption");
+  const before = (await howState(page, "Define")).height;
+  // The new step shows at once; the old one fades out over 0.35s, then hides.
+  const settled = (part, id) => page.waitForFunction(([p, x]) => {
+    const shown = [...document.querySelectorAll(`[data-part="${p}"] [data-step-panel]`)].filter((e) => e.checkVisibility({ visibilityProperty: true }));
+    return shown.length === 1 && shown[0].dataset.stepPanel === x;
+  }, [part, id], { timeout: 3000 });
+  await page.click("#how-define-4-title");
+  assert(await page.locator("#how-define-4-panel figcaption").isVisible(), "the chosen step shows at once");
+  await settled("Define", "how-define-4");
+  let st = await howState(page, "Define");
+  eq(`${st.step}|${st.shown}|${st.expanded}`, "how-define-4|how-define-4|how-define-4", "a click on title 4 shows step 4's image and text");
+  eq(st.height, before, "the part keeps its height when the step changes");
+  eq((await page.textContent("#how-define-4-panel figcaption")).trim(), "The agent carries the standard and leadership's discussions into every language, reliably.", "step 4's text under its image");
+  await page.focus("#how-assess-1-title");
+  await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(200);
+  eq((await howState(page, "Assess")).step, "how-assess-2", "ArrowDown moves to the next title");
+  eq(await page.evaluate(() => document.activeElement.id), "how-assess-2-title", "focus follows");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.waitForTimeout(200);
+  eq((await howState(page, "Assess")).step, "how-assess-7", "ArrowUp wraps to the last title");
+  await page.keyboard.press("Home");
+  await page.waitForTimeout(200);
+  eq((await howState(page, "Assess")).step, "how-assess-1", "Home goes to the first title");
+  await page.keyboard.press("End");
+  await page.waitForTimeout(200);
+  eq((await howState(page, "Assess")).step, "how-assess-7", "End goes to the last title");
+  await page.focus("#how-assess-5-title");
+  await page.keyboard.press("Enter");
+  await settled("Assess", "how-assess-5");
+  st = await howState(page, "Assess");
+  eq(`${st.step}|${st.shown}`, "how-assess-5|how-assess-5", "Enter on a title shows its step");
+  eq((await howState(page, "Define")).step, "how-define-4", "each part keeps its own active step");
+  await page.locator("#how-assess").screenshot({ path: path.join(SHOTS, "how-it-works-desktop.png") });
   await ctx.close();
 });
 
-await test("trust: the headline, the five questions as an accordion (first open, more than one open, aria-expanded), one image slot beside it and the #faq anchor", async () => {
+await test("how it works on a phone: one column, the active step's image and text open under its title, and a tap opens another", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
+  const order = (id) => page.evaluate((x) => {
+    const b = document.getElementById(`${x}-title`).getBoundingClientRect();
+    const panel = document.getElementById(`${x}-panel`);
+    const r = panel.getBoundingClientRect();
+    const nextTitle = panel.nextElementSibling ? panel.nextElementSibling.getBoundingClientRect() : null;
+    return { shown: panel.checkVisibility(), under: r.top >= b.bottom - 1, before: !nextTitle || nextTitle.top >= r.bottom - 1, width: Math.round(r.width) };
+  }, id);
+  let o = await order("how-plan-1");
+  assert(o.shown && o.under && o.before, "step 1's image and text sit between its title and the next title");
+  assert(!(await page.locator("#how-plan-2-panel").isVisible()), "other steps are closed");
+  await page.locator("#how-plan-3-title").scrollIntoViewIfNeeded();
+  await page.click("#how-plan-3-title");
+  await page.waitForTimeout(300);
+  o = await order("how-plan-3");
+  assert(o.shown && o.under && o.before && o.width >= 300, "a tap opens step 3 under its title");
+  assert(!(await page.locator("#how-plan-1-panel").isVisible()), "and closes step 1");
+  const top = await page.locator("#how-plan-3-title").evaluate((e) => e.getBoundingClientRect().top);
+  assert(top >= 60, `the tapped title stays in view under the header (${Math.round(top)}px)`);
+  eq(await page.evaluate(() => document.documentElement.scrollWidth), 390, "no sideways scroll");
+  await ctx.close();
+});
+
+await test("trust: the headline, the five questions as an accordion (first open, more than one open, aria-expanded), no image, and the #faq anchor", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq((await page.textContent("#trust h2")).trim(), "Built for trust, not automation.", "headline");
   const rows = await page.$$eval("#trust [data-qa] h3 > button", (els) => els.map((b) => {
@@ -558,22 +673,23 @@ await test("trust: the headline, the five questions as an accordion (first open,
   await page.keyboard.press("Space");
   await page.waitForTimeout(450);
   eq(await page.getAttribute("#trust-q-3", "aria-expanded"), "false", "Space closes it");
-  eq(await page.locator('#trust [data-slot="trust"]').count(), 1, "one image slot");
-  const [img, acc] = await Promise.all([page.locator('#trust [data-slot="trust"]').boundingBox(), page.locator("#trust [data-accordion]").boundingBox()]);
-  assert(img.x + img.width <= acc.x && img.y < acc.y + acc.height, "the image sits beside the accordion on desktop");
+  eq(await page.locator("#trust [data-slot], #trust img, #trust figure").count(), 0, "no image in Trust (Dash, 29 Nov 2026)");
+  const [head, acc] = await Promise.all([page.locator("#trust h2").boundingBox(), page.locator("#trust [data-accordion]").boundingBox()]);
+  assert(head.x + head.width <= acc.x && head.y < acc.y + acc.height, "the headline sits beside the accordion on desktop");
   eq(await page.locator("#trust #faq").count(), 1, "#faq anchor (footer FAQ link)");
   await page.locator("#trust").screenshot({ path: path.join(SHOTS, "trust-desktop.png") });
   await ctx.close();
   const phone = await openPage({ viewport: { width: 390, height: 844 } });
-  const [pi, pa] = await Promise.all([phone.page.locator('#trust [data-slot="trust"]').boundingBox(), phone.page.locator("#trust [data-accordion]").boundingBox()]);
-  assert(pi.y + pi.height <= pa.y && Math.abs(pi.x - pa.x) < 2, "on phones the image stacks above the accordion");
+  const [ph, pa] = await Promise.all([phone.page.locator("#trust h2").boundingBox(), phone.page.locator("#trust [data-accordion]").boundingBox()]);
+  assert(ph.y + ph.height <= pa.y, "on phones the headline sits above the accordion");
   await phone.ctx.close();
 });
 
-await test("image slots: every registry slot is on the page, empty slots are calm frames with no visitor text", async () => {
+await test("image slots: 22 in the registry and on the page (the hero film and the 21 steps), empty slots are calm frames with no visitor text", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  eq(SLOT_IDS.length, 23, "23 slots: hero, trust and 21 steps (Why now has no image since issue 018)");
-  assert(!SLOT_IDS.includes("why-now"), "no why-now slot in the registry");
+  eq(SLOT_IDS.length, 22, "22 slots: the hero film and 21 steps (no Why now image since issue 018, no Trust image since issue 019)");
+  assert(!SLOT_IDS.includes("why-now") && !SLOT_IDS.includes("trust"), "no why-now or trust slot in the registry");
+  eq(new Set(await page.$$eval("[data-slot]", (els) => els.map((e) => e.dataset.slot))).size, 22, "22 slots on the page");
   for (const id of SLOT_IDS) assert((await page.locator(`[data-slot="${id}"]`).count()) >= 1, `${id} on the page`);
   const empty = await page.$$eval("[data-slot][data-placeholder]", (els) => els.map((e) => {
     const copy = e.cloneNode(true);
@@ -584,41 +700,87 @@ await test("image slots: every registry slot is on the page, empty slots are cal
   await ctx.close();
 });
 
-// ---------------------------------------------------------------- briefing form
-await test("briefing form: accessible dialog, focus on the first field, Escape closes and returns focus", async () => {
+// ---------------------------------------------------------------- discovery call form (Dash, 29 Nov 2026)
+await test("discovery call form: an accessible dialog that welcomes the visitor, focus on the name, Dash's questions as radio groups, Escape closes and returns focus", async () => {
   const { ctx, page } = await openPage();
   await page.focus('#top [data-cta="hero"]');
   await page.keyboard.press("Enter");
   await page.waitForSelector("#briefing[open]");
   eq(await page.getAttribute("#briefing", "aria-modal"), "true", "aria-modal");
-  assert(await page.getAttribute("#briefing", "aria-labelledby"), "labelled");
+  eq(await page.getAttribute("#briefing", "aria-labelledby"), "bf-title", "labelled by its heading");
+  eq((await page.textContent("#bf-title")).trim(), "Glad you're here.", "the welcome");
+  assert((await page.textContent("#briefing-form > p")).includes("the right next step"), "one line on what happens next");
   await page.waitForFunction(() => document.activeElement && document.activeElement.id === "bf-name");
-  const unlabeled = await page.evaluate(() => [...document.querySelectorAll("#briefing-form input, #briefing-form textarea")]
-    .filter((el) => !document.querySelector(`label[for="${el.id}"]`)).map((el) => el.id));
-  eq(unlabeled.length, 0, `unlabeled fields ${unlabeled.join(", ")}`);
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.getElementById("briefing").open);
-  eq(await page.evaluate(() => document.activeElement.getAttribute("data-cta")), "hero", "focus returns to the button that opened it");
+  const f = await page.evaluate(() => ({
+    unlabeled: [...document.querySelectorAll("#briefing-form input:not([type=radio]), #briefing-form textarea")].filter((el) => !document.querySelector(`label[for="${el.id}"]`)).map((el) => el.id),
+    groups: [...document.querySelectorAll("#briefing-form fieldset")].map((fs) => ({
+      legend: fs.querySelector("legend").childNodes[0].textContent.trim(),
+      options: [...fs.querySelectorAll("input[type=radio]")].map((r) => ({ v: r.value, label: r.closest("label").textContent.trim(), name: r.name })),
+    })),
+    labels: [...document.querySelectorAll("#briefing-form label[for]")].map((l) => l.childNodes[0].textContent.trim()),
+    submit: document.getElementById("bf-submit").textContent.trim(),
+  }));
+  eq(f.unlabeled.length, 0, `unlabeled fields ${f.unlabeled.join(", ")}`);
+  eq(f.labels.slice(0, 3).join(" | "), "Name | Email | One thing this demo must show you?", "the text fields, with Dash's question");
+  eq(f.groups.map((g) => g.legend).join(" | "), "Need a solution by? | Your role:", "two radio groups with legends, in Dash's words");
+  eq(f.groups[0].options.map((o) => o.v).join(" | "), TIMELINES.join(" | "), "exactly Dash's timeline options, with his en dash");
+  eq(f.groups[1].options.map((o) => o.v).join(" | "), ROLES.join(" | "), "exactly Dash's role options");
+  assert(f.groups.every((g) => g.options.every((o) => o.label === o.v && o.name === g.options[0].name)), "each option is labelled by its own text, one name per group");
+  eq(f.submit, "Request discovery call", "submit button");
   await ctx.close();
+  // Escape closes and returns focus to the opener (a fresh page, so focus starts on the button).
+  const again = await openPage();
+  await again.page.focus('#top [data-cta="hero"]');
+  await again.page.keyboard.press("Enter");
+  await again.page.waitForSelector("#briefing[open]");
+  await again.page.keyboard.press("Escape");
+  await again.page.waitForFunction(() => !document.getElementById("briefing").open);
+  eq(await again.page.evaluate(() => document.activeElement.getAttribute("data-cta")), "hero", "focus returns to the button that opened it");
+  await again.ctx.close();
 });
 
-await test("briefing form: empty submit shows every required error, focuses the first, sends nothing", async () => {
+await test("discovery call form: empty submit shows every required error (name, email, timeline, role), focuses the first, sends nothing", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage();
   await openForm(page);
   await page.click("#bf-submit");
-  for (const id of ["name", "role", "company", "email"]) {
-    assert(await page.locator(`#bf-${id}-err`).isVisible(), `${id} error visible`);
-    eq(await page.getAttribute(`#bf-${id}`, "aria-invalid"), "true", `${id} aria-invalid`);
-  }
+  for (const id of ["name", "email", "timeline", "role"]) assert(await page.locator(`#bf-${id}-err`).isVisible(), `${id} error visible`);
+  eq(await page.getAttribute("#bf-name", "aria-invalid"), "true", "name aria-invalid");
+  eq(await page.getAttribute("#bf-email", "aria-invalid"), "true", "email aria-invalid");
+  eq(await page.getAttribute('fieldset[data-group="timeline"]', "aria-describedby"), "bf-timeline-err", "the timeline group describes its error");
+  eq(await page.getAttribute('fieldset[data-group="decision_role"]', "aria-describedby"), "bf-role-err", "the role group describes its error");
   eq(await page.evaluate(() => document.activeElement.id), "bf-name", "focus on first invalid field");
   assert((await page.textContent("#bf-status")).includes("check"), "status explains the problem");
   eq(leads.length, before, "no lead sent");
   await page.screenshot({ path: path.join(SHOTS, "form-errors.png") });
+  // Filling the text fields moves the focus to the first missing choice on the next try.
+  await page.fill("#bf-name", "Alex Morgan");
+  await page.fill("#bf-email", "alex@exampleindustrial.com");
+  await page.click("#bf-submit");
+  eq(await page.evaluate(() => document.activeElement.id), "bf-timeline-0", "focus moves to the first timeline option");
+  await choose(page, "timeline", "No date");
+  assert(!(await page.locator("#bf-timeline-err").isVisible()), "choosing a timeline clears its error");
+  await page.click("#bf-submit");
+  eq(await page.evaluate(() => document.activeElement.id), "bf-role-0", "then to the first role option");
+  eq(leads.length, before, "still nothing sent");
   await ctx.close();
 });
 
-await test("briefing form: valid submission posts the lead, scores it and thanks the visitor", async () => {
+await test("discovery call form: the arrow keys move between the options of a group, as native radios do", async () => {
+  const { ctx, page } = await openPage();
+  await openForm(page);
+  await page.focus("#bf-timeline-0");
+  await page.keyboard.press("Space");
+  eq(await page.isChecked("#bf-timeline-0"), true, "Space picks the focused option");
+  await page.keyboard.press("ArrowRight");
+  eq(await page.isChecked("#bf-timeline-1"), true, "ArrowRight picks the next option");
+  eq(await page.evaluate(() => document.activeElement.id), "bf-timeline-1", "and focuses it");
+  const ring = await page.evaluate(() => getComputedStyle(document.querySelector("#bf-timeline-1 + span")).boxShadow);
+  assert(ring && ring !== "none", "the focused option shows a focus ring");
+  await ctx.close();
+});
+
+await test("discovery call form: a valid request posts the full lead (name, email, timeline, role, must show, route, page, time, attribution) and shows the 24-hour reply", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage({ query: "?utm_source=linkedin&utm_medium=paid&utm_campaign=ceo-q1&li_fat_id=abc123" });
   await openForm(page);
@@ -629,22 +791,85 @@ await test("briefing form: valid submission posts the lead, scores it and thanks
   const lead = leads[leads.length - 1];
   eq(lead.headers["content-type"], "application/json", "content type");
   const b = lead.body;
-  for (const k of ["name", "role", "company", "email", "message"]) eq(b[k], v[k], `field ${k}`);
+  for (const k of ["name", "email", "timeline", "decision_role", "must_show"]) eq(b[k], v[k], `field ${k}`);
+  eq(b.route, "follow_up", "3–6 months and Recommend go to the follow-up");
+  eq(b.priority, "warm", "3–6 months or Recommend is a warm lead");
+  assert(Number.isInteger(b.fit_score) && b.fit_score > 0 && b.fit_score <= 100, `fit score ${b.fit_score}`);
   eq(b.email_type, "work", "email type");
-  eq(b.priority, "hot", "a CEO with a work email is a hot lead");
   eq(b.utm_source, "linkedin", "utm_source");
   eq(b.li_fat_id, "abc123", "li_fat_id");
   eq(b.source, "craftarc-website", "source");
+  assert(b.page.startsWith(BASE), "page");
   assert(!("company_website" in b), "honeypot not sent");
   assert(!Number.isNaN(Date.parse(b.submitted_at)), "timestamp");
+  eq(await page.getAttribute("#bf-thanks", "data-screen"), "follow_up", "the follow-up screen");
+  eq((await page.textContent("#bf-title")).trim(), "Thank you.", "thanks");
+  eq((await page.textContent("#bf-thanks-msg")).trim(), "Our team will get back to you within 24 hours.", "the 24-hour reply");
+  eq(await page.locator("#bf-calendar").count(), 0, "no calendar link on the follow-up route");
   eq(await page.evaluate(() => document.activeElement.id), "bf-thanks", "focus moves to the thank-you");
-  const events = await page.evaluate(() => (window.dataLayer || []).map((e) => e.event));
-  assert(events.includes("lead_submitted") && events.includes("cta_click"), "analytics events pushed");
+  const events = await page.evaluate(() => (window.dataLayer || []).map((e) => `${e.event}${e.route ? `:${e.route}` : ""}`));
+  assert(events.includes("lead_submitted:follow_up") && events.includes("cta_click"), `analytics events pushed (${events.join(", ")})`);
   await page.screenshot({ path: path.join(SHOTS, "form-thanks.png") });
   await ctx.close();
 });
 
-await test("briefing form: bad email is rejected, and fixing it clears the error", async () => {
+// Routing (Dash, 29 Nov 2026): 1–3 months or Decide goes to the calendar, everything else to the 24-hour reply.
+const CAL = "https://calendar.example.com/craftarc/discovery";
+async function submitWith(over, config = TEST_CONFIG({ calendarUrl: CAL })) {
+  const before = leads.length;
+  const { ctx, page } = await openPage({ config });
+  await openForm(page);
+  await fillValid(page, over);
+  await page.click("#bf-submit");
+  await page.waitForSelector("#bf-thanks", { timeout: 5000 });
+  const screen = await page.evaluate(() => {
+    const a = document.getElementById("bf-calendar");
+    return { screen: document.getElementById("bf-thanks").dataset.screen, title: document.getElementById("bf-title").textContent.trim(),
+      msg: document.getElementById("bf-thanks-msg").textContent.trim(), href: a && a.getAttribute("href"), target: a && a.target, rel: a && a.rel, text: a && a.textContent.trim() };
+  });
+  return { ctx, page, screen, lead: leads.length > before ? leads[leads.length - 1].body : null };
+}
+
+await test("routing: a timeline of 1–3 months goes to the calendar step, which opens the calendar link in a new tab", async () => {
+  const { ctx, page, screen, lead } = await submitWith({ timeline: "1–3 months", decision_role: "Research" });
+  eq(lead.route, "calendar", "lead route");
+  eq(lead.priority, "hot", "1–3 months is a hot lead");
+  eq(screen.screen, "calendar", "the calendar step");
+  eq(screen.title, "Thank you. Let's find a time.", "calendar title");
+  eq(`${screen.href}|${screen.target}`, `${CAL}|_blank`, "the button opens calendarUrl in a new tab");
+  assert(screen.rel.includes("noopener"), "opens safely");
+  eq(screen.text, "Choose a time", "a clear button");
+  await page.screenshot({ path: path.join(SHOTS, "form-calendar.png") });
+  await ctx.close();
+});
+
+await test("routing: the role Decide goes to the calendar step, whatever the timeline", async () => {
+  const { ctx, screen, lead } = await submitWith({ timeline: "No date", decision_role: "Decide" });
+  eq(`${lead.route}|${lead.priority}|${screen.screen}`, "calendar|hot|calendar", "Decide with no date");
+  eq(screen.href, CAL, "calendar link");
+  await ctx.close();
+});
+
+await test("routing: 6 months + with Research goes to the 24-hour reply, with no calendar link", async () => {
+  const { ctx, screen, lead } = await submitWith({ timeline: "6 months +", decision_role: "Research" });
+  eq(`${lead.route}|${lead.priority}|${screen.screen}`, "follow_up|nurture|follow_up", "route, priority and screen");
+  eq(screen.msg, "Our team will get back to you within 24 hours.", "the 24-hour reply");
+  eq(screen.href, null, "no calendar link");
+  await ctx.close();
+});
+
+await test("routing: the calendar route falls back to the 24-hour reply while no calendar link is set (or it is not an https link)", async () => {
+  for (const calendarUrl of ["", "javascript:alert(1)"]) {
+    const { ctx, screen, lead } = await submitWith({ timeline: "1–3 months", decision_role: "Decide" }, TEST_CONFIG({ calendarUrl }));
+    eq(lead.route, "calendar", `the lead still says calendar (calendarUrl ${JSON.stringify(calendarUrl)})`);
+    eq(screen.screen, "follow_up", "but the visitor sees the follow-up screen");
+    eq(screen.msg, "Our team will get back to you within 24 hours.", "the 24-hour reply");
+    eq(screen.href, null, "no calendar link");
+    await ctx.close();
+  }
+});
+
+await test("discovery call form: bad email is rejected, and fixing it clears the error", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage();
   await openForm(page);
@@ -657,7 +882,7 @@ await test("briefing form: bad email is rejected, and fixing it clears the error
   await ctx.close();
 });
 
-await test("briefing form: honeypot filled by a bot sends nothing but looks successful", async () => {
+await test("discovery call form: honeypot filled by a bot sends nothing but looks successful", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage();
   await openForm(page);
@@ -670,7 +895,7 @@ await test("briefing form: honeypot filled by a bot sends nothing but looks succ
   await ctx.close();
 });
 
-await test("briefing form: double click sends one lead only", async () => {
+await test("discovery call form: double click sends one lead only", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage();
   await openForm(page);
@@ -682,7 +907,7 @@ await test("briefing form: double click sends one lead only", async () => {
   await ctx.close();
 });
 
-await test("briefing form: server error keeps the input, explains, and a retry succeeds", async () => {
+await test("discovery call form: server error keeps the input, explains, and a retry succeeds", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage();
   await openForm(page);
@@ -691,14 +916,15 @@ await test("briefing form: server error keeps the input, explains, and a retry s
   await page.click("#bf-submit");
   await page.waitForFunction(() => document.getElementById("bf-status").textContent.includes("not sent"));
   eq(await page.inputValue("#bf-name"), "Alex Morgan", "input kept");
-  eq((await page.textContent("#bf-submit")).trim(), "Request my briefing", "button label restored");
+  eq(await page.isChecked('#briefing input[name="timeline"][value="3–6 months"]'), true, "choice kept");
+  eq((await page.textContent("#bf-submit")).trim(), "Request discovery call", "button label restored");
   await page.click("#bf-submit");
   await page.waitForSelector("#bf-thanks");
   eq(leads.length, before + 1, "retry stored the lead");
   await ctx.close();
 });
 
-await test("briefing form: network failure offers the fallback email", async () => {
+await test("discovery call form: network failure offers the fallback email", async () => {
   const { ctx, page } = await openPage({ config: TEST_CONFIG({ leadEndpoint: "http://127.0.0.1:9/api/lead", leadEmail: "demo@example.com" }) });
   await openForm(page);
   await fillValid(page);
@@ -708,21 +934,30 @@ await test("briefing form: network failure offers the fallback email", async () 
   await ctx.close();
 });
 
-await test("briefing form: with only an email configured it opens a filled-in email", async () => {
-  const { ctx, page } = await openPage({ config: TEST_CONFIG({ leadEndpoint: "", leadEmail: "demo@example.com" }) });
-  await page.evaluate(() => { window.__craftarcNavigate = (h) => { window.__lastMailto = h; }; });
-  await openForm(page);
-  await fillValid(page);
-  await page.click("#bf-submit");
-  await page.waitForSelector("#bf-thanks");
-  const url = await page.evaluate(() => window.__lastMailto || "");
-  assert(url.startsWith("mailto:demo%40example.com"), `mailto opened: ${url.slice(0, 60)}`);
-  assert(decodeURIComponent(url).includes("Example Industrial"), "mail has the lead details");
-  assert((await page.textContent("#bf-thanks")).includes("press send"), "asks the visitor to press send");
-  await ctx.close();
+await test("discovery call form: with only an email configured it opens a filled-in email to that address, and still routes", async () => {
+  for (const [over, cal, screenWant] of [
+    [{}, CAL, "follow_up"],
+    [{ timeline: "1–3 months" }, CAL, "calendar"],
+  ]) {
+    const { ctx, page } = await openPage({ config: TEST_CONFIG({ leadEndpoint: "", leadEmail: "demo@example.com", calendarUrl: cal }) });
+    await page.evaluate(() => { window.__craftarcNavigate = (h) => { window.__lastMailto = h; }; });
+    await openForm(page);
+    const v = await fillValid(page, over);
+    await page.click("#bf-submit");
+    await page.waitForSelector("#bf-thanks");
+    const url = decodeURIComponent(await page.evaluate(() => window.__lastMailto || ""));
+    assert(url.startsWith("mailto:demo@example.com"), `mailto opened: ${url.slice(0, 60)}`);
+    for (const part of [v.name, v.email, v.timeline, v.decision_role, v.must_show]) assert(url.includes(part), `the email carries "${part}"`);
+    assert((await page.textContent("#bf-title")).includes("press send"), "asks the visitor to press send");
+    assert((await page.textContent("#bf-thanks")).includes("demo@example.com"), "names the address in case the email app did not open");
+    eq(await page.getAttribute("#bf-thanks", "data-screen"), screenWant, `email fallback, ${screenWant} route`);
+    eq(await page.locator("#bf-calendar").count(), screenWant === "calendar" ? 1 : 0, "calendar button only on the calendar route");
+    if (screenWant === "follow_up") assert((await page.textContent("#bf-thanks-msg")).includes("within 24 hours"), "promises the 24-hour reply once sent");
+    await ctx.close();
+  }
 });
 
-await test("briefing form: with no endpoint and no email it fails loudly, never silently", async () => {
+await test("discovery call form: with no endpoint and no email it fails loudly, never silently", async () => {
   const before = leads.length;
   const { ctx, page, errors } = await openPage({ config: TEST_CONFIG({ leadEndpoint: "", leadEmail: "" }) });
   await openForm(page);
@@ -734,14 +969,23 @@ await test("briefing form: with no endpoint and no email it fails loudly, never 
   await ctx.close();
 });
 
-await test("lead scoring favors business leaders over HR, and personal email scores lower", async () => {
+await test("lead scoring and routing: Decide or 1–3 months is hot and goes to the calendar, Recommend or 3–6 months is warm, the rest is nurture", async () => {
   const { ctx, page } = await openPage();
-  const s = await page.evaluate(() => ({
-    ceo: window.__craftarc.scoreLead({ role: "Chief Executive Officer", email_type: "work", message: "", company: "Acme", email: "a@acme.com" }),
-    hr: window.__craftarc.scoreLead({ role: "HR Manager", email_type: "personal", message: "", company: "Acme", email: "a@gmail.com" }),
-  }));
-  eq(s.ceo.priority, "hot", "CEO, work email");
-  eq(s.hr.priority, "nurture", "HR, personal email");
+  const s = await page.evaluate(() => {
+    const c = window.__craftarc;
+    const one = (timeline, decision_role, email_type = "work") => ({ ...c.scoreLead({ timeline, decision_role, email_type }), route: c.routeFor({ timeline, decision_role }) });
+    return {
+      soonResearch: one("1–3 months", "Research"), laterDecide: one("6 months +", "Decide"), noDateRecommend: one("No date", "Recommend"),
+      midResearch: one("3–6 months", "Research"), laterResearch: one("6 months +", "Research", "personal"), best: one("1–3 months", "Decide"),
+    };
+  });
+  eq(`${s.soonResearch.priority}|${s.soonResearch.route}`, "hot|calendar", "1–3 months, Research");
+  eq(`${s.laterDecide.priority}|${s.laterDecide.route}`, "hot|calendar", "6 months +, Decide");
+  eq(`${s.noDateRecommend.priority}|${s.noDateRecommend.route}`, "warm|follow_up", "No date, Recommend");
+  eq(`${s.midResearch.priority}|${s.midResearch.route}`, "warm|follow_up", "3–6 months, Research");
+  eq(`${s.laterResearch.priority}|${s.laterResearch.route}`, "nurture|follow_up", "6 months +, Research, personal email");
+  eq(s.best.fit_score, 100, "1–3 months, Decide and a work email score 100");
+  assert(s.laterResearch.fit_score < s.midResearch.fit_score && s.midResearch.fit_score < s.soonResearch.fit_score, "the score orders leads by timeline");
   await ctx.close();
 });
 
@@ -759,9 +1003,10 @@ await test("attribution survives a reload in the same session", async () => {
   await ctx.close();
 });
 
-await test("?briefing=open opens the form on arrival", async () => {
+await test("?briefing=open opens the discovery call form on arrival", async () => {
   const { ctx, page } = await openPage({ query: "?briefing=open" });
   await page.waitForSelector("#briefing[open]");
+  eq((await page.textContent("#bf-title")).trim(), "Glad you're here.", "the discovery call form");
   await ctx.close();
 });
 
@@ -826,13 +1071,16 @@ await test("phones (375 and 390), tablet (820) and desktop (1440): no sideways s
     const { ctx, page } = await openPage({ viewport: { width, height: 844 } });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     assert(sw <= width, `page is ${sw}px wide at ${width}px`);
-    if (width === 390) {
-      await page.screenshot({ path: path.join(SHOTS, "mobile-full.png"), fullPage: true });
+    if (width === 390 || width === 375) {
+      if (width === 390) await page.screenshot({ path: path.join(SHOTS, "mobile-full.png"), fullPage: true });
       await openForm(page);
       const box = await page.locator("#briefing").boundingBox();
       assert(box.width <= width && box.x >= 0, "form dialog fits the screen");
       const sb = await page.locator("#bf-submit").boundingBox();
       assert(sb.height >= 44, "submit button is a good tap target");
+      const opts = await page.$$eval("#briefing-form label:has(input[type=radio]) > span", (els) => els.map((e) => ({ w: e.scrollWidth <= e.clientWidth + 1, h: e.getBoundingClientRect().height })));
+      assert(opts.length === 7 && opts.every((o) => o.w && o.h >= 44), "every option fits its button and is a good tap target");
+      eq(await page.evaluate(() => document.documentElement.scrollWidth), width, "the open form adds no sideways scroll");
     }
     await ctx.close();
   }
@@ -850,8 +1098,8 @@ await test("review mode: visitors see no labels, ?review shows every badge and e
   for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Placeholder: the 60-second film plays here when it is ready"]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
-  const slotBadge = await visible(rv.page, '#trust [data-slot="trust"] .ph-badge');
-  assert(slotBadge.length === 1 && slotBadge[0].includes("trust") && slotBadge[0].includes("approving an assessment"), `slot id and brief shown (${slotBadge[0]})`);
+  const slotBadge = await visible(rv.page, '#how-define-1-panel [data-slot="how-define-1"] .ph-badge');
+  assert(slotBadge.length === 1 && slotBadge[0].includes("how-define-1") && slotBadge[0].includes("proven leadership framework"), `slot id and brief shown (${slotBadge[0]})`);
   await rv.page.locator('#distinctive [role="tab"]').nth(3).click();
   assert(await rv.page.locator("#panel-fast-growth .ph-badge").isVisible(), "Fast Growth note shown");
   await rv.page.screenshot({ path: path.join(SHOTS, "review-mode.png") });

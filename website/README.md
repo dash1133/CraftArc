@@ -1,19 +1,19 @@
 # CraftArc website
 
-A single-page executive site built with Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4 and lucide-react. Every visible line in the page body is Dash's final website copy (`docs/source/CraftArc_Website_Copy_Final.pdf`, 28 Nov 2026), verbatim: "final wording. do not change." Where a section is long, the type is smaller. The footer is the site's original footer and never changes (`CLAUDE.md`, item 7).
+A single-page executive site built with Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4 and lucide-react. Every visible line in the page body is Dash's final website copy (`docs/source/CraftArc_Website_Copy_Final.pdf`, 28 Nov 2026), verbatim: "final wording. do not change." Where a section is long, the type is smaller. Three additions from Dash's instructions of 29 Nov 2026 sit beside it: the call to action "Request Discovery Call", the discovery call form's questions (Dash's words), and the seven Proof box headers (written by us at his request). The footer is the site's original footer and never changes (`CLAUDE.md`, item 7).
 
 ```
 website/
 ├── src/
 │   ├── app/                 layout (fonts, metadata, review mode), page, globals.css
 │   ├── content/
-│   │   ├── copy.ts          the final copy, verbatim, by section
+│   │   ├── copy.ts          the final copy, verbatim, by section, plus the call to action, the form and the Proof headers
 │   │   ├── imageSlots.ts    the image-slot registry: id, section, aspect ratio, brief, src and alt
 │   │   └── footer.ts        the footer markup, unchanged (do not edit)
-│   ├── components/          Navbar, BriefingModal, HomeMain (the six sections), Footer, sections/ (six), visuals/
-│   └── lib/leads.ts         attribution, lead scoring, delivery
+│   ├── components/          Navbar, BriefingModal (the discovery call form), HomeMain (the six sections), Footer, sections/ (six), visuals/
+│   └── lib/leads.ts         attribution, routing, lead scoring, delivery
 ├── public/
-│   ├── config.js            where leads go (edit before launch, then rebuild and commit out/)
+│   ├── config.js            where leads go and the calendar link (edit before launch, then rebuild and commit out/)
 │   ├── assets/img/          logo and favicon
 │   ├── images/slots/        images for the slots (add them here)
 │   └── about.html, book-a-demo.html, private-equity.html   redirects for the footer's links
@@ -23,22 +23,61 @@ website/
 
 ## The page
 
-Six sections, in the final copy's order. The navbar links to each by its section name, and its "Book a Briefing" button opens the briefing form.
+Six sections, in the final copy's order. The navbar links to each by its section name, and its "Request Discovery Call" button opens the discovery call form (Dash, 29 Nov 2026, replacing "Book a Briefing").
 
 | Section | id | What it shows | Image |
 |---|---|---|---|
-| 1. Hero | `top` | Top to bottom: the security labels (SOC 2 · ISO 27001), the headline, the bridge line, the video, the four parts (Define, Assess, Plan, Grow with their lines), then Book a Briefing and Watch the 60s Story. Phones keep the same order. | The 16:9 video slot (`#video`), the centerpiece, at close to the content width: a poster placeholder until the film exists. Watch the 60s Story and the play button open a lightbox. At 1440 x 900 the headline, the bridge line and the top of the video are in the first screen. |
+| 1. Hero | `top` | Top to bottom: the security labels (SOC 2 · ISO 27001), the headline, the bridge line, the video, the four parts (Define, Assess, Plan, Grow with their lines), then Request Discovery Call and Watch the 60s Story. Phones keep the same order. | The 16:9 video slot (`#video`), the centerpiece, at close to the content width: a poster placeholder until the film exists. Watch the 60s Story and the play button open a lightbox. At 1440 x 900 the headline, the bridge line and the top of the video are in the first screen. |
 | 2. Why now | `why-now` | Three equal columns on desktop, one per lead-in with its paragraph, stacked on phones | None (Dash, 29 Nov 2026) |
-| 3. What makes us distinctive | `distinctive` | Four use-case tabs (Professional Services, Global Teams, Mergers & Acquisitions, Fast Growth). In each tab the boxes are a horizontal slider, one slide per box. Each slide leads with its outcome, numbered 1 to 4 by its place in the tab, and every pain (quieter) and solution (stronger, with a part tag in its corner) of that box sits under it. The slider scrolls natively with snap points (touch swipe works), has Previous and Next buttons and a position count, answers the Left and Right arrow keys while the track has focus, and shows the next slide peeking in at the edge. The track takes the height of the slide in view. Opening a tab starts it at slide 1. | None, by design |
-| 4. Proof | `proof` (and `#setup`) | Context, what they tried, the CraftArc experience (seven points with line icons) and the commitment, on a dark band. The firm is never named. | None, by design |
-| 5. How it works | `how` | Define, Assess, Plan and Grow, each with its hero line and numbered steps (6, 7, 4 and 4) | One slot per step (21). On desktop a sticky panel beside the steps shows the active step's slot: it follows the step in view, a click on a step, or the panel's step buttons. On phones each slot sits under its step. |
-| 6. Trust | `trust` (and `#faq`) | "Built for trust, not automation." and the five questions as an accordion: each question is a button with a plus icon that opens its answer (the plus turns into an x). The first is open on arrival, and more than one can be open. | One slot, beside the accordion on desktop and above it on phones |
+| 3. What makes us distinctive | `distinctive` | Four use-case tabs (Professional Services, Global Teams, Mergers & Acquisitions, Fast Growth). In each tab every slide is one pain and its one solution (Dash: "always one pain, one solution and one outcome"), so a box with three pairs is three slides in a row (33 slides in all). The box's outcome sits fixed above the slides, with its number (1 to 4 in the tab) and a pair count (1/3, 2/3, 3/3) when the box has more than one pair, and it changes when the reader reaches the next box. The outcome shows without its final period (Dash). Every card has one constant size in every tab at a given screen width (`--pair-h` in `globals.css`, chosen so the longest pair fits, and nothing scrolls inside a card), while the pain and the solution inside it take only the height of their text. The solution's bold first sentence sits on its own line, with a little space under it. The slider scrolls natively with snap points (touch swipe works), has Previous and Next buttons, a position count with dots grouped by outcome, and answers Left, Right, Home and End while the track has focus. Phones show one card per screen width, and wider screens show the next card peeking in. Opening a tab starts it at slide 1. | None, by design |
+| 4. Proof | `proof` (and `#setup`) | Context, what they tried, the CraftArc experience (seven boxes, each with a line icon and a short header) and the commitment, on a dark band. The firm is never named. The headers are ours, written from each box's content, and await Dash's approval (`PROOF.experience.headers` in `copy.ts`). | None, by design |
+| 5. How it works | `how` | Define, Assess, Plan and Grow, stacked, each a panel with its name and hero line. On desktop the part's numbered step titles (6, 7, 4 and 4) are on the left, one of them active, and the active step's image is on the right with the step's text under it as its caption. Step 1 is active first. A click, Enter, the Up and Down keys (and Home and End) change the step, and each part keeps its own. On phones the steps are one column and the active step's image and text open under its title. The panel keeps its height when the step changes. | One slot per step (21), shown for the active step |
+| 6. Trust | `trust` (and `#faq`) | "Built for trust, not automation." beside the five questions as an accordion: each question is a button with a plus icon that opens its answer (the plus turns into an x). The first is open on arrival, and more than one can be open. The headline stacks above the accordion on phones. | None (Dash, 29 Nov 2026: "The accordion alone is good enough") |
 
 The four parts share one neutral chip style and are told apart by name and a small icon (`PART_CHIP` and `PART_ICON` in `src/components/visuals/ui.tsx`). Status colors stay reserved for leadership data.
 
+## The discovery call form
+
+"Request Discovery Call" in the navbar and the hero opens it, and so does the footer's unchanged "Book a demo" link (`book-a-demo.html` redirects to `/?briefing=open`). It is a native `<dialog>` (`src/components/BriefingModal.tsx`), with its text in `MODAL` in `src/content/copy.ts`.
+
+- **Welcome:** "Glad you're here." and "Tell us a little about what you need, and we'll set up the right next step."
+- **Fields:** Name and Email (required, the email checked), "Need a solution by?" (1–3 months, 3–6 months, 6 months +, No date) and "Your role:" (Research, Recommend, Decide), both required, and "One thing this demo must show you?" (optional). The two questions are native radio groups in fieldsets with legends, drawn as segmented buttons, so the arrow keys move between options. The questions and options are Dash's words, kept as he wrote them.
+- **Checks:** every missing answer is named and the focus moves to the first one. A hidden honeypot field drops bots while looking successful, and a double click sends one request.
+- **Routing (Dash, 29 Nov 2026):** a timeline of 1–3 months, or the role Decide, goes to the calendar step: "Thank you. Let's find a time." with a "Choose a time" button that opens `calendarUrl` in a new tab. Every other answer gets "Thank you." and "Our team will get back to you within 24 hours." **The calendar link is not set yet** (Dash will send it): while `calendarUrl` is empty, or is not an `https://` link, the calendar route shows the 24-hour reply too. To switch it on, put the booking link in `calendarUrl` in `public/config.js`, rebuild and commit `out/`.
+- **Delivery:** every request is for dash@craftarc.ai. With `leadEndpoint` set, the form posts the lead as JSON there. With only `leadEmail` set (today), it opens the visitor's email app with the request filled in and addressed to dash@craftarc.ai, and asks them to press send (with the calendar button too on the calendar route). With neither, it says it is not connected and logs an error. A server error or a network failure keeps the answers and offers the email address.
+
+### Real delivery to dash@craftarc.ai: the options
+
+A static site cannot send email by itself, and today each request depends on the visitor pressing send. Pick one service, then put its URL in `leadEndpoint` (`public/config.js`), rebuild and commit `out/`. Nothing has been signed up for or connected.
+
+| Option | What Dash needs to do | Notes |
+|---|---|---|
+| Formspree | Create a free account with dash@craftarc.ai, add a form, confirm the address, and send us the form URL (`https://formspree.io/f/<id>`). | Accepts the JSON post as is. Free tier has a monthly cap (about 50), with spam filtering. |
+| Web3Forms | Create an access key for dash@craftarc.ai on web3forms.com and send it to us. | Needs the access key added to each post (a small change to `leads.ts`). Free tier is generous. |
+| FormSubmit | Nothing up front: the first request to `https://formsubmit.co/ajax/dash@craftarc.ai` sends a confirmation email that Dash clicks once. | Simplest, no account. The address appears in the page's config (it is already public in the footer). |
+| Zapier or Make webhook | Make a "catch hook" that emails dash@craftarc.ai (and, if wanted, adds a row to a sheet or a CRM), and send us the hook URL. | Most flexible (CRM, Slack, scoring), needs a Zapier or Make plan. |
+| HubSpot or your own API | Send us the endpoint that accepts a JSON POST. | Best when a CRM is chosen. |
+
+The launch check keeps "Leads arrive without the visitor's email app" open until `leadEndpoint` is set.
+
+### What a lead looks like
+
+```json
+{
+  "name": "Alex Morgan", "email": "alex.morgan@exampleindustrial.com",
+  "timeline": "1–3 months", "decision_role": "Recommend", "must_show": "How the evaluator gets two versions of one assessment.",
+  "email_type": "work", "fit_score": 85, "priority": "hot", "route": "calendar",
+  "source": "craftarc-website", "page": "https://.../", "submitted_at": "2026-11-29T07:00:00.000Z",
+  "utm_source": "linkedin", "utm_medium": "paid", "utm_campaign": "ceo-q1", "li_fat_id": "...",
+  "referrer": "...", "landing_page": "/?utm_source=linkedin..."
+}
+```
+
+`route` is `calendar` for a timeline of 1–3 months or the role Decide, otherwise `follow_up` (it says what the lead asked for, even while the calendar link is not set). `priority` follows the same answers: `hot` for 1–3 months or Decide, `warm` for 3–6 months or Recommend, otherwise `nurture`. `fit_score` (0 to 100) orders leads within a priority: the timeline gives 50 (1–3 months), 30 (3–6 months), 10 (6 months +) or 0 (No date), the role gives 40 (Decide), 25 (Recommend) or 10 (Research), and a work email adds 10. The page pushes `cta_click`, `lead_submitted` (with the route) and `calendar_click` events to `window.dataLayer` for analytics.
+
 ## Image slots
 
-`src/content/imageSlots.ts` lists all 23 slots: `hero-video`, `trust`, and `how-define-1` to `how-define-6`, `how-assess-1` to `how-assess-7`, `how-plan-1` to `how-plan-4`, `how-grow-1` to `how-grow-4`. Each entry has a stable id, its section, its aspect ratio (16:9 for the video, 4:3 for Trust, 16:10 for the steps) and a one-line brief of what the image should show, taken from the copy beside it. The file's header lists the rules every image follows (the agent is "CraftArc Agent", three rating levels, the masked sample competencies, never the client).
+`src/content/imageSlots.ts` lists all 22 slots: `hero-video`, and `how-define-1` to `how-define-6`, `how-assess-1` to `how-assess-7`, `how-plan-1` to `how-plan-4`, `how-grow-1` to `how-grow-4`. Each entry has a stable id, its section, its aspect ratio (16:9 for the video, 16:10 for the steps) and a one-line brief of what the image should show, taken from the copy beside it. The file's header lists the rules every image follows (the agent is "CraftArc Agent", three rating levels, the masked sample competencies, never the client). Why now (issue 018) and Trust (issue 019) have no image.
 
 An empty slot shows visitors a calm empty frame at its aspect ratio, with no text. It carries `data-placeholder`, so the launch check counts it. Add `?review` to the address to see each slot's id and brief on the frame.
 
@@ -64,11 +103,11 @@ npm run dev
 npm run build
 ```
 
-`npm run build` writes the static site to `website/out`. Commit `website/out` with every change: Vercel serves those files and builds nothing. Builds are reproducible (the build ID is a hash of the sources), and `node tests/check_build_fresh.mjs` fails if `out/` is out of date. Add `?review` to any address to see the placeholder labels that visitors never see. Add `?briefing=open` to open the briefing form on arrival.
+`npm run build` writes the static site to `website/out`. Commit `website/out` with every change: Vercel serves those files and builds nothing. Builds are reproducible (the build ID is a hash of the sources), and `node tests/check_build_fresh.mjs` fails if `out/` is out of date. Add `?review` to any address to see the placeholder labels that visitors never see. Add `?briefing=open` to open the discovery call form on arrival.
 
 ## Changing the copy
 
-The copy is Dash's final copy and does not change without Dash. If Dash issues new copy, update the PDF in `docs/source/` (and its text extraction), `tests/approved_copy.txt` and `src/content/copy.ts` together. The copy lint fails if they disagree: every line of `approved_copy.txt` must be in the PDF's text, every copy line must be on the page, and every text block in the page body must come from `approved_copy.txt`.
+The copy is Dash's final copy and does not change without Dash. If Dash issues new copy, update the PDF in `docs/source/` (and its text extraction), `tests/approved_copy.txt` and `src/content/copy.ts` together. The copy lint fails if they disagree: every final-copy line of `approved_copy.txt` must be in the PDF's text, every copy line must be on the page, and every text block in the page body must come from `approved_copy.txt`. Dash's later wording (the call to action and the form's questions) is listed there as `dash:` lines, our Proof headers as `added:` lines, and the outcomes as `outcome:` lines, which the page may show without their final period.
 
 ## Preview website (no Vercel needed)
 
@@ -78,7 +117,7 @@ A private preview runs on claude.ai: **https://claude.ai/artifact/XpVgmnXx6akA8t
 npm run preview:build
 ```
 
-That writes `preview/dist/CraftArc_Website.html` from the current build (run `npm run build` first). `node tests/preview_check.mjs` checks it the way the artifact host serves it: inside the host's page shell, under its content policy, with all other network requests blocked. `check_all.sh` runs both. To update the preview, republish that file to the same artifact URL (ask Claude: "update the preview"). In the preview, the briefing form cannot send anything: the artifact host blocks email links and outside requests.
+That writes `preview/dist/CraftArc_Website.html` from the current build (run `npm run build` first). `node tests/preview_check.mjs` checks it the way the artifact host serves it: inside the host's page shell, under its content policy, with all other network requests blocked. `check_all.sh` runs both. To update the preview, republish that file to the same artifact URL (ask Claude: "update the preview"). In the preview, the discovery call form cannot send anything: the artifact host blocks email links and outside requests.
 
 ## Before you go live
 
@@ -88,28 +127,15 @@ python3 website/tests/launch_check.py
 
 It says READY only when all of these are done:
 
-1. **Fill the image slots** (23, see above), or decide which stay empty and remove their placeholder mark.
+1. **Fill the image slots** (22, see above), or decide which stay empty and remove their placeholder mark.
 2. **Supply the 60-second film.** Until then the video slot shows its poster placeholder.
 3. **Confirm ISO 27001.** Only SOC 2 Type 2 is confirmed. The hero's ISO 27001 label is marked until Dash confirms it (or it is removed).
 4. **Verify the ON Partners figure** ("94% of leaders say it's already changing the job") at source, record it in `docs/Claims_Ledger.md` (F01), and remove the placeholder mark in `WhyNowSection.tsx` (the `verify` field in `copy.ts`).
 5. **Decide on the Fast Growth tab** (keep or drop), then remove its `reviewNote` in `copy.ts`.
-6. **Connect the lead form.** In `public/config.js` (then rebuild and commit `out/`), set `leadEndpoint` to a URL that accepts a JSON POST (Formspree, a Zapier or Make webhook, HubSpot, or your own API). With only `leadEmail` set, the form opens the visitor's email app. With neither, it says it is not connected and logs an error.
-7. **Publish a full privacy notice**, and confirm the AgenticPM legal links in the footer cover CraftArc.
-8. **Remove the noindex setting** (`robots` in `src/app/layout.tsx`).
-
-## What a lead looks like
-
-```json
-{
-  "name": "Alex Morgan", "role": "CEO", "company": "Example Industrial", "email": "alex.morgan@exampleindustrial.com",
-  "message": "...", "email_type": "work", "fit_score": 90, "priority": "hot",
-  "source": "craftarc-website", "page": "https://.../", "submitted_at": "2026-11-26T07:00:00.000Z",
-  "utm_source": "linkedin", "utm_medium": "paid", "utm_campaign": "ceo-q1", "li_fat_id": "...",
-  "referrer": "...", "landing_page": "/?utm_source=linkedin..."
-}
-```
-
-`fit_score` (0 to 100) favors business leaders (CEO, founder, chair or managing partner highest, then COO, CFO, managing director or partner) over HR, as the memo says to sell to business leaders. A work email adds 30, a message of 20 characters or more adds 10, and a company name that matches the email domain adds 10. `priority` is `hot` at 70 or more, `warm` at 45 or more, otherwise `nurture`. The page pushes `cta_click` and `lead_submitted` events to `window.dataLayer` for analytics.
+6. **Set the calendar link** for discovery calls (`calendarUrl` in `public/config.js`). Until then, leads with 1–3 months or Decide get the 24-hour reply.
+7. **Connect the lead form** to a service that emails dash@craftarc.ai (`leadEndpoint`, see the options above). With only `leadEmail` set, the form opens the visitor's email app (a warning in the launch check, not a failure).
+8. **Publish a full privacy notice**, and confirm the AgenticPM legal links in the footer cover CraftArc.
+9. **Remove the noindex setting** (`robots` in `src/app/layout.tsx`).
 
 ## Tests
 
@@ -119,7 +145,7 @@ Every change follows the ordered checklist in `CLAUDE.md`. Run its automated ste
 bash website/tests/check_all.sh
 ```
 
-It runs ESLint and the static build, the build freshness check, the copy lint self-test and the copy lint, the 39 browser tests, the preview build and check, and the launch check. The browser tests serve `website/out` with a mock lead endpoint and cover: page health, the six sections in order, the navbar links, the hero (security labels, the four parts, both buttons) and its order (the video after the bridge line and before the four parts, close to the content width, in the first desktop screen), the video slot and its lightbox, Why now (three columns, stacked on phones, no image), the use-case tabs (click, arrow keys, Home and End, four boxes per tab with paired pains and solutions, tags and one outcome), the slider in every tab (one slide per box, the numbered outcome on top, Next and Previous, arrow keys, Home and End, the tab order, scrolling, a tab switch resetting to slide 1, no sideways page scroll on a phone), the neutral part style, the draft badges, Proof and its `#setup` anchor, How it works (21 step slots with their ids, the sticky panel on click, on its buttons and on scroll, slots inline on phones), the Trust accordion (first open, open and close by click, Enter and Space, more than one open, `aria-expanded` and `aria-controls`, the image beside it) and its `#faq` anchor, the image-slot registry, the briefing form (accessibility, validation, full payload, honeypot, double submit, server error and retry, network failure, email fallback, unconfigured form, scoring, attribution, `?briefing=open`), the footer against its snapshot and every footer link, the redirect pages, phone, tablet and desktop widths, review mode, and that the page never names the client or shows a price.
+It runs ESLint and the static build, the build freshness check, the copy lint self-test and the copy lint, the 46 browser tests, the preview build and check, and the launch check. The browser tests serve `website/out` with a mock lead endpoint and cover: page health, the six sections in order, the navbar links and "Request Discovery Call", the hero (security labels, the four parts, both buttons) and its order, the video slot and its lightbox, Why now (three columns, stacked on phones, no image), the use-case tabs (click, arrow keys, Home and End, one pain and one solution per slide, tags), the outcome header (fixed above the slides, its number, the 1/3 pair count, no period on screen), one constant card size across every slide and tab at 360, 390, 640, 768, 1024 and 1440 px with nothing overflowing, content-sized pain and solution boxes and the solution's bold first line, the slider (Next and Previous, arrow keys, Home and End, the tab order, scrolling, a tab switch resetting to slide 1, one card per screen and no sideways page scroll on a phone), the neutral part style, the draft badges, Proof (seven boxes with icons and their headers) and its `#setup` anchor, How it works (21 titles with their own panels and slots, the copy's text under each image, step 1 first, click, Enter, Up, Down, Home and End, a constant panel height, the phone accordion), the Trust accordion (first open, open and close by click, Enter and Space, more than one open, `aria-expanded` and `aria-controls`, no image) and its `#faq` anchor, the 22 image slots, the discovery call form (the welcome, labels and legends, Dash's options, validation and focus, the arrow keys, the full payload, honeypot, double submit, server error and retry, network failure, the email fallback on both routes, an unconfigured form, scoring, attribution, `?briefing=open`), routing (1–3 months and Decide to the calendar link in a new tab, 6 months + with Research to the 24-hour reply, no or bad `calendarUrl` falling back to the 24-hour reply), the footer against its snapshot and every footer link, the redirect pages, phone, tablet and desktop widths, review mode, and that the page never names the client or shows a price.
 
 ## Hosting
 

@@ -3,17 +3,23 @@
 // Every line below is verbatim, character for character. Do not rewrite, shorten, merge or fix a line,
 // even where it breaks the house writing rules: if a section is long, make the type smaller.
 // tests/copy_lint.py checks the built page against tests/approved_copy.txt, the same copy as plain text.
-// The only text here that is not from the final copy is outside the page body: the briefing form (MODAL),
-// the page title and description (META, built from the hero's own lines) and the review-mode badges.
+// Text here that is not from the final copy:
+//   - Dash's own wording of 29 Nov 2026, kept as he wrote it: the call to action ("Request Discovery Call") and the
+//     discovery call form's questions and options (CTA.primary, MODAL.fields, MODAL.timelines, MODAL.roles).
+//   - Text we wrote at Dash's request, which follows the writing rules: the Proof box headers (PROOF.experience.headers).
+//   - Text outside the page body: the rest of the discovery call form (MODAL), the page title and description
+//     (META, built from the hero's own lines) and the review-mode badges.
 
 /** The four parts, in hero order. They share one neutral chip style and are told apart by name and icon
  *  (PART_CHIP and PART_ICON in visuals/ui.tsx), never by hue. */
 export type PartName = "Define" | "Assess" | "Plan" | "Grow";
 
+/** Calls to action. Dash, 29 Nov 2026, settling the final copy's open item on button wording: "Request Discovery
+ *  Call" replaces "Book a Briefing" in the navbar and the hero. Both open the discovery call form. */
 export const CTA = {
-  primary: "Book a Briefing",
+  primary: "Request Discovery Call",
   watch: "Watch the 60s Story",
-  submit: "Request my briefing",
+  submit: "Request discovery call",
 } as const;
 
 /** Navbar labels are the section names (Dash, 29 Nov 2026). */
@@ -62,8 +68,9 @@ export const WHY_NOW = {
   ],
 } as const;
 
-/** 3. What makes us distinctive. Four use-case tabs. Each box leads with the pain, pairs each pain with its own
- *  solution, and closes with one outcome. The tags are small corner labels on each solution, not box headings.
+/** 3. What makes us distinctive. Four use-case tabs. Each box pairs each pain with its own solution, under one
+ *  outcome. The page shows one pain and its solution per slide, with the box's outcome fixed above the slides
+ *  (Dash, 29 Nov 2026), and leaves off the outcome's final period. The tags are small corner labels on each solution.
  *  Professional Services is locked. The other three are drafts Dash chose not to review line by line, and
  *  Fast Growth may be dropped (open item). */
 export type Pair = { pain: string; solution: string; tags: readonly PartName[] };
@@ -357,6 +364,18 @@ export const PROOF = {
   tried: { lead: "What they tried.", body: "The firm thought an AI assistant could help, and tried to build one to its own standards, then stopped, for two reasons. First, safeguards around AI take years of experience to know and to execute. Second, agents need to be trained. Drafting objectively, understanding development paths, running learning loops, and holding a dialogue with leadership on the gap each take years of training to do well." },
   experience: {
     lead: "The CraftArc experience.",
+    /** One header per box, in the order of the points. Not from the final copy: we wrote them at Dash's request
+     *  (29 Nov 2026, "a header for each box"), from each box's own content, so the writing rules apply to them in
+     *  full. tests/approved_copy.txt lists them as "added:" lines. Awaiting Dash's approval. */
+    headers: [
+      "A stronger competency framework",
+      "Less evaluator time",
+      "Self-view against colleagues' view",
+      "Consistent reviews for the committee",
+      "Feedback that supports growth",
+      "Evidence for hard calls",
+      "First cycle under way",
+    ],
     points: [
       "The firm's competency framework evolved through the agent, which deepened its definitions, and identified and fixed gaps.",
       "Launching the agent in assessment dramatically cut the evaluators' time.",
@@ -521,22 +540,56 @@ export const TRUST = {
   ],
 } as const;
 
-/** The briefing form (unchanged since issue 013). Not part of the final copy, so the copy lint applies the
- *  writing rules to it. */
+/** The discovery call form (Dash, 29 Nov 2026). It opens from "Request Discovery Call" and from the footer's
+ *  "Book a demo" link (book-a-demo.html sends visitors to /?briefing=open). The questions and their options are
+ *  Dash's own words, kept as he wrote them (with the en dash in the ranges): tests/approved_copy.txt lists them as
+ *  "dash:" lines. Everything else here is our text, outside the page body, so the copy lint applies the writing rules
+ *  to it in full. It also reads the result screens from this file, because they are not in the built page.
+ *  "{email}" is replaced with the lead email from public/config.js. */
 export const MODAL = {
-  title: "Book an executive briefing",
-  intro: "Tell us who you are, and we will email you to arrange a time.",
+  title: "Glad you're here.",
+  intro: "Tell us a little about what you need, and we'll set up the right next step.",
   fields: {
-    name: "Full name",
-    role: "Role or title",
-    company: "Company",
-    email: "Work email",
-    message: "Anything we should know? (optional)",
+    name: "Name",
+    email: "Email",
+    timeline: "Need a solution by?",
+    role: "Your role:",
+    mustShow: "One thing this demo must show you?",
+    optional: "(optional)",
   },
-  privacy: "We use these details only to reply and to arrange your briefing.",
-  thanksTitle: "Thank you. Your request is in.",
-  thanksBody: "We will email you to arrange a time.",
+  timelines: ["1–3 months", "3–6 months", "6 months +", "No date"],
+  roles: ["Research", "Recommend", "Decide"],
+  errors: {
+    name: "Please enter your name.",
+    email: "Please enter a valid email address.",
+    timeline: "Please choose when you need a solution.",
+    role: "Please choose your role.",
+    summary: "Please check the highlighted fields.",
+  },
+  sending: "Sending...",
+  privacy: "We use these details only to reply and to arrange your call.",
+  /** After a sent request on the follow-up route, and on the calendar route while no calendar link is set. */
+  followUp: { title: "Thank you.", body: "Our team will get back to you within 24 hours." },
+  /** After a sent request on the calendar route (a timeline of 1–3 months, or the role Decide). */
+  calendar: {
+    title: "Thank you. Let's find a time.",
+    body: "Choose a time for your discovery call in our calendar. It opens in a new tab.",
+    button: "Choose a time",
+  },
+  /** When there is no lead endpoint, the visitor's email app sends the request to the lead email. */
+  email: {
+    title: "One more step: press send in your email app.",
+    followUp: "Your email app should open with your request filled in. Once you send it, our team will get back to you within 24 hours.",
+    calendar: "Your email app should open with your request filled in. Send it, then choose a time for your discovery call.",
+    missing: "If it did not open, email {email}.",
+  },
+  notConnected: "Sorry, the form is not connected yet. Please email us instead.",
+  failed: "Sorry, something went wrong and your request was not sent. Please try again.",
+  failedEmail: "You can also email us at {email}.",
 } as const;
+
+export type Timeline = (typeof MODAL.timelines)[number];
+export type DecisionRole = (typeof MODAL.roles)[number];
 
 /** The browser tab title and search description, built only from the hero's own lines. */
 export const META = {
