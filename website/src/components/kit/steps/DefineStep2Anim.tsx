@@ -72,7 +72,7 @@ export function DefineStep2() {
               <ModelRow icon={LayoutGrid} name="Competencies and skills" line="What great looks like, at every level" block>
                 <SchematicGrid first="Competency" groups={[{ rows: ["Investment Judgment", "People Leadership", "AI & Data Fluency"] }]} />
               </ModelRow>
-              <ModelRow icon={BookOpen} name="Knowledge base" line="Deeper guidance, drawn from your leadership discussions" last />
+              <ModelRow icon={BookOpen} name="Knowledge base" line="Deeper guidance from your policies and approved leadership discussions" last />
             </div>
           </div>
         </div>

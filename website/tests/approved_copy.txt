@@ -187,8 +187,8 @@ label: Define
 Set one clear standard for what great looks like at every level.
 Start from a proven leadership framework. Its core attributes come from industry leaders and global institutions.
 Make the framework your own. Every leadership team already carries a picture of what great looks like in their company. If yours isn't written down, the agent turns the team's unstructured discussions on the topic into a coherent framework. If it is, the agent checks it for consistency, so it holds up in every review.
-Capture the thinking behind the standard, not just the words. The agent takes part in your leadership discussions, takes notes, and can engage the team in dialogue, offering an independent point of view. Those discussions become a knowledge base, available as context in every self-assessment, every review, and every conversation the agent has across your organization.
-Give everyone the same message, in their own language. The agent carries the standard and leadership's discussions into every language, reliably.
+Capture the thinking behind the standard, not just the words. The agent takes part in your leadership discussions, takes notes, and can engage the team in dialogue, offering an independent point of view.
+Give everyone the same message, in their own language.
 Close the learning loop. After each review cycle, the agent synthesizes every conversation by theme: points of confusion, suggested new competencies, and how people experienced the process. The leadership framework evolves with every cycle, based on real feedback.
 Roll out every change with far less effort. As the leadership framework evolves, the agent applies the new standard consistently in every conversation, so there's no retraining and no rewriting of guides.
 ### Assess
@@ -240,3 +240,9 @@ dash: Research
 dash: Recommend
 dash: Decide
 dash: One thing this demo must show you?
+# How it works, Define steps 3 and 4 (Dash, 30 Nov 2026): what becomes the knowledge base, and what the agent carries
+# into every language. These sentences replace the PDF's "Those discussions become a knowledge base..." and "The agent
+# carries the standard and leadership's discussions into every language, reliably." The titles and step 3's first
+# sentence are unchanged and stay checked against the PDF above.
+dash: The leadership framework, the relevant policies, and the certified leadership discussions become a knowledge base, available as context in every self-assessment, every review, and every conversation the agent has across your organization.
+dash: The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.

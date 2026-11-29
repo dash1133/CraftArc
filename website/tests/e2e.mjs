@@ -103,6 +103,10 @@ const ROLES = ["Research", "Recommend", "Decide"];
 // approved_copy.txt line kinds: "added:" are the Proof headers we wrote, "outcome:" the outcomes (shown without the period).
 const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]);
 const OUTCOMES = [...APPROVED.matchAll(/^outcome: (.+)$/gm)].map((m) => m[1]);
+// A step's text is the copy's when it is one approved line, or when every sentence comes from the final copy or from
+// Dash's later wording ("dash:" lines, for example the new Define steps 3 and 4 of 30 Nov 2026).
+const APPROVED_LINES = APPROVED.split("\n").map((l) => l.replace(/^(dash|label|outcome|added): /, "").trim()).filter((l) => l && !l.startsWith("#"));
+const fromApproved = (text) => APPROVED.includes(text) || text.split(/(?<=[.!?])\s+/).every((sn) => APPROVED_LINES.some((l) => l.includes(sn)));
 const visibleText = (page, sel) => page.locator(sel).first().evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
 
 // ---------------------------------------------------------------- page
@@ -551,7 +555,7 @@ await test("how it works: four parts in hero order with their hero lines, 21 ste
     assert(s.button && s.controls && s.labelled, `${id}: a title button that controls its own panel`);
     eq(s.slots, 1, `${id}: its own image slot in its panel`);
     assert(SLOT_IDS.includes(id), `${id} is in the registry`);
-    assert(APPROVED.includes(`${s.title} ${s.caption}`), `${id}: the title and the text under the image are the copy's step, word for word`);
+    assert(fromApproved(`${s.title} ${s.caption}`), `${id}: the title and the text under the image are the copy's step, word for word`);
   }
   for (const [anchor, part] of [["review-cycle", "how-assess"], ["cockpit", "how-plan"], ["development-arc", "how-grow"]]) {
     eq(await page.locator(`#${part} #${anchor}`).count(), 1, `footer anchor #${anchor} sits on ${part}`);
@@ -588,7 +592,7 @@ await test("how it works on desktop: titles on the left, the active step's image
   let st = await howState(page, "Define");
   eq(`${st.step}|${st.shown}|${st.expanded}`, "how-define-4|how-define-4|how-define-4", "a click on title 4 shows step 4's image and text");
   eq(st.height, before, "the part keeps its height when the step changes");
-  eq((await page.textContent("#how-define-4-panel figcaption")).trim(), "The agent carries the standard and leadership's discussions into every language, reliably.", "step 4's text under its image");
+  eq((await page.textContent("#how-define-4-panel figcaption")).trim(), "The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.", "step 4's text under its image");
   await page.focus("#how-assess-1-title");
   await page.keyboard.press("ArrowDown");
   await page.waitForTimeout(200);

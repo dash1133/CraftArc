@@ -1,7 +1,7 @@
 "use client";
 // How it works · Define step 3, simulated (Dash, 30 Nov 2026): an employee in self-review, by voice. The CraftArc Agent asks
 // about their underwriting on a deal and for the specifics. They ask first what is expected of them, then one level deeper.
-// The agent checks its knowledge base (leadership meeting transcripts, HR guidance) and quotes the references exactly,
+// The agent checks its knowledge base (the leadership framework, HR policies, approved leadership discussions) and quotes the references exactly,
 // so the answer is not its own interpretation, and points to HR for more. Sample people and wording, masked competencies.
 import { BookOpen, FileText } from "lucide-react";
 import { StepFrame, stepHeading, type OrbState } from "../parts";
@@ -55,8 +55,9 @@ function Message({ m }: { m: Msg }) {
       <AgentSays>
         Let me check the knowledge base.
         <div className="ck-row" style={{ gap: 5, marginTop: 5, flexWrap: "wrap" }}>
-          <span className="ck-src"><BookOpen className="ck-ico" aria-hidden="true" />Leadership meeting transcripts</span>
-          <span className="ck-src"><FileText className="ck-ico" aria-hidden="true" />HR guidance</span>
+          <span className="ck-src"><BookOpen className="ck-ico" aria-hidden="true" />Leadership framework</span>
+          <span className="ck-src"><FileText className="ck-ico" aria-hidden="true" />HR policies</span>
+          <span className="ck-src"><BookOpen className="ck-ico" aria-hidden="true" />Approved leadership discussions</span>
         </div>
       </AgentSays>
     );
@@ -67,11 +68,11 @@ function Message({ m }: { m: Msg }) {
         Based on the knowledge base, here are two references, and I quote:
         <div className="ck-quote">
           <q>If the price only works on the base case, we have not underwritten it. The deal has to hold if the plan slips a year.</q>
-          <span>Leadership meeting transcript · 12 Mar 2026</span>
+          <span>Approved leadership discussion · 12 Mar 2026</span>
         </div>
         <div className="ck-quote">
           <q>Distinctive means colleagues have seen the person change a price, a structure or a decision because of their own downside analysis.</q>
-          <span>HR guidance · Ratings handbook, section 2</span>
+          <span>HR policy · Ratings handbook, section 2</span>
         </div>
       </AgentSays>
     );

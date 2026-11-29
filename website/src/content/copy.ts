@@ -412,11 +412,11 @@ export const HOW: { title: string; parts: readonly HowPart[] } = {
         },
         {
           title: "Capture the thinking behind the standard, not just the words.",
-          body: "The agent takes part in your leadership discussions, takes notes, and can engage the team in dialogue, offering an independent point of view. Those discussions become a knowledge base, available as context in every self-assessment, every review, and every conversation the agent has across your organization.",
+          body: "The agent takes part in your leadership discussions, takes notes, and can engage the team in dialogue, offering an independent point of view. The leadership framework, the relevant policies, and the certified leadership discussions become a knowledge base, available as context in every self-assessment, every review, and every conversation the agent has across your organization.",
         },
         {
           title: "Give everyone the same message, in their own language.",
-          body: "The agent carries the standard and leadership's discussions into every language, reliably.",
+          body: "The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.",
         },
         {
           title: "Close the learning loop.",
