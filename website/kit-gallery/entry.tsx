@@ -7,14 +7,17 @@ import { HOW } from "@/content/copy";
 import ScaledCanvas from "@/components/kit/ScaledCanvas";
 import { STEP_W, STEP_H } from "@/components/kit/parts";
 import { DEFINE_STEPS } from "@/components/kit/steps/DefineSteps";
+import { ASSESS_STEPS } from "@/components/kit/steps/AssessSteps";
+import { PLAN_STEPS } from "@/components/kit/steps/PlanSteps";
+import { GROW_STEPS } from "@/components/kit/steps/GrowSteps";
 
-const BATCHES: { part: string; steps: (() => React.JSX.Element)[] }[] = [{ part: "Define", steps: DEFINE_STEPS }];
+const BATCHES: { part: string; steps: (() => React.JSX.Element)[] }[] = [{ part: "Define", steps: DEFINE_STEPS }, { part: "Assess", steps: ASSESS_STEPS }, { part: "Plan", steps: PLAN_STEPS }, { part: "Grow", steps: GROW_STEPS }];
 
 function Gallery() {
   return (
     <main className="g-page">
       <header className="g-head">
-        <span className="g-stamp">Batch 1 · for your review · {new Date(2026, 10, 29).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</span>
+        <span className="g-stamp">All 21 images · for your review · {new Date(2026, 10, 29).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</span>
         <h1>How it works · step images</h1>
         <p>Each image sits beside its step, at the size it will have on the website (about 550 pixels wide). Every name and number inside the images is sample data. The step text is your final copy, unchanged.</p>
       </header>
