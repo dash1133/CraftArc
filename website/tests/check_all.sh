@@ -20,11 +20,11 @@ fi
 step "1. AI-writing fingerprints and word rules: the checks themselves still work"
 python3 website/tests/copy_lint.py --self-test || fail=1
 
-step "1-3. Copy lint: fingerprints, banned words, word rules, American spelling, ASD-STE100, numbers"
+step "1-3. Copy lint: the page against Dash's final copy (both ways), client name and price, then the writing rules"
 out=$(python3 website/tests/copy_lint.py 2>&1); rc=$?
 echo "$out" | grep -v "  WARN " ; [ "$rc" -eq 0 ] || fail=1
 
-step "5. Browser tests: every section, the story player, the tabs, the briefing form, the footer"
+step "5. Browser tests: the six sections, the video slot, the tabs, How it works, image slots, the briefing form, the footer"
 out=$(node website/tests/e2e.mjs 2>&1); rc=$?
 echo "$out" | grep -E "FAIL|passed, " ; [ "$rc" -eq 0 ] || fail=1
 

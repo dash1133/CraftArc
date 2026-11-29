@@ -60,13 +60,14 @@ await test("renders under the artifact's rules: no errors, no outside requests, 
   await ctx.close();
 });
 
-await test("same page as the live site: the nine sections, the headline and the fonts", async () => {
+await test("same page as the live site: the six sections, the headline and the fonts", async () => {
   const live = fs.readFileSync(path.join(SITE, "out", "index.html"), "utf8");
-  const liveIds = [...live.matchAll(/<section[^>]*id="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== "why-now" || true);
+  const liveIds = [...live.matchAll(/<section[^>]*id="([^"]+)"/g)].map((m) => m[1]);
   const { ctx, p } = await open();
   const ids = await p.$$eval("#main > section", (els) => els.map((e) => e.id));
   assert(ids.join(",") === liveIds.join(","), `sections ${ids.join(",")} vs live ${liveIds.join(",")}`);
-  assert((await p.textContent("h1")).trim() === "Can you tell if your company has a gap in leadership depth?", "headline");
+  assert(ids.join(",") === "top,why-now,distinctive,proof,how,trust", `the final copy's six sections (${ids.join(",")})`);
+  assert((await p.textContent("h1")).trim() === "Can you show your board today how deep your bench really is?", "headline");
   const fontOk = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px Inter") || [...document.fonts].some((f) => f.status === "loaded"); });
   assert(fontOk, "embedded fonts load");
   await ctx.close();
@@ -85,19 +86,18 @@ await test("footer is the live footer, with links pointed at this page", async (
   await ctx.close();
 });
 
-await test("everything works: story player, four parts, board tabs and charts, briefing form", async () => {
+await test("everything works: video lightbox, use-case tabs, How it works panel, briefing form", async () => {
   const { ctx, p, errors } = await open();
-  await p.evaluate(() => { window.__craftarcBeatMs = 300; });
   await p.click('[data-cta="watch-pill"]');
   await p.waitForSelector("#story[open]");
-  await p.waitForFunction(() => Number(document.querySelector("#story [data-beat]").dataset.beat) >= 1, null, { timeout: 4000 });
+  assert(await p.locator('#story [data-slot="hero-video"]').isVisible(), "lightbox shows the poster");
   await p.keyboard.press("Escape");
-  await p.locator('#how [role="tab"]').nth(2).click();
-  assert((await p.textContent("#part-panel")).includes("Coach check-in"), "part 3 frame");
-  for (let i = 0; i < 5; i++) {
-    await p.locator('#board [role="tab"]').nth(i).click();
-    await p.locator('#board [role="tabpanel"]:not([hidden]) svg.recharts-surface').first().waitFor({ timeout: 5000 });
-  }
+  await p.locator('#distinctive [role="tab"]').nth(2).click();
+  assert(await p.locator("#panel-mergers-acquisitions").isVisible(), "Mergers & Acquisitions tab");
+  assert((await p.locator("#panel-mergers-acquisitions [data-box]").count()) === 4, "four boxes");
+  await p.locator("#how-define-4").click();
+  await p.waitForFunction(() => document.querySelector('[data-part="Define"]').dataset.activeStep === "how-define-4", null, { timeout: 3000 });
+  assert((await p.locator("[data-slot]").count()) >= 24, "image slots render");
   await p.click('header [data-cta="header"]');
   await p.waitForSelector("#briefing[open]");
   await p.click("#bf-submit");

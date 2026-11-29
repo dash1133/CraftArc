@@ -1,11 +1,13 @@
 """Go or no-go for publishing the website. Run: python3 website/tests/launch_check.py (after `npm run build`).
 
-Fails while anything that must not go live is still in place: placeholders (the 60s film, figures not yet
-checked against the full reports), the noindex tag, an unconnected lead form, or a named client without
-written permission. It is meant to fail until those are done.
+Fails while anything that must not go live is still in place: placeholders (empty image slots, the 60s film,
+ISO 27001 until confirmed, the ON Partners figure until verified at source, the Fast Growth tab until Dash decides),
+the noindex tag, an unconnected lead form, or a named client without written permission. It is meant to fail
+until those are done.
 """
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
@@ -14,13 +16,26 @@ if not (OUT / "index.html").exists():
     print("FAIL  Site is built  ->  run `npm run build` in website/")
     sys.exit(1)
 PAGES = [p for p in sorted(OUT.glob("*.html")) if p.name != "404.html"]
-html = "\n".join(p.read_text() for p in PAGES)
+# The visible markup only: Next.js repeats the page in an inline script payload, which would count everything twice.
+html = re.sub(r"<script[\s\S]*?</script>", "", "\n".join(p.read_text() for p in PAGES))
 config = (SITE / "public" / "config.js").read_text()
+registry = (SITE / "src" / "content" / "imageSlots.ts").read_text()
+
+# Image slots: a slot can render twice (How it works shows it inline on phones and in the sticky panel), so count ids.
+slot_sections = dict(re.findall(r'\{ id: "([a-z0-9-]+)", section: "([^"]+)"', registry))
+empty_slots = sorted(set(re.findall(r'<div data-slot="([a-z0-9-]+)" data-placeholder=""', html)))
+filled_slots = sorted(set(re.findall(r'<figure data-slot="([a-z0-9-]+)"', html)))
+by_section = Counter(slot_sections.get(s, "unknown") for s in empty_slots)
+
+# Other placeholders: every data-placeholder that is not an empty image slot.
+other = len(re.findall(r"data-placeholder", html)) - len(re.findall(r'data-slot="[a-z0-9-]+" data-placeholder', html))
 
 checks = []
-by_page = {p.name: len(re.findall(r"data-placeholder", p.read_text())) for p in PAGES}
-left = ", ".join(f"{k} ({v})" for k, v in by_page.items() if v)
-checks.append(("No placeholders left (60s film, figures to verify)", not any(by_page.values()), f"still in: {left}"))
+checks.append(("Every image slot filled", not empty_slots,
+               f"{len(empty_slots)} of {len(slot_sections)} empty (" + ", ".join(f"{k} {v}" for k, v in by_section.items())
+               + "): add src and alt in src/content/imageSlots.ts"))
+checks.append(("No other placeholders left (60s film, ISO 27001, figures to verify, draft decisions)", other == 0,
+               f"{other} still marked data-placeholder (see the open items below)"))
 endpoint = re.search(r'leadEndpoint:\s*"([^"]*)"', config).group(1)
 email = re.search(r'leadEmail:\s*"([^"]*)"', config).group(1)
 checks.append(("Lead form is connected", bool(endpoint or email), "set leadEndpoint or leadEmail in public/config.js"))
@@ -30,15 +45,16 @@ for term in ("fixed for four years", "build-out", "three to four meetings", "$2,
     checks.append((f'Unapproved term absent: "{term}"', term not in html.lower(), "remove it from src/content/copy.ts"))
 checks.append(("Search indexing allowed (noindex removed)", not re.search(r'name="robots" content="noindex', html),
                "remove robots from metadata in src/app/layout.tsx"))
-checks.append(("Every chart labeled as sample data", "Illustrative Sample Data" in html, "add the sample-data badge"))
+if "data-sample" in html:
+    checks.append(("Every chart labeled as sample data", "Illustrative Sample Data" in html, "add the sample-data badge"))
 ledger = (SITE.parent / "docs" / "Claims_Ledger.md").read_text()
 if "brightstar" in html.lower():
     granted = re.search(r"^PERMISSION RECORDED: Brightstar\b", ledger, flags=re.M) is not None
     checks.append(("Client named with written permission", granted,
                    "get written permission, then add 'PERMISSION RECORDED: Brightstar (date, who approved)' to docs/Claims_Ledger.md"))
 
-# Open items, grouped by the badge each placeholder shows (visible with ?review).
-badges = sorted({b for b in re.findall(r'<span class="ph-badge">([^<]+)</span>', html)})
+# Open items, grouped by the badge each placeholder shows (visible with ?review). Image slots are one line.
+badges = sorted({b for b in re.findall(r'<span class="ph-badge[^"]*">([^<]+)</span>', html)})
 
 hard_fail = False
 for name, ok, fix in checks:
@@ -46,9 +62,15 @@ for name, ok, fix in checks:
     status = "PASS" if ok else ("WARN" if soft else "FAIL")
     hard_fail |= (not ok and not soft)
     print(f"{status:5} {name}" + ("" if ok else f"  ->  {fix}"))
-if badges:
+if badges or empty_slots:
     print("\nOpen items (add ?review to the address to see them on the page):")
+    if empty_slots:
+        print(f"  - Image slots: {len(empty_slots)} empty, {len(filled_slots)} filled ("
+              + ", ".join(f"{k} {v}" for k, v in by_section.items()) + "). Briefs in src/content/imageSlots.ts")
     for b in badges:
+        if b == "Draft":
+            n = len(re.findall(r'<span class="ph-badge[^"]*">Draft</span>', html))
+            b = f"Draft: {n} use-case tabs are drafts Dash chose not to review line by line"
         print(f"  - {b.replace('&#x27;', chr(39))}")
 print("\nREADY TO LAUNCH" if not hard_fail else "\nNOT READY TO LAUNCH")
 sys.exit(1 if hard_fail else 0)

@@ -12,21 +12,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "26 November 2026"
+DATE = "29 November 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
 GROUPS = [
     ("Dash, founder", "Decisions and approvals only you can give.", [
-        ("Supply the 60-second film", "Until it exists, a coded 5-beat storyboard plays from the hero. When the film is ready, it drops in with no design change.", B),
-        ("Decide what to show of Part 4", "The board view is not built (memo). The site shows it tagged \"In development\" on illustrative sample data. Keep it, or hide it until it is built (ledger flag 16).", B),
-        ("Confirm the hero question", "The memo approved \"Can you tell how close each leader is to their next role?\"; the build instructions use \"Can you tell if your company has a gap in leadership depth?\". The site follows the build instructions (ledger flag 17).", P),
-        ("Choose good or great", "STANDARD_WORD in src/content/copy.ts switches every \"What Great Looks Like\" at once.", P),
+        ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
+        ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
+        ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows a poster placeholder and the lightbox shows the same poster. The film drops in with no design change.", B),
+        ("Pick one button wording", "\"Book a Briefing\" (on the site, as the final copy says) or \"Request a demo\" for every button (ledger flag 22).", P),
+        ("Align the feedback wording", "Professional Services Box 2 and the draft tabs say \"ask for feedback at any time\", How it works says \"request a checkpoint\". The site keeps both as written (ledger flag 22).", P),
+        ("Write tab header lines, if wanted", "The final copy has none for the four use-case tabs, so the tabs open straight into their boxes.", A),
         ("Confirm the footer text", "The unchanged footer mentions product screens, a video and the old module names. Say if it may change (ledger flag 18).", P),
-        ("Confirm the four development levers", "On-the-job experience and formal training are still to confirm (memo). The Part 3 preview shows all four.", P),
     ]),
     ("Anchor client relationship", "The private equity firm that is the first paying client. The site never names it.", [
-        ("Get one result or one quote, with written consent", "A real proof point beside \"Live and in production at a private equity firm\".", P),
+        ("Get their OK for the Proof story", "Proof tells their story without naming them (size, what they tried, the experience, the four-year commitment). They could still recognize it (ledger flag 2).", P),
         ("Ask whether they will take reference calls", "A yes or no, and a contact if yes.", A),
     ]),
     ("Engineering", "Website, deployment and lead handling.", [
@@ -36,28 +37,29 @@ GROUPS = [
         ("Add scheduling to the briefing form", "Coming soon (Dash, 24 Nov): a calendar after the form, so a request becomes a booked meeting. Pick the tool (HubSpot Meetings, Calendly or Chili Piper).", P),
         ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click and lead_submitted events the site already sends.", A),
     ]),
-    ("Product", "The app and the views the site shows.", [
-        ("Build Part 4, the board view", "Then the \"In development\" tags come off and the sample board pack can become a real one.", A),
-        ("Confirm calibration across evaluators", "The trust diagram mentions calibration. The memo lists it as new and to confirm.", P),
+    ("Design", "The images for the page (the visual blend session).", [
+        ("Fill the 24 image slots", "Hero poster, Why now, Trust and one per How it works step. Each slot's id, aspect ratio and brief are in website/src/content/imageSlots.ts, and README explains how to add an image.", B),
     ]),
     ("Marketing and content", "Film, figures and reviews.", [
-        ("Verify the three urgency figures at source", "Read the full Korn Ferry and Heidrick & Struggles reports, record the check in the claims ledger, and remove the placeholder mark (ledger flag 15).", B),
-        ("Produce the 60-second film", "Five beats: the gap, define the standard, the 360-degree dialogue, continuous coaching, the board depth view.", P),
-        ("Test the new page with CEO readers", "Real CEOs across industries, on the hero, the four parts and the board view.", P),
+        ("Verify the ON Partners figure at source", "\"94% of leaders say it's already changing the job\". Search results support it (\"The Widening Gap\", May 2026), but the report could not be opened. Record the check in the claims ledger and remove the mark (ledger flag 19).", B),
+        ("Produce the 60-second film", "The explainer video the hero's video slot plays.", P),
+        ("Source the two general M&A statements, if wanted", "Cultural misalignment as the most cited integration obstacle, and acquired employees leaving at higher rates (ledger flag 23).", A),
+        ("Test the new page with CEO readers", "Real CEOs across industries, on the hero, the use-case tabs, Proof and How it works.", P),
     ]),
     ("Legal and compliance", "Policies and the claims the site makes.", [
         ("Confirm the footer legal links cover CraftArc", "AgenticPM's Terms of Service, Privacy Policy and Trust Center apply to CraftArc, or CraftArc versions are published.", B),
         ("Publish a full privacy notice", "Replaces the short statement in the footer, and covers the briefing form.", B),
+        ("Check the trust answers with counsel", "Data isolation, no training on client data (\"written into our contract\"), hosting choice and the fairness tests are public promises now.", P),
         ("Check AI rules on promotion decisions", "The EU AI Act treats AI in promotion decisions as high-risk from December 2027 (memo). The site says people make every call. Confirm with counsel before EU or New York City clients.", P),
         ("Add cookie consent if analytics go live", "Consent banner and settings in line with the analytics Engineering adds.", A),
     ]),
 ]
 
 LIVE = [
-    "Website: rebuilt on 26 Nov as a single-page Next.js site to the build instructions and the Concept Memo. No photos, screenshots or video; every visual is drawn in code. Footer unchanged.",
-    "Briefing form: accessible dialog with validation, attribution, lead scoring and email fallback to dash@craftarc.ai. 34 browser tests pass.",
-    "Board view: five tabs of charts on illustrative sample data, tagged as in development.",
-    "Claims ledger: the memo's facts, the three outside figures and every change to the spec's wording are traced.",
+    "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer unchanged.",
+    "Image slots: 24 calm empty frames with briefs, ready for the visuals. ?review shows each slot's id and brief.",
+    "Briefing form: accessible dialog with validation, attribution, lead scoring and email fallback to dash@craftarc.ai. 35 browser tests pass.",
+    "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 
 PILL = {B: "blocker", P: "before", A: "after"}

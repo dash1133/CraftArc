@@ -1,4 +1,4 @@
-// End-to-end tests for the CraftArc website (Next.js static export in website/out).
+// End-to-end tests for the CraftArc website (Next.js static export in website/out), built from Dash's final copy.
 // Run: node website/tests/e2e.mjs   after `npm run build` in website/ (check_all.sh does both).
 // Serves out/ on a local port with a mock lead endpoint that records every POST.
 import http from "node:http";
@@ -85,11 +85,22 @@ async function fillValid(page, over = {}) {
 
 console.log(`\nCraftArc website tests against ${BASE}\n`);
 
+// ---------------------------------------------------------------- the final copy, as the page must show it
+// approved_copy.txt is Dash's final copy as plain text (copy_lint.py checks it against the PDF).
+const APPROVED = fs.readFileSync(path.join(SITE, "tests", "approved_copy.txt"), "utf8");
+const REGISTRY = fs.readFileSync(path.join(SITE, "src", "content", "imageSlots.ts"), "utf8");
+const SLOT_IDS = [...REGISTRY.matchAll(/\{ id: "([a-z0-9-]+)", section: "/g)].map((m) => m[1]);
+const PAIRS = { "professional-services": [1, 3, 2, 1], "global-teams": [1, 4, 3, 2], "mergers-acquisitions": [2, 2, 3, 1], "fast-growth": [2, 3, 2, 1] };
+const STEPS = { Define: 6, Assess: 7, Plan: 4, Grow: 4 };
+const HEADLINE = "Can you show your board today how deep your bench really is?";
+const visibleText = (page, sel) => page.locator(sel).first().evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
+
 // ---------------------------------------------------------------- page
-await test("page loads with no console errors, one h1 and the spec's headline", async () => {
+await test("page loads with no console errors, one h1 and the final copy's headline", async () => {
   const { ctx, page, errors } = await openPage();
   eq(await page.locator("h1").count(), 1, "h1 count");
-  eq((await page.textContent("h1")).trim(), "Can you tell if your company has a gap in leadership depth?", "h1 text");
+  eq((await page.textContent("h1")).trim(), HEADLINE, "h1 text");
+  assert(APPROVED.includes(HEADLINE), "headline is in the approved copy");
   assert((await page.title()).includes("CraftArc"), "title mentions CraftArc");
   const desc = await page.getAttribute('meta[name="description"]', "content");
   assert(desc && desc.length > 60 && desc.length < 170, `meta description length ${desc && desc.length}`);
@@ -100,141 +111,247 @@ await test("page loads with no console errors, one h1 and the spec's headline", 
   await ctx.close();
 });
 
-await test("no photos, screenshots or video: every visual is drawn in code", async () => {
-  const { ctx, page } = await openPage();
-  const raster = await page.$$eval("img", (els) => els.map((i) => i.getAttribute("src")).filter((s) => !/\.svg$/.test(s || "")));
-  eq(raster.length, 0, `raster images ${raster.join(", ")}`);
-  eq(await page.locator("main video").count(), 0, "no video element on load");
-  assert((await page.locator("main svg").count()) > 15, "inline SVG visuals present");
-  await ctx.close();
-});
-
-await test("nine sections in the spec's order", async () => {
+await test("exactly the final copy's six sections, in its order", async () => {
   const { ctx, page } = await openPage();
   const ids = await page.$$eval("main > section", (els) => els.map((e) => e.id));
-  eq(ids.join(","), "top,why-now,promises,how,difference,board,trust,setup,final", "section order");
+  eq(ids.join(","), "top,why-now,distinctive,proof,how,trust", "section order");
+  const h2 = await page.$$eval("main > section h2", (els) => els.map((e) => e.textContent.trim()));
+  eq(h2.join(" | "), "Why now | What makes us distinctive | Proof | How it works | Built for trust, not automation.", "section headings");
   await ctx.close();
 });
 
-await test("navbar: sticky, four anchor links that land, and Book a Briefing opens the form", async () => {
-  const { ctx, page } = await openPage();
+await test("navbar: sticky, the five section names as links that land, and Book a Briefing opens the form", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq(await page.evaluate(() => getComputedStyle(document.querySelector("header")).position), "sticky", "sticky header");
-  const links = await page.$$eval('header nav a', (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-  eq(links.map((l) => l[0]).join(" | "), "How It Works | Board View | Trust | Setup", "nav labels");
-  for (const [, href] of links) assert(await page.evaluate((h) => !!document.querySelector(h), href), `${href} exists`);
+  const links = await page.$$eval("header nav a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+  eq(links.map((l) => l[0]).join(" | "), "Why now | What makes us distinctive | Proof | How it works | Trust", "nav labels");
+  eq(links.map((l) => l[1]).join(" "), "#why-now #distinctive #proof #how #trust", "nav targets");
+  for (const [label, href] of links) {
+    assert(await page.locator(`header nav a[href="${href}"]`).isVisible(), `${label} visible at desktop`);
+    await page.click(`header nav a[href="${href}"]`);
+    await page.waitForFunction((h) => { const r = document.querySelector(h).getBoundingClientRect(); return Math.abs(r.top - 80) < 40; }, href, { timeout: 4000 });
+  }
   eq((await page.textContent('header [data-cta="header"]')).trim(), "Book a Briefing", "header CTA wording");
   await openForm(page);
   await ctx.close();
 });
 
-await test("hero: the question, the sub-question, the resolution and two calls to action", async () => {
+await test("hero: security labels, headline, bridge line, the four parts, and both buttons in the final wording", async () => {
   const { ctx, page } = await openPage();
-  const t = await page.textContent("#top");
-  assert(t.includes("What are the risks associated with your current leadership profile?"), "sub-question");
-  assert(t.includes("CraftArc answers both, with evidence, not opinion."), "resolution");
-  eq((await page.textContent('#top [data-cta="hero"]')).trim(), "Book a Briefing", "primary CTA");
-  assert((await page.textContent('#top [data-cta="watch"]')).includes("Watch the 60s Story"), "secondary CTA");
-  assert(await page.locator("#video .sample-badge").isVisible(), "preview is labeled as sample data");
-  assert(await page.locator('[data-cta="watch-pill"]').isVisible(), "play pill visible");
+  const labels = await page.locator("#top p").first();
+  eq((await labels.innerText()).replace(/\s+/g, " ").trim(), "SOC 2 · ISO 27001", "security labels as written");
+  eq((await page.locator("#top [data-placeholder]").first().textContent()).trim(), "ISO 27001", "ISO 27001 is marked until Dash confirms it");
+  const bridge = "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:";
+  assert((await visibleText(page, "#top")).includes(bridge), "bridge line, verbatim");
+  const parts = await page.$$eval("#top ul > li", (els) => els.map((li) => [...li.querySelectorAll("p")].map((p) => p.textContent.trim())));
+  eq(parts.map((p) => p[0]).join(" "), "Define Assess Plan Grow", "the four parts in hero order");
+  eq(parts[1][1], "Know each leader's strengths and gaps, based on evidence, not opinion.", "Assess hero line");
+  eq((await page.textContent('#top [data-cta="hero"]')).trim(), "Book a Briefing", "primary button");
+  eq((await page.textContent('#top [data-cta="watch"]')).trim(), "Watch the 60s Story", "secondary button");
+  await page.click('#top [data-cta="hero"]');
+  await page.waitForSelector("#briefing[open]");
   await ctx.close();
 });
 
-await test("hero story: opens in a lightbox, plays five beats, steps on click, closes with Escape", async () => {
+await test("hero video slot: 16:9 poster placeholder, Watch the 60s Story and the play button open the lightbox", async () => {
   const { ctx, page } = await openPage();
-  await page.evaluate(() => { window.__craftarcBeatMs = 400; });
+  const slot = page.locator('#video [data-slot="hero-video"]').first();
+  const box = await slot.boundingBox();
+  assert(Math.abs(box.width / box.height - 16 / 9) < 0.02, `16:9 frame (${(box.width / box.height).toFixed(3)})`);
+  eq(await slot.getAttribute("data-placeholder"), "", "the poster is a placeholder until the film is ready");
+  eq(await page.locator("#video img, main video").count(), 0, "no image or video until they are supplied");
+  assert(await page.locator('[data-cta="watch-pill"]').isVisible(), "play button visible");
+  eq(await page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "play button label");
   await page.click('#top [data-cta="watch"]');
   await page.waitForSelector("#story[open]");
-  await page.waitForFunction(() => Number(document.querySelector("#story [data-beat]").dataset.beat) >= 1, null, { timeout: 4000 });
-  await page.click('#story [role="tab"]:nth-child(4)');
-  eq(await page.textContent("#story-title"), "Continuous coaching", "jumps to beat 4");
+  assert(await page.locator('#story [data-slot="hero-video"]').isVisible(), "lightbox shows the same poster until a film is passed");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.getElementById("story").open);
   await page.click('[data-cta="watch-pill"]');
   await page.waitForSelector("#story[open]");
   await page.mouse.click(5, 5); // backdrop
   await page.waitForFunction(() => !document.getElementById("story").open);
+  eq(await page.evaluate(() => document.activeElement.getAttribute("data-cta")), "watch-pill", "focus returns to the play button");
   await ctx.close();
 });
 
-await test("urgency strip: three figures, each with a source link that opens safely", async () => {
+await test("why now: three paragraphs led by their opening lines, the ON Partners figure marked, one image slot", async () => {
   const { ctx, page } = await openPage();
-  const s = await page.$$eval("#why-now a", (els) => els.map((a) => ({ href: a.href, t: a.target, r: a.rel })));
-  eq(s.length, 3, "three sources");
-  assert(s.every((x) => x.href.startsWith("https://") && x.t === "_blank" && x.r.includes("noopener")), "sources are https and open safely");
-  const text = await page.textContent("#why-now");
-  for (const v of ["1 in 4", "17%", "1/3+"]) assert(text.includes(v), `figure ${v}`);
+  const leads = await page.$$eval("#why-now h3", (els) => els.map((e) => e.textContent.trim()));
+  eq(leads.join(" | "), "Your own leaders are asking for it. | Leadership in the AI era. | The hidden cost of inaction.", "leads");
+  eq((await page.textContent("#why-now [data-placeholder]:not([data-slot])")).trim(),
+    "94% of leaders say it's already changing the job (ON Partners, 2026 leadership report).", "figure marked until verified at source");
+  eq(await page.locator('#why-now [data-slot="why-now"]').count(), 1, "one image slot");
   await ctx.close();
 });
 
-await test("three promises: Know, Grow and Without the time, each with a visual and three outcomes", async () => {
-  const { ctx, page } = await openPage();
-  const cards = await page.$$eval("#promises article", (els) => els.map((e) => ({ t: e.querySelector("h3").textContent, n: e.querySelectorAll("ul > li").length, v: !!e.querySelector("[data-sample]") })));
-  eq(cards.map((c) => c.t).join(" | "), "Know | Grow | Without the time", "titles");
-  assert(cards.every((c) => c.n === 3 && c.v), "three outcomes and a visual each");
-  await ctx.close();
-});
-
-await test("four-part cycle: Part 1 by default, clicking and arrow keys switch the product frame", async () => {
-  const { ctx, page } = await openPage();
-  const tabs = page.locator('#how [role="tab"]');
-  eq(await tabs.count(), 4, "four parts");
-  eq(await tabs.nth(0).getAttribute("aria-selected"), "true", "Part 1 selected");
-  assert((await tabs.nth(0).textContent()).includes("Define What Great Looks Like"), "STANDARD_WORD in Part 1");
-  assert((await page.textContent("#part-panel")).includes("Part 1: Leadership framework"), "Part 1 frame");
-  await tabs.nth(2).click();
-  assert((await page.textContent("#part-panel")).includes("Coach check-in"), "Part 3 frame");
-  await tabs.nth(2).focus();
-  await page.keyboard.press("ArrowDown");
-  assert((await page.textContent("#part-panel")).includes("Board pack summary"), "arrow key moves to Part 4");
-  assert((await tabs.nth(3).textContent()).includes("In development"), "Part 4 marked as in development");
-  await page.click("#how svg g.cursor-pointer >> nth=1");
-  assert((await page.textContent("#part-panel")).includes("Evaluator brief"), "diagram node selects Part 2");
-  await ctx.close();
-});
-
-await test("forms vs conversation: the headline and the six-row comparison", async () => {
-  const { ctx, page } = await openPage();
-  eq((await page.textContent("#difference h2")).trim(), "Other tools collect forms. CraftArc holds the conversation.", "headline");
-  const rows = await page.$$eval("#difference tbody th", (els) => els.map((e) => e.textContent));
-  eq(rows.join(" | "), "How feedback is gathered | What it captures | The framework | Who writes it up | How it ends | Between reviews", "rows");
-  await ctx.close();
-});
-
-await test("board view: sample-data badge, key insights and five tabs that each draw a chart", async () => {
-  const { ctx, page } = await openPage();
-  assert(await page.locator("#board .sample-badge").first().isVisible(), "Illustrative Sample Data badge visible");
-  assert((await page.textContent("#board")).includes("The real risk is the Partner layer"), "key insights");
-  const tabs = page.locator('#board [role="tab"]');
-  eq(await tabs.count(), 5, "five tabs");
-  const labels = await tabs.allTextContents();
-  eq(labels.join(" | "), "Gap to Target | Trajectory | Competencies in Focus | Managing Out | Development Efforts", "tab labels");
-  for (let i = 0; i < 5; i++) {
+await test("what makes us distinctive: four tabs, click and arrow keys, each tab shows four boxes of pains, solutions, tags and one outcome", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const tabs = page.locator('#distinctive [role="tab"]');
+  eq(await tabs.count(), 4, "four tabs");
+  eq((await tabs.evaluateAll((els) => els.map((e) => e.childNodes[0].textContent.trim()))).join(" | "),
+    "Professional Services | Global Teams | Mergers & Acquisitions | Fast Growth", "tab names");
+  eq(await tabs.nth(0).getAttribute("aria-selected"), "true", "Professional Services first");
+  const ids = Object.keys(PAIRS);
+  for (let i = 0; i < 4; i++) {
     await tabs.nth(i).click();
-    const panel = page.locator('#board [role="tabpanel"]:not([hidden])');
-    await panel.locator("svg.recharts-surface").first().waitFor({ timeout: 5000 });
-    eq(await page.locator('#board [role="tabpanel"]:not([hidden])').count(), 1, `one panel at a time (tab ${i + 1})`);
+    eq(await tabs.nth(i).getAttribute("aria-selected"), "true", `tab ${i + 1} selected`);
+    eq(await page.locator('#distinctive [role="tabpanel"]:not([hidden])').count(), 1, "one panel at a time");
+    const panel = page.locator(`#panel-${ids[i]}`);
+    assert(await panel.isVisible(), `${ids[i]} panel visible`);
+    const boxes = await panel.locator("[data-box]").evaluateAll((els) => els.map((b) => ({
+      pairs: b.querySelectorAll("[data-pair]").length,
+      pains: b.querySelectorAll("[data-pain]").length,
+      tagged: [...b.querySelectorAll("[data-solution]")].every((s) => s.querySelectorAll("[data-tag]").length >= 1),
+      outcomes: b.querySelectorAll("[data-outcome]").length,
+    })));
+    eq(boxes.length, 4, `${ids[i]}: four boxes`);
+    eq(boxes.map((b) => b.pairs).join(","), PAIRS[ids[i]].join(","), `${ids[i]}: each pain paired with its own solution`);
+    assert(boxes.every((b) => b.pains === b.pairs && b.tagged && b.outcomes === 1), `${ids[i]}: every solution tagged, one outcome per box`);
   }
-  await tabs.nth(4).focus();
+  await tabs.nth(0).click();
+  await tabs.nth(0).focus();
   await page.keyboard.press("ArrowRight");
-  eq(await tabs.nth(0).getAttribute("aria-selected"), "true", "arrow keys wrap to the first tab");
+  eq(await tabs.nth(1).getAttribute("aria-selected"), "true", "ArrowRight moves to Global Teams");
+  eq(await page.evaluate(() => document.activeElement.id), "tab-global-teams", "focus follows");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  eq(await tabs.nth(3).getAttribute("aria-selected"), "true", "ArrowLeft wraps to Fast Growth");
+  await page.keyboard.press("Home");
+  eq(await tabs.nth(0).getAttribute("aria-selected"), "true", "Home goes to the first tab");
+  await page.keyboard.press("End");
+  eq(await tabs.nth(3).getAttribute("aria-selected"), "true", "End goes to the last tab");
+  const tagSets = await page.$$eval('#distinctive [data-tag]', (els) => els.map((e) => e.dataset.tag));
+  assert(tagSets.every((t) => ["Define", "Assess", "Plan", "Grow"].includes(t)), "tags are the four parts");
   await ctx.close();
 });
 
-await test("trust, proof and setup: four pillars, the decision flow, two cards and three steps", async () => {
-  const { ctx, page } = await openPage();
-  eq(await page.locator("#trust dt").count(), 4, "four pillars");
-  assert(await page.locator('#trust svg[role="img"]').isVisible(), "architecture diagram");
-  assert((await page.textContent("#trust")).includes("People make every call."), "people decide");
-  eq(await page.locator("#setup article").count(), 2, "two cards");
-  eq(await page.locator("#setup ol li").count(), 3, "three steps");
+await test("part tags and part links share one neutral style, told apart by name and icon, never by a status color", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const chips = await page.evaluate(() => [...document.querySelectorAll("#distinctive [data-tag], #how [data-part-link]")].map((el) => {
+    const s = getComputedStyle(el);
+    return { part: el.dataset.tag || el.dataset.partLink, look: `${s.color}|${s.backgroundColor}|${s.boxShadow}`, icon: el.querySelector("svg")?.getAttribute("class") || "" };
+  }));
+  const tags = chips.filter((c) => c.look && c.part);
+  eq(new Set(chips.slice(0, -4).map((c) => c.look)).size, 1, "every corner tag has the same style");
+  eq(new Set(chips.slice(-4).map((c) => c.look)).size, 1, "the four part links share one style");
+  for (const part of ["Define", "Assess", "Plan", "Grow"]) {
+    const icons = new Set(tags.filter((c) => c.part === part).map((c) => c.icon.split(" ").find((k) => k.startsWith("lucide-") && k !== "lucide-icon")));
+    eq(icons.size, 1, `${part}: one icon everywhere (${[...icons].join(", ")})`);
+  }
+  const STATUS = ["16, 185, 129", "59, 130, 246", "245, 158, 11", "239, 68, 68", "4, 120, 87", "29, 78, 216", "180, 83, 9", "185, 28, 28"];
+  assert(!chips.some((c) => STATUS.some((rgb) => c.look.includes(rgb))), "no status color (emerald, blue, amber, red) on a part tag");
   await ctx.close();
 });
 
-await test("final call to action opens the briefing form", async () => {
+await test("draft tabs: review-mode Draft badges on tabs 2 to 4, and Fast Growth marked as an open decision", async () => {
   const { ctx, page } = await openPage();
-  eq((await page.textContent('#final [data-cta="final"]')).trim(), "Schedule an Executive Briefing", "wording");
-  await page.click('#final [data-cta="final"]');
-  await page.waitForSelector("#briefing[open]");
+  const drafts = await page.$$eval('#distinctive [role="tab"]', (els) => els.map((e) => !!e.querySelector(".ph-badge")));
+  eq(drafts.join(","), "false,true,true,true", "Draft badge on tabs 2 to 4 only");
+  eq(await page.getAttribute("#panel-fast-growth", "data-placeholder"), "", "Fast Growth blocks launch until Dash decides");
+  eq(await page.locator("#panel-professional-services[data-placeholder]").count(), 0, "the locked tab is not a placeholder");
+  await ctx.close();
+});
+
+await test("proof: context, what they tried, seven experience points with icons, the commitment set large, and the #setup anchor", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const h3 = await page.$$eval("#proof h3", (els) => els.map((e) => e.textContent.trim()));
+  eq(h3.join(" | "), "Context. | What they tried. | The CraftArc experience. | The commitment.", "proof blocks");
+  const points = await page.$$eval("#proof [data-point]", (els) => els.map((e) => !!e.querySelector("svg")));
+  eq(points.length, 7, "seven points");
+  assert(points.every(Boolean), "each point has a line icon");
+  const big = page.locator("#proof p", { hasText: /^A four-year commitment\.$/ });
+  assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 48, "A four-year commitment. is set large");
+  eq(await page.locator("#proof #setup").count(), 1, "#setup anchor sits on Proof (footer About link)");
+  eq(await page.locator("#proof [data-slot], #distinctive [data-slot]").count(), 0, "no image slots in What makes us distinctive or Proof");
+  await ctx.close();
+});
+
+await test("how it works: four parts with their hero lines, 21 steps, and every step keeps its own image slot id", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, line: e.querySelector("header p").textContent.trim(), steps: e.querySelectorAll("li[data-step]").length })));
+  eq(parts.map((p) => p.name).join(" "), "Define Assess Plan Grow", "parts in hero order");
+  eq(parts[0].line, "Set one clear standard for what great looks like at every level.", "Define opens with its hero line");
+  eq(parts.map((p) => p.steps).join(","), Object.values(STEPS).join(","), "6, 7, 4 and 4 steps");
+  const stepIds = Object.entries(STEPS).flatMap(([p, n]) => Array.from({ length: n }, (_, i) => `how-${p.toLowerCase()}-${i + 1}`));
+  eq(stepIds.length, 21, "21 step slots");
+  for (const id of stepIds) {
+    eq(await page.locator(`li#${id}[data-step="${id}"]`).count(), 1, `step ${id}`);
+    assert((await page.locator(`[data-slot="${id}"]`).count()) >= 1, `slot ${id} exists`);
+    assert(SLOT_IDS.includes(id), `${id} is in the registry`);
+  }
+  for (const [anchor, part] of [["review-cycle", "how-assess"], ["cockpit", "how-plan"], ["development-arc", "how-grow"]]) {
+    eq(await page.locator(`#${part} #${anchor}`).count(), 1, `footer anchor #${anchor} sits on ${part}`);
+  }
+  await ctx.close();
+});
+
+await test("how it works: the sticky panel shows the active step's slot, changing on click, on the panel buttons and on scroll", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const activeSlot = (part) => page.evaluate((p) => {
+    const on = [...document.querySelectorAll(`[data-panel="${p}"] [data-panel-slot]`)].filter((e) => e.dataset.active === "true");
+    return on.map((e) => e.dataset.panelSlot).join(",") + "|" + (on[0] ? Math.round(parseFloat(getComputedStyle(on[0]).opacity)) : "");
+  }, part);
+  eq(await activeSlot("Define"), "how-define-1|1", "step 1 shown first");
+  assert(await page.locator('[data-panel="Define"]').isVisible(), "panel visible at desktop");
+  await page.locator("#how-define-3").click();
+  await page.waitForTimeout(600);
+  eq(await activeSlot("Define"), "how-define-3|1", "click selects step 3");
+  eq(await page.getAttribute("#how-define-3", "aria-current"), "step", "the step is marked current");
+  eq(await page.locator('[data-panel="Define"] [data-panel-slot="how-define-3"] [data-slot="how-define-3"]').count(), 1, "the panel shows that step's own slot");
+  await page.locator('[data-panel="Assess"] button').nth(4).click();
+  await page.waitForTimeout(600);
+  eq(await activeSlot("Assess"), "how-assess-5|1", "panel button selects Assess step 5");
+  await page.evaluate(() => document.getElementById("how-grow-3").scrollIntoView({ block: "center" }));
+  await page.waitForFunction(() => document.querySelector('[data-part="Grow"]').dataset.activeStep === "how-grow-3", null, { timeout: 4000 });
+  await page.waitForTimeout(500);
+  eq(await page.getAttribute('[data-part="Grow"]', "data-active-step"), "how-grow-3", "scrolling to step 3 keeps step 3 active");
+  eq(await activeSlot("Grow"), "how-grow-3|1", "the panel shows step 3's slot");
+  await page.evaluate(() => document.getElementById("how-grow-1").scrollIntoView({ block: "center" }));
+  await page.waitForFunction(() => document.querySelector('[data-part="Grow"]').dataset.activeStep === "how-grow-1", null, { timeout: 4000 });
+  await page.evaluate(() => document.getElementById("how-grow-3").scrollIntoView({ block: "center" }));
+  await page.waitForFunction(() => document.querySelector('[data-part="Grow"]').dataset.activeStep === "how-grow-3", null, { timeout: 4000 });
+  await page.waitForTimeout(700);
+  const top = await page.locator('[data-panel="Grow"]').evaluate((e) => e.getBoundingClientRect().top);
+  assert(top >= 60 && top <= 140, `the panel sticks under the header while scrolling (${top}px)`);
+  await page.screenshot({ path: path.join(SHOTS, "how-it-works-desktop.png") });
+  await ctx.close();
+});
+
+await test("how it works on a phone: each step shows its own slot under its text, and the sticky panel is hidden", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
+  assert(!(await page.locator('[data-panel="Define"]').isVisible()), "panel hidden on phones");
+  for (const id of ["how-define-1", "how-assess-7", "how-plan-2", "how-grow-4"]) {
+    const inline = page.locator(`li#${id} [data-slot="${id}"]`);
+    await inline.scrollIntoViewIfNeeded();
+    assert(await inline.isVisible(), `${id} slot inline under its step`);
+    const [t, s] = await Promise.all([page.locator(`li#${id} p`).boundingBox(), inline.boundingBox()]);
+    assert(s.y >= t.y + t.height - 1, `${id} slot sits under its text`);
+  }
+  await ctx.close();
+});
+
+await test("trust: the headline, five question-led answers, one image slot and the #faq anchor", async () => {
+  const { ctx, page } = await openPage();
+  eq((await page.textContent("#trust h2")).trim(), "Built for trust, not automation.", "headline");
+  const qs = await page.$$eval("#trust dt", (els) => els.map((e) => e.textContent.trim()));
+  eq(qs.join(" | "), "Who makes the call? | Is it fair? | Where does our data go? | What happens to what I say? | Will people know AI is involved?", "questions");
+  assert((await page.textContent("#trust dd")).startsWith("People do, always."), "people make the call");
+  eq(await page.locator('#trust [data-slot="trust"]').count(), 1, "one image slot");
+  eq(await page.locator("#trust #faq").count(), 1, "#faq anchor (footer FAQ link)");
+  await ctx.close();
+});
+
+await test("image slots: every registry slot is on the page, empty slots are calm frames with no visitor text", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  eq(SLOT_IDS.length, 24, "24 slots: hero, why now, trust and 21 steps");
+  for (const id of SLOT_IDS) assert((await page.locator(`[data-slot="${id}"]`).count()) >= 1, `${id} on the page`);
+  const empty = await page.$$eval("[data-slot][data-placeholder]", (els) => els.map((e) => {
+    const copy = e.cloneNode(true);
+    copy.querySelectorAll(".ph-badge").forEach((b) => b.remove());
+    return { text: copy.textContent.trim(), badgesHidden: [...e.querySelectorAll(".ph-badge")].every((b) => getComputedStyle(b).display === "none"), img: !!e.querySelector("img") };
+  }));
+  assert(empty.every((e) => e.text === "" && e.badgesHidden && !e.img), "empty frames show no text and no image to visitors");
   await ctx.close();
 });
 
@@ -475,8 +592,8 @@ await test("old page addresses from the footer land on the right part of the sin
 });
 
 // ---------------------------------------------------------------- layout, review mode, safety
-await test("phones (375 and 390) and tablets (820): no sideways scroll, form fits the screen", async () => {
-  for (const width of [375, 390, 820]) {
+await test("phones (375 and 390), tablet (820) and desktop (1440): no sideways scroll, form fits the screen", async () => {
+  for (const width of [375, 390, 820, 1440]) {
     const { ctx, page } = await openPage({ viewport: { width, height: 844 } });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     assert(sw <= width, `page is ${sw}px wide at ${width}px`);
@@ -492,31 +609,36 @@ await test("phones (375 and 390) and tablets (820): no sideways scroll, form fit
   }
 });
 
-await test("review mode: visitors see no placeholder labels, ?review shows them", async () => {
-  const pub = await openPage();
-  eq(await pub.page.$$eval(".ph-badge", (els) => els.filter((e) => e.offsetParent !== null).length), 0, "no labels for visitors");
+await test("review mode: visitors see no labels, ?review shows every badge and each image slot's id and brief", async () => {
+  // textContent, because innerText applies the badge's uppercase style.
+  const visible = (page, sel) => page.$$eval(sel, (els) => els.filter((e) => getComputedStyle(e).display !== "none" && e.getClientRects().length > 0).map((e) => e.textContent.trim()));
+  const pub = await openPage({ viewport: { width: 1440, height: 900 } });
+  eq((await visible(pub.page, ".ph-badge")).length, 0, "no labels for visitors");
   assert((await pub.page.locator("[data-placeholder]").count()) > 0, "placeholders are still marked for the launch check");
   await pub.ctx.close();
-  const rv = await openPage({ query: "?review" });
-  assert((await rv.page.$$eval(".ph-badge", (els) => els.filter((e) => e.offsetParent !== null).length)) > 0, "labels shown in review mode");
+  const rv = await openPage({ viewport: { width: 1440, height: 900 }, query: "?review" });
+  const shown = await visible(rv.page, ".ph-badge");
+  for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Placeholder: the 60-second film plays here when it is ready"]) {
+    assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
+  }
+  const slotBadge = await visible(rv.page, '#why-now [data-slot="why-now"] .ph-badge');
+  assert(slotBadge.length === 1 && slotBadge[0].includes("why-now") && slotBadge[0].includes("Leaders asking"), `slot id and brief shown (${slotBadge[0]})`);
+  await rv.page.locator('#distinctive [role="tab"]').nth(3).click();
+  assert(await rv.page.locator("#panel-fast-growth .ph-badge").isVisible(), "Fast Growth note shown");
+  await rv.page.screenshot({ path: path.join(SHOTS, "review-mode.png") });
   await rv.ctx.close();
 });
 
-await test("every sample-data visual sits under an Illustrative Sample Data label", async () => {
-  const { ctx, page } = await openPage();
-  const missing = await page.evaluate(() => {
-    const frames = [...document.querySelectorAll("#video, #part-panel, #board")];
-    return frames.filter((f) => !f.querySelector(".sample-badge")).map((f) => f.id);
-  });
-  eq(missing.length, 0, `frames without the label: ${missing.join(", ")}`);
-  await ctx.close();
-});
-
-await test("the page never names the first client, its figures or a price", async () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").toLowerCase();
-  for (const t of ["brightstar", "60 to 100", "350 lines", "24-month", "$35", "35,000", "$2,000", "chatgpt"]) {
-    assert(!html.includes(t), `page contains "${t}"`);
+await test("the page never names the client, uses no figure beyond the final copy, and shows no price", async () => {
+  const raw = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const html = raw.toLowerCase();
+  for (const t of ["brightstar", "bcp", "candida", "60 to 100", "350 lines", "24-month", "$35", "35,000", "$2,000", "chatgpt"]) {
+    const re = new RegExp(`(?<![a-z0-9])${t.replace(/[$]/g, "\\$")}(?![a-z0-9])`);
+    assert(!re.test(html), `page contains "${t}"`);
   }
+  const visible = raw.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+  const money = [...visible.matchAll(/[$€£]\s?\d[\d,.]*\s?\w*/g)].map((m) => m[0].trim());
+  eq(money.join(" | "), "$5 billion", "the only money figure is the final copy's $5 billion (assets under management, not a price)");
 });
 
 await test("production config.js is valid and documents how to connect leads", async () => {

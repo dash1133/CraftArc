@@ -1,24 +1,54 @@
 # CraftArc website
 
-A single-page executive site built with Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4, recharts and lucide-react, to the specification in `docs/Website_Build_Instructions.md` (Dash, 26 Nov 2026) and the CraftArc Concept Memo (Draft v1). There are no photos, screenshots or video: every visual is drawn in code. The footer is the site's original footer and never changes (`CLAUDE.md`, item 7).
+A single-page executive site built with Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4 and lucide-react. Every visible line in the page body is Dash's final website copy (`docs/source/CraftArc_Website_Copy_Final.pdf`, 28 Nov 2026), verbatim: "final wording. do not change." Where a section is long, the type is smaller. The footer is the site's original footer and never changes (`CLAUDE.md`, item 7).
 
 ```
 website/
 ├── src/
-│   ├── app/                 layout (fonts, metadata, review mode), page (the nine sections), globals.css
+│   ├── app/                 layout (fonts, metadata, review mode), page, globals.css
 │   ├── content/
-│   │   ├── copy.ts          every headline, line and call to action, and STANDARD_WORD ("Great" or "Good")
-│   │   ├── sampleDashboard.ts  all illustrative sample numbers
+│   │   ├── copy.ts          the final copy, verbatim, by section
+│   │   ├── imageSlots.ts    the image-slot registry: id, section, aspect ratio, brief, src and alt
 │   │   └── footer.ts        the footer markup, unchanged (do not edit)
-│   ├── components/          Navbar, BriefingModal, Footer, sections/ (nine), visuals/ (eight)
+│   ├── components/          Navbar, BriefingModal, HomeMain (the six sections), Footer, sections/ (six), visuals/
 │   └── lib/leads.ts         attribution, lead scoring, delivery
 ├── public/
 │   ├── config.js            where leads go (edit before launch, then rebuild and commit out/)
 │   ├── assets/img/          logo and favicon
+│   ├── images/slots/        images for the slots (add them here)
 │   └── about.html, book-a-demo.html, private-equity.html   redirects for the footer's links
-├── tests/                   browser tests, copy lint, launch check, footer snapshot
+├── tests/                   browser tests, copy lint and the approved copy, launch check, footer snapshot
 └── out/                     the built site: committed, and exactly what Vercel serves
 ```
+
+## The page
+
+Six sections, in the final copy's order. The navbar links to each by its section name, and its "Book a Briefing" button opens the briefing form.
+
+| Section | id | What it shows | Image |
+|---|---|---|---|
+| 1. Hero | `top` | The security labels (SOC 2 · ISO 27001), the headline, the bridge line into the four parts, Book a Briefing and Watch the 60s Story | The 16:9 video slot (`#video`): a poster placeholder until the film exists. Watch the 60s Story and the play button open a lightbox. |
+| 2. Why now | `why-now` | Three paragraphs, each led by its opening sentence | One slot |
+| 3. What makes us distinctive | `distinctive` | Four use-case tabs (Professional Services, Global Teams, Mergers & Acquisitions, Fast Growth). Each box pairs every pain (quieter) with its solution (stronger, with a part tag in its corner) and closes with one outcome. | None, by design |
+| 4. Proof | `proof` (and `#setup`) | Context, what they tried, the CraftArc experience (seven points with line icons) and the commitment, on a dark band. The firm is never named. | None, by design |
+| 5. How it works | `how` | Define, Assess, Plan and Grow, each with its hero line and numbered steps (6, 7, 4 and 4) | One slot per step (21). On desktop a sticky panel beside the steps shows the active step's slot: it follows the step in view, a click on a step, or the panel's step buttons. On phones each slot sits under its step. |
+| 6. Trust | `trust` (and `#faq`) | "Built for trust, not automation." and five question-led answers | One slot |
+
+The four parts share one neutral chip style and are told apart by name and a small icon (`PART_CHIP` and `PART_ICON` in `src/components/visuals/ui.tsx`). Status colors stay reserved for leadership data.
+
+## Image slots
+
+`src/content/imageSlots.ts` lists all 24 slots: `hero-video`, `why-now`, `trust`, and `how-define-1` to `how-define-6`, `how-assess-1` to `how-assess-7`, `how-plan-1` to `how-plan-4`, `how-grow-1` to `how-grow-4`. Each entry has a stable id, its section, its aspect ratio (16:9 for the video, 4:3 for Why now and Trust, 16:10 for the steps) and a one-line brief of what the image should show, taken from the copy beside it. The file's header lists the rules every image follows (the agent is "CraftArc Agent", three rating levels, the masked sample competencies, never the client).
+
+An empty slot shows visitors a calm empty frame at its aspect ratio, with no text. It carries `data-placeholder`, so the launch check counts it. Add `?review` to the address to see each slot's id and brief on the frame.
+
+To fill a slot:
+
+1. Put the image in `public/images/slots/`, named after the slot, for example `how-define-3.png`.
+2. In `src/content/imageSlots.ts`, add `src: "/images/slots/how-define-3.png"` and a one-sentence `alt` to that slot's entry.
+3. Rebuild (`npm run build`), run `bash website/tests/check_all.sh`, and commit `website/out` with the change.
+
+The hero's `hero-video` slot is the poster. To play the film, pass `src` (and `captionsSrc`) to `HeroDemoVideo` in `src/components/sections/HeroSection.tsx`.
 
 ## Work on it
 
@@ -35,6 +65,10 @@ npm run build
 ```
 
 `npm run build` writes the static site to `website/out`. Commit `website/out` with every change: Vercel serves those files and builds nothing. Builds are reproducible (the build ID is a hash of the sources), and `node tests/check_build_fresh.mjs` fails if `out/` is out of date. Add `?review` to any address to see the placeholder labels that visitors never see. Add `?briefing=open` to open the briefing form on arrival.
+
+## Changing the copy
+
+The copy is Dash's final copy and does not change without Dash. If Dash issues new copy, update the PDF in `docs/source/` (and its text extraction), `tests/approved_copy.txt` and `src/content/copy.ts` together. The copy lint fails if they disagree: every line of `approved_copy.txt` must be in the PDF's text, every copy line must be on the page, and every text block in the page body must come from `approved_copy.txt`.
 
 ## Preview website (no Vercel needed)
 
@@ -54,12 +88,14 @@ python3 website/tests/launch_check.py
 
 It says READY only when all of these are done:
 
-1. **Connect the lead form.** In `public/config.js` (then rebuild and commit `out/`), set `leadEndpoint` to a URL that accepts a JSON POST (Formspree, a Zapier or Make webhook, HubSpot, or your own API). With only `leadEmail` set, the form opens the visitor's email app. With neither, it says it is not connected and logs an error.
-2. **Supply the 60-second film.** Until then a coded storyboard plays in the lightbox. Pass `src` (and `captionsSrc`) to `HeroDemoVideo` in `src/components/sections/HeroSection.tsx`, then remove its placeholder mark.
-3. **Verify the three figures** in the urgency strip against the full Korn Ferry and Heidrick & Struggles reports (the memo asks for this), record it in `docs/Claims_Ledger.md`, and remove the placeholder mark in `UrgencyStrip.tsx`.
-4. **Decide what to show of Part 4.** The board view is not built yet. It is tagged "In development" and uses sample data.
-5. **Publish a full privacy notice**, and confirm the AgenticPM legal links in the footer cover CraftArc.
-6. **Remove the noindex setting** (`robots` in `src/app/layout.tsx`).
+1. **Fill the image slots** (24, see above), or decide which stay empty and remove their placeholder mark.
+2. **Supply the 60-second film.** Until then the video slot shows its poster placeholder.
+3. **Confirm ISO 27001.** Only SOC 2 Type 2 is confirmed. The hero's ISO 27001 label is marked until Dash confirms it (or it is removed).
+4. **Verify the ON Partners figure** ("94% of leaders say it's already changing the job") at source, record it in `docs/Claims_Ledger.md` (F01), and remove the placeholder mark in `WhyNowSection.tsx` (the `verify` field in `copy.ts`).
+5. **Decide on the Fast Growth tab** (keep or drop), then remove its `reviewNote` in `copy.ts`.
+6. **Connect the lead form.** In `public/config.js` (then rebuild and commit `out/`), set `leadEndpoint` to a URL that accepts a JSON POST (Formspree, a Zapier or Make webhook, HubSpot, or your own API). With only `leadEmail` set, the form opens the visitor's email app. With neither, it says it is not connected and logs an error.
+7. **Publish a full privacy notice**, and confirm the AgenticPM legal links in the footer cover CraftArc.
+8. **Remove the noindex setting** (`robots` in `src/app/layout.tsx`).
 
 ## What a lead looks like
 
@@ -83,7 +119,9 @@ Every change follows the ordered checklist in `CLAUDE.md`. Run its automated ste
 bash website/tests/check_all.sh
 ```
 
-It runs ESLint and the static build, the copy lint self-test and the copy lint, the 34 browser tests and the launch check. The browser tests serve `website/out` with a mock lead endpoint and cover: page health, no raster images or video, the nine sections in order, the navbar, the hero and its story player (open, auto-advance, step, Escape, backdrop), the urgency sources, the promises, the four-part tabs (click, arrow keys, diagram), the comparison table, the five board tabs (each draws a chart), trust and setup, the final call to action, the briefing form (accessibility, validation, full payload, honeypot, double submit, server error and retry, network failure, email fallback, unconfigured form, scoring, attribution, `?briefing=open`), the footer against its snapshot and every footer link, the redirect pages, phone and tablet widths, review mode, sample-data labels, and that the page never names the client, its figures or a price.
+It runs ESLint and the static build, the build freshness check, the copy lint self-test and the copy lint, the 35 browser tests, the preview build and check, and the launch check. The browser tests serve `website/out` with a mock lead endpoint and cover: page health, the six sections in order, the navbar links, the hero (security labels, the four parts, both buttons), the video slot and its lightbox, Why now, the use-case tabs (click, arrow keys, Home and End, four boxes per tab with paired pains and solutions, tags and one outcome), the neutral part style, the draft badges, Proof and its `#setup` anchor, How it works (21 step slots with their ids, the sticky panel on click, on its buttons and on scroll, slots inline on phones), Trust and its `#faq` anchor, the image-slot registry, the briefing form (accessibility, validation, full payload, honeypot, double submit, server error and retry, network failure, email fallback, unconfigured form, scoring, attribution, `?briefing=open`), the footer against its snapshot and every footer link, the redirect pages, phone, tablet and desktop widths, review mode, and that the page never names the client or shows a price.
+
+The `recharts` package is still listed in `package.json` but no longer used by the page.
 
 ## Hosting
 

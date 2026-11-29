@@ -1,11 +1,25 @@
-"""Copy checks for the CraftArc website, against Dash's writing rules, the build instructions and the
-claims ledger. Reads the built pages (website/out/*.html), so run `npm run build` in website/ first.
+"""Copy checks for the CraftArc website. Reads the built pages (website/out/*.html), so run `npm run build` in
+website/ first.
 
 Run:  python3 website/tests/copy_lint.py            (errors fail the run, warnings are for a human)
       python3 website/tests/copy_lint.py --self-test (proves every check still fires)
 
-Text inside an element marked data-sample is illustrative sample data: it is checked for writing
-rules, but not against the number allowlist. Text inside data-placeholder is listed as a warning.
+Since issue 017 the page copy is Dash's final website copy (docs/source/CraftArc_Website_Copy_Final.pdf, 28 Nov 2026),
+verbatim: "final wording. do not change." So the lint checks the page against that copy, kept as plain text in
+tests/approved_copy.txt:
+
+  1. Every line of approved_copy.txt is in the PDF's text (docs/source/CraftArc_Website_Copy_Final.txt).
+  2. Every copy line of approved_copy.txt appears on the built page, word for word (nothing dropped or changed).
+  3. Every visible text block in the page body (<main>) comes from approved_copy.txt (nothing invented).
+  4. Never on any page, approved or not: the client's name, internal details, or a price (FORBIDDEN).
+  5. Dash's writing rules (fingerprints, banned words, word rules, American spelling, ASD-STE100, the number
+     allowlist) are errors for text that is not in the approved copy: the navbar, the briefing form, alt text,
+     aria labels, review badges and the footer. For approved copy they are warnings only, because the final
+     copy wins (it has semicolons, "centre", long sentences and the client's own attempt).
+
+Text inside data-sample is illustrative sample data (exempt from the number allowlist). Text inside
+data-placeholder is listed as a warning, because launch_check.py blocks it. Text inside .ph-badge is a review-mode
+badge: visitors never see it, so it is exempt from checks 2 and 3, but the writing rules apply.
 """
 import html
 import json
@@ -15,7 +29,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
+REPO = SITE.parent
 OUT = SITE / "out"
+APPROVED = SITE / "tests" / "approved_copy.txt"
+SOURCE_TXT = REPO / "docs" / "source" / "CraftArc_Website_Copy_Final.txt"
 
 BANNED_WORDS = [
     "delve", "leverage", "unlock", "seamless", "robust", "game-changer", "game changer", "landscape", "navigate",
@@ -24,7 +41,7 @@ BANNED_WORDS = [
     "in conclusion", "at the end of the day", "thrilled", "humbled", "guaranteed", "100%", "revolutionary",
     "best-in-class", "world-class", "ai decides", "replace your",
 ]
-# AI-writing fingerprints from Dash's edit-pass checklist (dash-writing, part A). Each is an error.
+# AI-writing fingerprints from Dash's edit-pass checklist (dash-writing, part A).
 FINGERPRINTS = [
     (r"[—–‒―]", "A1 em or en dash"),
     (r"\s--\s", "A1 double hyphen used as a dash"),
@@ -37,12 +54,17 @@ FINGERPRINTS = [
     (r"\bin (today's|this) (fast-paced|ever-changing|rapidly evolving)\b", "A4 stock phrase"),
     (r"!", "exclamation mark (not in Dash's voice)"),
 ]
-# Never in public copy: the client's name, confidential or internal detail, prices.
+# Never on any page, even inside approved copy: the client's name, confidential or internal detail, prices.
 FORBIDDEN = [
     "bcp", "brightstar", "candida", "$35", "$50", "35,000", "50,000", "$2,000", "$2k", "chatgpt", "stage 2",
     "succession economy", "seven domains", "32 skills", "sandbox",
+    # the client's competency framework gives the client away (Dash, 29 Nov 2026): use the masked sample set only
+    "lp-capital test", "lp capital test", "culture test", "culture carrier", "driving ai", "sourcing-focused",
 ]
-# The build instructions and the memo (Dash, 25 and 26 Nov 2026): rules for the words. (pattern, message, case_sensitive)
+# A money figure outside the approved copy is treated as a price (the approved copy's "$5 billion in assets under
+# management" is the client's size, not a price).
+PRICE = re.compile(r"[$€£]\s?\d|\b\d[\d,.]*\s?(usd|dollars|per (seat|user|head|leader|year|month))\b", re.I)
+# Rules for the words (the build instructions and the memo). (pattern, message, case_sensitive)
 RULES = [
     (r"\b(the agent|ai|craftarc|the platform)\s+(decides|makes (the|every) (call|decision)|promotes|fires)\b",
      "never imply the AI makes employment decisions: people make every call", False),
@@ -54,19 +76,12 @@ RULES = [
     (r"\bpredict", "never write that CraftArc predicts when a leader will be ready", False),
     (r"\bappraisal\b|\bratings? tools?\b", "never position CraftArc as (or against) an appraisal or ratings tool", False),
     (r"\bsome (companies|organizations|firms)\b|\bmany (companies |organizations |firms )?struggle", "no hedges ('some companies', 'many struggle')", False),
-    (r"\b60 to 100\b|\b350 lines\b|\b24-month\b|\b(eight|8) to (ten|10) (client )?interviews\b", "no result or figure from the first client", False),
-    (r"\bdo-it-yourself\b|\bDIY\b", "never mention the client's do-it-yourself attempt", False),
-]
-# Lines from the build instructions that must appear word for word.
-SPEC_LINES = [
-    "Can you tell if your company has a gap in leadership depth?",
-    "What are the risks associated with your current leadership profile?",
-    "Other tools collect forms. CraftArc holds the conversation.",
-    "A live portfolio of your leadership bench.",
-    "The firm is building depth at Principal and MD level. The real risk is the Partner layer: behind on the new competencies, slow to be acted on, and short of the development that works best.",
-    "Know your bench before your next review cycle.",
-    "See the live platform and walk through a sample board pack.",
-    "Live and in production at a private equity firm.",
+    (r"\b60 to 100\b|\b350 lines\b|\b24-month\b|\b(eight|8) to (ten|10) (client )?interviews\b", "no result or figure from the first client beyond the final copy", False),
+    (r"\bdo-it-yourself\b|\bDIY\b", "the client's own attempt appears only in the final copy's words ('What they tried')", False),
+    # Dash, 29 Nov 2026: one name for the agent, and one three-level rating scale
+    (r"\bAI (executive )?coach\b|\bask arc\b|\bdeal advisor\b", "the AI agent is always called 'CraftArc Agent'", False),
+    (r"\b(1|one) ?(to|-) ?(4|5|four|five)(-point| point)? (rating )?scale\b|\b(4|5|four|five)-point (rating )?scale\b",
+     "ratings have three levels (Developing, Proficient, Distinctive), never a 1 to 4 or 1 to 5 scale", False),
 ]
 BRITISH_SPELLINGS = {
     "organisation": "organization", "organise": "organize", "judgement": "judgment", "licence": "license",
@@ -86,18 +101,10 @@ STE_MAX_PARAGRAPH = 6      # paragraphs, 6 sentences at most
 IMPERATIVE_STARTS = ("book", "bring", "write", "see", "read", "watch", "choose", "enter", "please", "tell", "ask",
                      "start", "set", "add", "remove", "run", "check", "confirm", "send", "call", "email", "request", "schedule")
 PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ed|\w+en)\s+by\b", re.I)
-# Numbers in public copy outside sample data. Each traces to docs/Claims_Ledger.md (section "Next.js rebuild").
+# Numbers allowed in text that is NOT approved copy (numbers inside the approved copy come from Dash's final copy).
+# Each traces to docs/Claims_Ledger.md.
 ALLOWED_NUMBERS = {
-    "1": "U01 (1 in 4), U03 (1/3+), M01 (1 AI agent), Part 1",
-    "2": "M02 (2 emerging competencies), Part 2",
-    "3": "U03, W04 (ready in 3 years), M02 (3 levels), Part 3",
-    "4": "U01 (1 in 4), M01 (four parts), Part 4",
-    "5": "W04 (ready in 5 to 7 years), M02 (5 traditional competencies)",
-    "7": "W04 (ready in 5 to 7 years), M02 (7 competencies)",
-    "17": "U02", "60": "U02 (60% of directors and CEOs), H01 (the 60s story)",
-    "25": "L24 (about 25 minutes per conversation)", "360": "M03 (the term 360-degree dialogues)",
-    "01": "setup step number", "02": "setup step number", "03": "setup step number",
-    "2026": "copyright year and source dates",
+    "2026": "copyright year in the unchanged footer",
 }
 
 
@@ -107,32 +114,34 @@ BLOCK = {"p", "li", "h1", "h2", "h3", "h4", "summary", "figcaption", "label", "o
 
 
 class TextGrab(HTMLParser):
-    """Collects text blocks with a flag for sample data and placeholders, tracking nesting with a stack."""
+    """Collects text blocks with flags (sample data, placeholder, review badge, inside <main>), tracking nesting."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.stack = []  # (tag, skip, sample, placeholder)
-        self.items = []  # (kind, text)
+        self.stack = []  # (tag, skip, sample, placeholder, badge, main)
+        self.items = []  # dicts: kind, text, badge, main
         self.cur = []
 
     def state(self):
-        return self.stack[-1][1:] if self.stack else (False, False, False)
+        return self.stack[-1][1:] if self.stack else (False, False, False, False, False)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        skip, sample, ph = self.state()
+        skip, sample, ph, badge, main = self.state()
         skip = skip or tag in ("script", "style", "svg", "noscript", "template")
         sample = sample or "data-sample" in a
         ph = ph or "data-placeholder" in a
+        badge = badge or "ph-badge" in (a.get("class") or "").split()
+        main = main or tag == "main"
         if tag in BLOCK:
             self.flush()
         for k in ("alt", "aria-label", "title"):
             if a.get(k) and not skip:
-                self.items.append(("attr", a[k]))
+                self.items.append({"kind": "attr", "text": a[k], "badge": badge, "main": main})
         if tag == "meta" and (a.get("name") == "description" or (a.get("property") or "").startswith("og:d")):
-            self.items.append(("attr", a.get("content") or ""))
+            self.items.append({"kind": "attr", "text": a.get("content") or "", "badge": False, "main": False})
         if tag not in VOID:
-            self.stack.append((tag, skip, sample, ph))
+            self.stack.append((tag, skip, sample, ph, badge, main))
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -148,19 +157,68 @@ class TextGrab(HTMLParser):
                 break
 
     def handle_data(self, data):
-        skip, sample, ph = self.state()
+        skip, sample, ph, badge, main = self.state()
         if not skip:
-            self.cur.append((data, sample, ph))
+            self.cur.append((data, sample, ph, badge, main))
 
     def flush(self):
         if not self.cur:
             return
-        text = re.sub(r"\s+", " ", "".join(d for d, _, _ in self.cur)).strip()
-        sample = any(s for _, s, _ in self.cur)
-        ph = any(p for _, _, p in self.cur)
+        text = re.sub(r"\s+", " ", "".join(c[0] for c in self.cur)).strip()
         if text:
-            self.items.append(("placeholder" if ph else "sample" if sample else "site", text))
+            sample = any(c[1] for c in self.cur)
+            ph = any(c[2] for c in self.cur)
+            self.items.append({"kind": "placeholder" if ph else "sample" if sample else "site", "text": text,
+                               "badge": any(c[3] for c in self.cur), "main": any(c[4] for c in self.cur)})
         self.cur = []
+
+
+def norm(s):
+    return re.sub(r"\s+", " ", s.replace(" ", " ").replace("​", "")).strip()
+
+
+def load_approved(text):
+    """Returns (copy_lines, label_lines) from the approved_copy.txt format."""
+    copy, labels = [], []
+    for ln in text.split("\n"):
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("label: "):
+            labels.append(norm(s[7:]))
+        else:
+            copy.append(norm(s))
+    return copy, labels
+
+
+def source_text(raw):
+    """The PDF's text as one string: page headers and footers dropped, layout line breaks joined."""
+    out = ""
+    for ln in raw.replace("​", "").split("\n"):
+        s = ln.strip()
+        if not s or s == "CraftArc Website Copy — Final" or re.fullmatch(r"Page \d+ of \d+", s):
+            continue
+        out = out + s if re.search(r"[A-Za-z]-$", out) else (out + " " + s if out else s)
+    return norm(out)
+
+
+def has_words(line, t):
+    return re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", line) is not None
+
+
+def sentences(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+
+
+def is_approved(text, corpus):
+    """True if the text comes from the approved copy: inside one approved line, or sentence by sentence."""
+    t = norm(text)
+    if not re.search(r"[A-Za-z0-9]", t):
+        return True
+    if any(has_words(line, t) for line in corpus):
+        return True
+    parts = sentences(t)
+    return len(parts) > 1 and all(any(has_words(line, s) for line in corpus) for s in parts)
 
 
 def pages():
@@ -173,63 +231,87 @@ def site_items():
         g = TextGrab()
         g.feed(page.read_text())
         g.flush()
-        items += [(kind, html.unescape(t), page.name) for kind, t in g.items]
+        for it in g.items:
+            it["text"] = html.unescape(it["text"])
+            it["page"] = page.name
+            items.append(it)
     return items
 
 
-def sentences(text):
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
-
-
-def check(items):
-    errors, warnings = [], []
-    for kind, t, page in items:
-        where = f"{page} {kind}"
-        low = t.lower()
-        if kind == "placeholder":
-            warnings.append(f"[placeholder, blocked by launch_check.py] {t[:90]}")
-        if ";" in t:
-            errors.append(f"[semicolon] {where}: {t[:90]}")
-        if re.search(r"\s-\s", t):
-            errors.append(f"[spaced hyphen used as a dash] {where}: {t[:90]}")
-        for pat, label in FINGERPRINTS:
-            if re.search(pat, t, flags=re.I):
-                errors.append(f"[{label}] {where}: {t[:90]}")
-        for w in BANNED_WORDS:
-            if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", low):
-                errors.append(f"[banned word '{w}'] {where}: {t[:90]}")
-        for w in FORBIDDEN:
-            if re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", low):
-                errors.append(f"[forbidden '{w}'] {where}: {t[:90]}")
-        for pat, msg, case in RULES:
-            if re.search(pat, t, flags=0 if case else re.I):
-                errors.append(f"[{msg}] {where}: {t[:90]}")
-        for gb, us in BRITISH_SPELLINGS.items():
-            if re.search(r"\b" + gb + r"(s|d|ing)?\b", low):
-                errors.append(f"[British spelling '{gb}', use '{us}'] {where}: {t[:90]}")
-        if PASSIVE.search(t):
-            warnings.append(f"[STE: passive voice, prefer active] {where}: {t[:90]}")
-        sents = sentences(t)
-        if kind != "attr" and len(sents) > STE_MAX_PARAGRAPH:
-            errors.append(f"[STE: paragraph of {len(sents)} sentences, max {STE_MAX_PARAGRAPH}] {where}: {t[:90]}")
-        if kind not in ("sample", "placeholder"):
-            for n in re.findall(r"(?<![\w.])\d+(?:,\d{3})*", t):
-                if n not in ALLOWED_NUMBERS:
-                    errors.append(f"[number '{n}' not in the claims ledger] {where}: {t[:90]}")
-        if re.search(r"\bnot\b[^.]{0,50}\bbut\b", low):
-            warnings.append(f"[contrast framing, check it is deliberate] {where}: {t[:90]}")
-        if kind == "attr":
-            continue
+def style_findings(t, kind, badge):
+    """Dash's writing rules for one text block. Returns a list of messages."""
+    found, low = [], t.lower()
+    if ";" in t:
+        found.append("semicolon")
+    if re.search(r"\s-\s", t):
+        found.append("spaced hyphen used as a dash")
+    for pat, label in FINGERPRINTS:
+        if re.search(pat, t, flags=re.I):
+            found.append(label)
+    for w in BANNED_WORDS:
+        if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", low):
+            found.append(f"banned word '{w}'")
+    for pat, msg, case in RULES:
+        if re.search(pat, t, flags=0 if case else re.I):
+            found.append(msg)
+    for gb, us in BRITISH_SPELLINGS.items():
+        if re.search(r"\b" + gb + r"(s|d|ing)?\b", low):
+            found.append(f"British spelling '{gb}', use '{us}'")
+    sents = sentences(t)
+    if kind != "attr" and len(sents) > STE_MAX_PARAGRAPH:
+        found.append(f"STE: paragraph of {len(sents)} sentences, max {STE_MAX_PARAGRAPH}")
+    if kind != "attr":
         for s in sents:
             n_words = len(s.split())
             procedural = s.lower().startswith(IMPERATIVE_STARTS)
             limit = STE_MAX_PROCEDURAL if procedural else STE_MAX_DESCRIPTIVE
             if n_words > limit:
-                errors.append(f"[STE: {'procedural' if procedural else 'descriptive'} sentence of {n_words} words, max {limit}] {where}: {s[:90]}")
-    home = " ".join(t for _, t, page in items if page == "index.html")
-    for line in SPEC_LINES:
-        if line not in home:
-            errors.append(f"[spec line missing or changed on the homepage] {line}")
+                found.append(f"STE: {'procedural' if procedural else 'descriptive'} sentence of {n_words} words, max {limit}")
+    return found
+
+
+def check(items, copy_lines, labels, source=None):
+    errors, warnings = [], []
+    corpus = copy_lines + labels
+    # 1. approved_copy.txt against the PDF's text
+    if source is not None:
+        for line in corpus:
+            if line not in source:
+                errors.append(f"[approved_copy.txt line not found in the final copy PDF text] {line[:90]}")
+    for it in items:
+        t, kind = it["text"], it["kind"]
+        where = f"{it['page']} {'badge' if it['badge'] else kind}{' main' if it['main'] else ''}"
+        low = t.lower()
+        approved = not it["badge"] and is_approved(t, corpus)
+        if kind == "placeholder" and not it["badge"]:
+            warnings.append(f"[placeholder, blocked by launch_check.py] {t[:90]}")
+        # 4. never on any page
+        for w in FORBIDDEN:
+            if re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", low):
+                errors.append(f"[forbidden '{w}'] {where}: {t[:90]}")
+        if not approved and PRICE.search(t):
+            errors.append(f"[a price or money figure that is not in the approved copy] {where}: {t[:90]}")
+        # 3. nothing invented in the page body
+        if it["main"] and not it["badge"] and kind != "attr" and not approved:
+            errors.append(f"[not in the approved copy: the page body is Dash's final copy, verbatim] {where}: {t[:90]}")
+        # 5. writing rules: errors for our own text, warnings for the approved copy
+        found = style_findings(t, kind, it["badge"])
+        if PASSIVE.search(t):
+            warnings.append(f"[STE: passive voice, prefer active] {where}: {t[:90]}")
+        if approved:
+            warnings += [f"[approved copy kept verbatim: {m}] {where}: {t[:90]}" for m in found]
+            continue
+        errors += [f"[{m}] {where}: {t[:90]}" for m in found]
+        if kind not in ("sample", "placeholder") and not it["badge"]:
+            for n in re.findall(r"(?<![\w.])\d+(?:,\d{3})*", t):
+                if n not in ALLOWED_NUMBERS:
+                    errors.append(f"[number '{n}' not in the approved copy or the claims ledger] {where}: {t[:90]}")
+    # 2. every copy line on the homepage, word for word
+    body = " ".join(norm(it["text"]) for it in items
+                    if it.get("page") == "index.html" and it["main"] and not it["badge"] and it["kind"] != "attr")
+    for line in copy_lines:
+        if line not in body:
+            errors.append(f"[approved copy missing or changed on the page] {line[:90]}")
     return errors, warnings
 
 
@@ -237,12 +319,17 @@ def main():
     if not (OUT / "index.html").exists():
         print("copy lint: no build found, run `npm run build` in website/ first")
         sys.exit(1)
+    copy_lines, labels = load_approved(APPROVED.read_text(encoding="utf-8"))
+    source = source_text(SOURCE_TXT.read_text(encoding="utf-8"))
     items = site_items()
-    errors, warnings = check(items)
-    report = {"errors": errors, "warnings": warnings, "checked_items": len(items),
-              "sample_items": sum(1 for k, _, _ in items if k == "sample")}
+    errors, warnings = check(items, copy_lines, labels, source)
+    approved_items = sum(1 for it in items if not it["badge"] and is_approved(it["text"], copy_lines + labels))
+    report = {"errors": errors, "warnings": warnings, "checked_items": len(items), "approved_items": approved_items,
+              "approved_copy_lines": len(copy_lines), "sample_items": sum(1 for it in items if it["kind"] == "sample")}
     (SITE / "tests" / "copy-lint-results.json").write_text(json.dumps(report, indent=1))
-    print(f"copy lint: {len(items)} items checked ({report['sample_items']} sample data), {len(errors)} errors, {len(warnings)} warnings")
+    print(f"copy lint: {len(items)} text blocks checked ({approved_items} from the approved copy), "
+          f"{len(copy_lines)} approved copy lines all checked against the PDF text and the page, "
+          f"{len(errors)} errors, {len(warnings)} warnings")
     for e in errors:
         print("  ERROR", e)
     for w in warnings:
@@ -268,37 +355,88 @@ RULE_SAMPLES = {
     "always in full: 'based on evidence, not opinion'": "Every call is based on evidence.",
     "say 'leadership time' (one term per concept)": "Without blocking days of senior time.",
     "never write that CraftArc predicts when a leader will be ready": "CraftArc predicts when a leader is ready.",
-    "no result or figure from the first client": "They spent 60 to 100 hours on it.",
+    "no result or figure from the first client beyond the final copy": "They spent 60 to 100 hours on it.",
+    "the AI agent is always called 'CraftArc Agent'": "Ask ARC drafts the review with your AI coach.",
+    "ratings have three levels (Developing, Proficient, Distinctive), never a 1 to 4 or 1 to 5 scale": "Each competency is rated on a 1 to 5 scale.",
 }
 
 
 def self_test():
-    """Prove every check still fires, that a clean sentence passes, and that sample data is exempt from numbers."""
+    """Prove every check still fires, that a clean sentence passes, and that the approved copy is told apart."""
     failed = [label for label, text in FINGERPRINT_SAMPLES.items()
               if label not in [l for p, l in FINGERPRINTS if re.search(p, text, flags=re.I)]]
     for msg, text in RULE_SAMPLES.items():
         if not any(m == msg and re.search(p, text, flags=0 if c else re.I) for p, m, c in RULES):
             failed.append(f"rule: {msg}")
     clean = "The agent gathers evidence and drafts. Evaluators and boards decide."
-    if [l for p, l in FINGERPRINTS if re.search(p, clean, flags=re.I)] or [m for p, m, c in RULES if re.search(p, clean, flags=0 if c else re.I)]:
+    if style_findings(clean, "site", False):
         failed.append("clean sentence was flagged")
     if [m for p, m, c in RULES if re.search(p, "The agent never makes the call. The evaluator does.", flags=re.I)]:
         failed.append("'never makes the call' was flagged")
-    g = TextGrab()
-    g.feed('<p>We have 99 leaders.</p><div data-sample><p>56% below target.</p></div><p data-placeholder>[slot 42]</p>')
-    g.flush()
-    errs, _ = check([(k, t, "test.html") for k, t in g.items])
+
+    def grab(markup):
+        g = TextGrab()
+        g.feed(markup)
+        g.flush()
+        for it in g.items:
+            it["page"] = "index.html"
+        return g.items
+
+    def run(markup, c, l):
+        """Errors for one sample, leaving out the coverage check (it has its own case below)."""
+        errs, warns = check(grab(markup), c, l)
+        return [e for e in errs if "missing or changed on the page" not in e], warns
+
+    # sample data is exempt from the number allowlist, our own text is not
+    copy, labels = load_approved("label: Pain\nReviews used to be written ad hoc; a drafting agent now brings consistency.\n"
+                                 "A fast-growing US private equity firm with more than $5 billion in assets under management.\n"
+                                 "Brightstar runs on CraftArc.\nThe firm is in its first cycle of reviews.")
+    errs, _ = check(grab('<p>We have 99 leaders.</p><div data-sample><p>56% below target.</p></div><p data-placeholder>[slot 42]</p>'), [], [])
     nums = [e for e in errs if "number" in e]
     if len(nums) != 1 or "99" not in nums[0]:
         failed.append(f"sample-data number exemption ({nums})")
-    if not re.search(r"\borganisation(s|d|ing)?\b", "our organisations grow"):
+    # approved copy keeps its semicolon (warning), our own text may not (error)
+    errs, warns = run("<main><p>Reviews used to be written ad hoc; a drafting agent now brings consistency.</p></main>", copy, labels)
+    if errs or not any("semicolon" in w for w in warns):
+        failed.append(f"approved copy with a semicolon should warn, not fail ({errs})")
+    errs, _ = run("<nav><a>Call us; we reply.</a></nav>", copy, labels)
+    if not any("[semicolon]" in e for e in errs):
+        failed.append("semicolon in our own text")
+    # nothing invented in the page body, but labels and review badges are fine
+    errs, _ = run('<main><h2>Four parts, one agent.</h2><p>Pain</p><span class="ph-badge">Draft</span></main>', copy, labels)
+    if len([e for e in errs if "not in the approved copy" in e]) != 1:
+        failed.append(f"invented headline in the page body ({errs})")
+    # the client's name fails even inside approved copy
+    errs, _ = run("<main><p>Brightstar runs on CraftArc.</p></main>", copy, labels)
+    if not any("forbidden 'brightstar'" in e for e in errs):
+        failed.append("client name inside approved copy")
+    # a price fails, the approved copy's $5 billion does not
+    errs, _ = run("<footer><p>From $35,000 a year.</p></footer>", copy, labels)
+    if not any("price" in e for e in errs):
+        failed.append("price in our own text")
+    errs, _ = run("<main><p>A fast-growing US private equity firm with more than $5 billion in assets under management.</p></main>", copy, labels)
+    if any("price" in e for e in errs):
+        failed.append("the approved $5 billion was flagged as a price")
+    # an approved line missing from the page is reported
+    errs, _ = check(grab("<main><p>Pain</p></main>"), copy, labels)
+    if not any("missing or changed on the page" in e and "first cycle" in e for e in errs):
+        failed.append("missing approved line")
+    # approved_copy.txt is checked against the PDF text, with layout hyphen breaks joined
+    src = source_text("CraftArc Website Copy — Final\n  with single sign-\n  on and login.\n Page 3 of 14\n")
+    if src != "with single sign-on and login.":
+        failed.append(f"PDF text join ({src})")
+    errs, _ = check([], ["Not in the PDF."], [], source=src)
+    if not any("not found in the final copy PDF text" in e for e in errs):
+        failed.append("approved line not in the PDF")
+    if not style_findings("our organisations grow", "site", False):
         failed.append("British spelling check")
     if len(sentences("One. Two. Three. Four. Five. Six. Seven.")) <= STE_MAX_PARAGRAPH:
         failed.append("STE paragraph limit")
     if not PASSIVE.search("The memo is drafted by the agent."):
         failed.append("STE passive voice check")
-    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 6
-    print(f"self-test: {total - len(failed)} of {total} checks fire (AI fingerprints, word rules, sample data, spelling, ASD-STE100)"
+    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 15
+    print(f"self-test: {total - len(failed)} of {total} checks fire (AI fingerprints, word rules, approved copy, "
+          f"client name, price, coverage, PDF text, sample data, spelling, ASD-STE100)"
           + ("" if not failed else f", FAILED: {failed}"))
     sys.exit(1 if failed else 0)
 

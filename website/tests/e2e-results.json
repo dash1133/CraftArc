@@ -1,56 +1,64 @@
 {
- "run_at": "2026-11-26T16:25:08.310Z",
+ "run_at": "2026-11-29T02:23:55.083Z",
  "results": [
   {
-   "name": "page loads with no console errors, one h1 and the spec's headline",
+   "name": "page loads with no console errors, one h1 and the final copy's headline",
    "ok": true
   },
   {
-   "name": "no photos, screenshots or video: every visual is drawn in code",
+   "name": "exactly the final copy's six sections, in its order",
    "ok": true
   },
   {
-   "name": "nine sections in the spec's order",
+   "name": "navbar: sticky, the five section names as links that land, and Book a Briefing opens the form",
    "ok": true
   },
   {
-   "name": "navbar: sticky, four anchor links that land, and Book a Briefing opens the form",
+   "name": "hero: security labels, headline, bridge line, the four parts, and both buttons in the final wording",
    "ok": true
   },
   {
-   "name": "hero: the question, the sub-question, the resolution and two calls to action",
+   "name": "hero video slot: 16:9 poster placeholder, Watch the 60s Story and the play button open the lightbox",
    "ok": true
   },
   {
-   "name": "hero story: opens in a lightbox, plays five beats, steps on click, closes with Escape",
+   "name": "why now: three paragraphs led by their opening lines, the ON Partners figure marked, one image slot",
    "ok": true
   },
   {
-   "name": "urgency strip: three figures, each with a source link that opens safely",
+   "name": "what makes us distinctive: four tabs, click and arrow keys, each tab shows four boxes of pains, solutions, tags and one outcome",
    "ok": true
   },
   {
-   "name": "three promises: Know, Grow and Without the time, each with a visual and three outcomes",
+   "name": "part tags and part links share one neutral style, told apart by name and icon, never by a status color",
    "ok": true
   },
   {
-   "name": "four-part cycle: Part 1 by default, clicking and arrow keys switch the product frame",
+   "name": "draft tabs: review-mode Draft badges on tabs 2 to 4, and Fast Growth marked as an open decision",
    "ok": true
   },
   {
-   "name": "forms vs conversation: the headline and the six-row comparison",
+   "name": "proof: context, what they tried, seven experience points with icons, the commitment set large, and the #setup anchor",
    "ok": true
   },
   {
-   "name": "board view: sample-data badge, key insights and five tabs that each draw a chart",
+   "name": "how it works: four parts with their hero lines, 21 steps, and every step keeps its own image slot id",
    "ok": true
   },
   {
-   "name": "trust, proof and setup: four pillars, the decision flow, two cards and three steps",
+   "name": "how it works: the sticky panel shows the active step's slot, changing on click, on the panel buttons and on scroll",
    "ok": true
   },
   {
-   "name": "final call to action opens the briefing form",
+   "name": "how it works on a phone: each step shows its own slot under its text, and the sticky panel is hidden",
+   "ok": true
+  },
+  {
+   "name": "trust: the headline, five question-led answers, one image slot and the #faq anchor",
+   "ok": true
+  },
+  {
+   "name": "image slots: every registry slot is on the page, empty slots are calm frames with no visitor text",
    "ok": true
   },
   {
@@ -118,19 +126,15 @@
    "ok": true
   },
   {
-   "name": "phones (375 and 390) and tablets (820): no sideways scroll, form fits the screen",
+   "name": "phones (375 and 390), tablet (820) and desktop (1440): no sideways scroll, form fits the screen",
    "ok": true
   },
   {
-   "name": "review mode: visitors see no placeholder labels, ?review shows them",
+   "name": "review mode: visitors see no labels, ?review shows every badge and each image slot's id and brief",
    "ok": true
   },
   {
-   "name": "every sample-data visual sits under an Illustrative Sample Data label",
-   "ok": true
-  },
-  {
-   "name": "the page never names the first client, its figures or a price",
+   "name": "the page never names the client, uses no figure beyond the final copy, and shows no price",
    "ok": true
   },
   {
