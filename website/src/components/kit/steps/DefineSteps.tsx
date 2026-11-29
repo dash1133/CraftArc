@@ -6,33 +6,8 @@ import { StatusPill } from "../primitives";
 import { DefineStep1 } from "./DefineStep1Anim";
 import { DefineStep2 } from "./DefineStep2Anim";
 import { DefineStep3 } from "./DefineStep3Anim";
+import { DefineStep4 } from "./DefineStep4Anim";
 
-
-/** Step 4: the same standard and message, in each person's own language. */
-export function DefineStep4() {
-  const cards = [
-    { code: "EN", text: "Makes a clear call on every deal they lead, and explains the reasoning." },
-    { code: "DE", text: "Trifft bei jedem Deal, den die Person leitet, eine klare Entscheidung und begründet sie." },
-    { code: "ES", text: "Toma una decisión clara en cada operación que dirige y explica su razonamiento." },
-    { code: "FR", text: "Prend une décision claire sur chaque opération qu'il dirige et en explique le raisonnement." },
-  ];
-  return (
-    <StepFrame heading={stepHeading("Define", 4)}>
-      <div className="ck-row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-        <div className="ck-card-t"><b style={{ fontSize: 14 }}>Investment Judgment · Proficient</b><span>Underwriting Discipline</span></div>
-        <span className="ck-pill ck-pill-done" style={{ padding: "5px 9px" }}><Check className="ck-ico" aria-hidden="true" />One standard, 4 languages</span>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        {cards.map((c) => (
-          <div key={c.code} className="ck-card" style={{ padding: "11px 13px", display: "grid", gap: 7, alignContent: "start", minHeight: 118 }}>
-            <span className={`ck-lang ${c.code === "EN" ? "ck-lang-on" : ""}`} style={{ justifySelf: "start" }}>{c.code}</span>
-            <span style={{ fontSize: 13, color: "var(--ck-ink-2)", lineHeight: 1.45 }}>{c.text}</span>
-          </div>
-        ))}
-      </div>
-    </StepFrame>
-  );
-}
 
 /** Step 5: close the learning loop. After each cycle the agent groups every conversation by theme. */
 export function DefineStep5() {

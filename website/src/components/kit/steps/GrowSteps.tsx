@@ -58,7 +58,7 @@ export function GrowStep2() {
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(0,.95fr)", gap: 12, alignItems: "center" }}>
         <Card icon={<VoiceOrb state="speaking" size={26} />} title="Development plan" sub="CraftArc Agent" pad={9}>
           <div className="ck-stack-v" style={{ gap: 8 }}>
-            <AgentBubble style={{ fontSize: 12.5 }}>Priya Nair built an origination channel last year. She has 30 minutes on Tuesday. Book it?</AgentBubble>
+            <AgentBubble style={{ fontSize: 12, padding: "9px 12px" }}>Priya Nair built an origination channel last year. She has 30 minutes on Tuesday. Book it?</AgentBubble>
             <YouBubble style={{ fontSize: 12.5 }}>Yes. Remind me Monday what to bring.</YouBubble>
             <div className="ck-notice ck-notice-ok" style={{ fontSize: 12, padding: "8px 10px" }}><CalendarDays className="ck-ico" style={{ color: "var(--ck-above)", width: 14, height: 14 }} aria-hidden="true" />Booked · Tue 8 Dec, 9:00 · reminder set</div>
           </div>

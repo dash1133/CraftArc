@@ -1,20 +1,21 @@
 "use client";
-// How it works · Define step 3, simulated (Dash, 30 Nov 2026): an employee in self-review, by voice. They describe a deal,
-// the CraftArc Agent notes the evidence against a skill, they ask what the target means, then ask one level deeper.
+// How it works · Define step 3, simulated (Dash, 30 Nov 2026): an employee in self-review, by voice. The CraftArc Agent asks
+// about their underwriting on a deal and for the specifics. They ask first what is expected of them, then one level deeper.
 // The agent checks its knowledge base (leadership meeting transcripts, HR guidance) and quotes the references exactly,
 // so the answer is not its own interpretation, and points to HR for more. Sample people and wording, masked competencies.
 import { BookOpen, FileText } from "lucide-react";
-import { StepFrame, stepHeading, VoiceOrb, VoiceComposer, type OrbState } from "../parts";
+import { StepFrame, stepHeading, type OrbState } from "../parts";
 import { useLoopClock } from "../useLoopClock";
+import { VoiceSession, AgentSays, PersonSays } from "./VoiceSession";
 
 type Msg =
-  | { at: number; kind: "agent"; text: string; chip?: string }
+  | { at: number; kind: "agent"; text: string }
   | { at: number; kind: "user"; text: string }
   | { at: number; kind: "lookup" }
   | { at: number; kind: "quotes" };
 
 const MSGS: Msg[] = [
-  { at: 0, kind: "agent", text: "In Project Harbor, could you highlight your role in underwriting?" },
+  { at: 0, kind: "agent", text: "In the Harbor deal, could you highlight your role in underwriting?" },
   { at: 2600, kind: "user", text: "Yes. I pushed back on the lender terms, and we repriced the deal before signing." },
   { at: 5200, kind: "agent", text: "Can you describe the specific terms, and what you did to reprice the deal?" },
   { at: 8000, kind: "user", text: "I will answer that, but first, what is expected of me in my role, as far as underwriting is concerned?" },
@@ -34,22 +35,13 @@ function orbAt(t: number): OrbState {
 
 export function DefineStep3() {
   const { ref, t } = useLoopClock(PERIOD, 21800);
-  const shown = MSGS.filter((m) => m.at <= t);
   return (
     <div ref={ref} style={{ width: "100%", height: "100%" }}>
       <StepFrame heading={stepHeading("Define", 3)}>
-        <div className="ck-card" style={{ height: 306, display: "grid", gridTemplateRows: "auto minmax(0,1fr) auto", overflow: "hidden" }}>
-          <div className="ck-row" style={{ padding: "6px 12px", borderBottom: "1px solid var(--ck-line)", gap: 8 }}>
-            <b style={{ fontSize: 12.5 }}>Self-review</b><span className="ck-small" style={{ fontSize: 11 }}>CraftArc Agent</span>
-            <span className="ck-small" style={{ marginLeft: "auto", fontSize: 11 }}>Alex Kim · Managing Director</span>
-          </div>
-          <div className="ck-convo" style={{ padding: "8px 12px 4px" }}>
-            {shown.map((m) => <Message key={m.at} m={m} />)}
-          </div>
-          <div style={{ display: "grid", justifyItems: "center", gap: 5, padding: "3px 12px 8px" }}>
-            <VoiceOrb state={orbAt(t)} size={22} label inline />
-            <div style={{ width: "100%" }}><VoiceComposer compact placeholder="Tell me about your work this review period…" /></div>
-          </div>
+        <div style={{ height: 302 }}>
+          <VoiceSession who="Alex Kim · Managing Director" orb={orbAt(t)}>
+            {MSGS.filter((m) => m.at <= t).map((m) => <Message key={m.at} m={m} />)}
+          </VoiceSession>
         </div>
       </StepFrame>
     </div>
@@ -57,28 +49,21 @@ export function DefineStep3() {
 }
 
 function Message({ m }: { m: Msg }) {
-  if (m.kind === "user") {
-    return (
-      <>
-        <div className="ck-msg-u ck-fade-in"><span>{m.text}</span><i>A</i></div>
-        <div className="ck-heard ck-fade-in">✓ Listening</div>
-      </>
-    );
-  }
+  if (m.kind === "user") return <PersonSays initial="A">{m.text}</PersonSays>;
   if (m.kind === "lookup") {
     return (
-      <div className="ck-msg-a ck-fade-in">
+      <AgentSays>
         Let me check the knowledge base.
         <div className="ck-row" style={{ gap: 5, marginTop: 5, flexWrap: "wrap" }}>
           <span className="ck-src"><BookOpen className="ck-ico" aria-hidden="true" />Leadership meeting transcripts</span>
           <span className="ck-src"><FileText className="ck-ico" aria-hidden="true" />HR guidance</span>
         </div>
-      </div>
+      </AgentSays>
     );
   }
   if (m.kind === "quotes") {
     return (
-      <div className="ck-msg-a ck-fade-in">
+      <AgentSays>
         Based on the knowledge base, here are two references, and I quote:
         <div className="ck-quote">
           <q>If the price only works on the base case, we have not underwritten it. The deal has to hold if the plan slips a year.</q>
@@ -88,13 +73,8 @@ function Message({ m }: { m: Msg }) {
           <q>Distinctive means colleagues have seen the person change a price, a structure or a decision because of their own downside analysis.</q>
           <span>HR guidance · Ratings handbook, section 2</span>
         </div>
-      </div>
+      </AgentSays>
     );
   }
-  return (
-    <div className="ck-msg-a ck-fade-in">
-      {m.text}
-      {m.chip && <div style={{ marginTop: 5 }}><span className="ck-pill ck-pill-covered" style={{ padding: "3px 7px", fontSize: 10.5 }}>{m.chip}</span></div>}
-    </div>
-  );
+  return <AgentSays>{m.text}</AgentSays>;
 }

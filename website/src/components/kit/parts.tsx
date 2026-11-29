@@ -118,7 +118,8 @@ export function Composer({ placeholder, live }: { placeholder: string; live?: bo
 }
 
 /** The frame every How it works step image uses: 600x375 (16:10), a soft wash with a faint dot field.
- *  Every image carries the same heading: its step number and the step's bold title from the copy (Dash, 29 Nov 2026). */
+ *  Every image carries the same heading: the step's bold title from the copy, in a bar across the top like a frame,
+ *  with no step number (Dash, 29 and 30 Nov 2026). */
 export const STEP_W = 600;
 export const STEP_H = 375;
 export function stepHeading(part: PartName, n: number): { n: number; title: string } {
@@ -128,7 +129,7 @@ export function stepHeading(part: PartName, n: number): { n: number; title: stri
 export function StepFrame({ heading, children, dots }: { heading: { n: number; title: string }; children: ReactNode; dots?: ReactNode }) {
   return (
     <div className="ck-step">
-      <div className="ck-step-head"><span className="ck-step-n">{heading.n}</span><b>{heading.title}</b></div>
+      <div className="ck-step-head"><b>{heading.title}</b></div>
       <div className="ck-step-body">{children}</div>
       {dots}
     </div>

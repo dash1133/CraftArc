@@ -17,7 +17,7 @@ function Read({ children, action }: { children: React.ReactNode; action?: string
 export function PlanStep1() {
   return (
     <StepFrame heading={stepHeading("Plan", 1)}>
-      <div className="ck-icard" style={{ boxShadow: "0 12px 28px -12px rgba(15,23,42,.18)", gap: 9, padding: "12px 14px 11px" }}>
+      <div className="ck-icard" style={{ boxShadow: "0 12px 28px -12px rgba(15,23,42,.18)", gap: 8, padding: "11px 14px 9px" }}>
         <div className="ck-icard-h">
           <div><b>How many leaders are below target, at each level?</b></div>
           <div className="ck-row" style={{ marginLeft: "auto", gap: 6 }}><span className="ck-yr">FY26</span><span className="ck-sqbtn"><Info className="ck-ico" aria-hidden="true" /></span><span className="ck-sqbtn ck-sqbtn-ask"><Sparkles className="ck-ico" aria-hidden="true" /></span></div>
