@@ -1,41 +1,14 @@
 // How it works · Define: one image per step (600x375 design, 16:10). Sample data only.
-import { HelpCircle, Lightbulb, MessageSquare, Check, Users } from "lucide-react";
+import { Check, Users } from "lucide-react";
 import { EVALUATOR } from "@/content/sampleProduct";
-import { Card, StepFrame, Flow, SourceChip, stepHeading } from "../parts";
+import { Card, StepFrame, Flow, stepHeading } from "../parts";
 import { StatusPill } from "../primitives";
 import { DefineStep1 } from "./DefineStep1Anim";
 import { DefineStep2 } from "./DefineStep2Anim";
 import { DefineStep3 } from "./DefineStep3Anim";
 import { DefineStep4 } from "./DefineStep4Anim";
+import { DefineStep5 } from "./DefineStep5Anim";
 
-
-/** Step 5: close the learning loop. After each cycle the agent groups every conversation by theme. */
-export function DefineStep5() {
-  const themes = [
-    { icon: HelpCircle, t: "Points of confusion", s: "“What counts as a qualified lead?” came up most.", n: "12" },
-    { icon: Lightbulb, t: "Suggested new competencies", s: "Data storytelling, and client empathy.", n: "7" },
-    { icon: MessageSquare, t: "How people experienced it", s: "Most found the dialogue fairer than the old forms.", n: "38/45" },
-  ];
-  return (
-    <StepFrame heading={stepHeading("Define", 5)}>
-      <Card title="FY26 cycle · what the conversations said" sub="CraftArc Agent · grouped by theme" right={<SourceChip>45 conversations</SourceChip>} style={{ height: "100%" }} pad={12}>
-        <div>
-          {themes.map(({ icon: Icon, t, s, n }) => (
-            <div key={t} className="ck-theme">
-              <span className="ck-theme-ic"><Icon className="ck-ico" aria-hidden="true" /></span>
-              <div><b>{t}</b><span>{s}</span></div>
-              <span className="ck-n">{n}</span>
-            </div>
-          ))}
-        </div>
-        <div className="ck-row" style={{ marginTop: 10, justifyContent: "space-between" }}>
-          <span className="ck-small">Proposed for version 3 · your leadership team decides</span>
-          <span className="ck-btn ck-btn-primary" style={{ padding: "7px 11px", fontSize: 12.5 }}>Review changes</span>
-        </div>
-      </Card>
-    </StepFrame>
-  );
-}
 
 /** Step 6: roll out every change with far less effort. The new standard reaches every conversation. */
 export function DefineStep6() {
