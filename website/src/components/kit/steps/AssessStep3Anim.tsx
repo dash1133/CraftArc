@@ -113,7 +113,7 @@ function InterviewFile({ local }: { local: number }) {
           <div style={{ position: "relative", transform: `translateY(${-y}px)`, transition: "transform .9s ease" }}>
             <div className="ck-m-dochead"><span>CraftArc</span><span>Contributor interview file</span><span>November 2026</span></div>
             <b className="ck-m-doctitle">Contributor Interview File</b>
-            <span className="ck-m-docsub">{SUBJECT.name} · Principal · Spotlight FY26</span>
+            <span className="ck-m-docsub">{SUBJECT.name} · Principal · Annual review 2026</span>
             <dl className="ck-m-docmeta">
               <dt>Contributor</dt><dd>{CONTRIBUTOR.name}, Vice President</dd>
               <dt>Relationship</dt><dd>Worked with {FIRST} most weeks on the Harbor and Cedar deals</dd>

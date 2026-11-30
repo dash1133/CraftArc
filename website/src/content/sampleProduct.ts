@@ -33,7 +33,7 @@ export const SKILL_STANDARD: { skill: string; domain: string; byRole: [Level, Le
 
 /* ---------------- people ---------------- */
 export const EVALUATOR = { name: "Morgan Hale", role: "Partner, New York", initial: "M" };
-export const SUBJECT = { name: "Jordan Ellis", role: "Principal, New York", initial: "J", short: "JE", cycle: "Spotlight FY26" };
+export const SUBJECT = { name: "Jordan Ellis", role: "Principal, New York", initial: "J", short: "JE", cycle: "Annual review 2026" };
 
 /* ---------------- Assess: coverage and focus ---------------- */
 export type Evidence = { seen: number; heard: number; opinion: number };

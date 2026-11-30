@@ -15,7 +15,7 @@ export function EcWriteup({ on }: { on?: number[] }) {
     <>
       <div className="ck-m-dochead"><span>CraftArc</span><span>Executive Committee writeup</span><span>December 2026</span></div>
       <b className="ck-m-doctitle">Executive Committee Writeup</b>
-      <span className="ck-m-docsub">{SUBJECT.name} · Principal · Spotlight FY26</span>
+      <span className="ck-m-docsub">{SUBJECT.name} · Principal · Annual review 2026</span>
       <div className="ck-m-callout-n">
         <b>Clear judgment on live deals. Board reporting is the signal to track.</b>
         This writeup rests on five contributor interviews and {FIRST}&rsquo;s self-review. Three colleagues saw his work on the Harbor deal first-hand, and their accounts agree. One interview, on origination, is still to come. Read the Investment Judgment section before acting on any part of this writeup.
