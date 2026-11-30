@@ -1,14 +1,14 @@
 import re
 BEATS = [
  ("Hook", "Can you show your board today how deep your bench really is?"),
- ("Stakes", "A thin bench costs real money in your P&L, just not on a line of its own. It hides in off-track leaders moved too late, and strong ones lost to blind spots."),
- ("Turn", "CraftArc gives you that answer, without drowning your leaders in process. Here is how it works."),
- ("Define", "Define. Start from a proven leadership framework and make it your own. The CraftArc Agent then carries that one standard into every conversation, in every language."),
- ("Assess", "Assess. Each leader reflects on the year with the agent, which pulls their work together from email. Then it interviews the colleagues who saw that work, and tags each fact as seen first-hand, heard from others, or opinion. It drafts two versions: a frank one for your executive committee, and one for the leader. The evaluator approves both."),
- ("Plan", "Plan. Ask where your bench stands, and every answer opens with the agent's read and the evidence. Your leadership team picks the focus, and the agent tracks whether the gap is closing."),
- ("Grow", "Grow. Each leader gets a path to the next role, and an assistant that books the time and follows up. When someone starts to drift, the agent tells their evaluator early, while it's easy to correct."),
- ("Proof", "A private equity firm with more than $5 billion under management tried to build this itself, and stopped. Then it committed to CraftArc for four years."),
- ("Close", "People make every call. Request a discovery call, and get ready to show your board how deep your bench really is."),
+ ("Stakes", "If you can't, it's costing you real money, just not on a line of its own."),
+ ("Turn", "CraftArc shows you how deep your bench is, without drowning your leaders in process."),
+ ("Define", "Define. Bring your own leadership framework, or start from a proven one. The CraftArc Agent applies it in every conversation, in every language."),
+ ("Assess", "Assess. Each leader reflects on the year with the agent, which pulls their work from email. Then it interviews their colleagues, and tags each fact as seen first-hand, heard from others, or opinion. It drafts a frank version for your executive committee, and one for the leader in the tone they prefer. The evaluator approves both, because people make every call."),
+ ("Plan", "Plan. Ask how many leaders are below target at each level, and the agent answers with the evidence. Your leadership team chooses the focus, and the agent keeps your board updated."),
+ ("Grow", "Grow. Each leader gets a path to the next role, and an assistant that finds the right mentor, books the time and follows up. If someone starts to drift, the agent alerts their evaluator early, while it's easy to correct."),
+ ("Proof", "A private equity firm with more than $5 billion in assets under management tried to build its own AI assistant. It stopped, because the safeguards and the training take years. Now it has a four-year commitment to CraftArc, and its evaluators spend dramatically less time on assessment."),
+ ("Close", "Your data never trains AI models. Request a discovery call, and get ready to show your board how deep your bench really is."),
 ]
 WPM = 170
 t = 0.0
