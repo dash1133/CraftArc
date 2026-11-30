@@ -28,7 +28,10 @@ Since issue 019, approved_copy.txt also holds two kinds of line that are not in 
 The discovery call form's result screens only appear after a request is sent, so they are not in the built page.
 The lint also reads the form's text from src/content/copy.ts (MODAL) and applies check 4 and the writing rules to it.
 
-Text inside data-sample is illustrative sample data (exempt from the number allowlist). Text inside
+Text inside data-sample is illustrative sample data (exempt from the number allowlist). Since issue 021 the How it
+works step images are live product views in the page, each inside data-sample under the "Illustrative Sample Data"
+badge: their text is part of a picture, not copy, so it is exempt from check 3 (nothing invented in the page body),
+but it is our text, so the writing rules are errors for it. Text inside
 data-placeholder is listed as a warning, because launch_check.py blocks it. Text inside .ph-badge is a review-mode
 badge: visitors never see it, so it is exempt from checks 2 and 3, but the writing rules apply.
 """
@@ -286,6 +289,9 @@ def style_findings(t, kind, badge):
         if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", low):
             found.append(f"banned word '{w}'")
     for pat, msg, case in RULES:
+        # Labels inside sample product views use the product's own wording (CLAUDE.md): the tool says "Self-review".
+        if kind == "sample" and msg == "say 'self-assessment'":
+            continue
         if re.search(pat, t, flags=0 if case else re.I):
             found.append(msg)
     for gb, us in BRITISH_SPELLINGS.items():
@@ -347,7 +353,8 @@ def check(items, ap, source=None):
         if not approved and PRICE.search(t):
             errors.append(f"[a price or money figure that is not in the approved copy] {where}: {t[:90]}")
         # 3. nothing invented in the page body
-        if it["main"] and not it["badge"] and kind != "attr" and not approved:
+        # A sample product view (data-sample) is a picture of the product, not copy: exempt, but the writing rules apply.
+        if it["main"] and not it["badge"] and kind not in ("attr", "sample") and not approved:
             errors.append(f"[not in the approved copy: the page body is Dash's final copy, verbatim] {where}: {t[:90]}")
         # 5. writing rules: errors for our own text, warnings for the approved copy
         found = style_findings(t, kind, it["badge"])
@@ -362,8 +369,9 @@ def check(items, ap, source=None):
                 if n not in ALLOWED_NUMBERS:
                     errors.append(f"[number '{n}' not in the approved copy or the claims ledger] {where}: {t[:90]}")
     # 2. every copy line (and every addition) on the homepage, word for word. Outcomes may leave off the final period.
+    # A sample product view sits between a step's title and its caption, and is a picture, so it is left out here.
     body = " ".join(norm(it["text"]) for it in items
-                    if it.get("page") == "index.html" and it["main"] and not it["badge"] and it["kind"] != "attr")
+                    if it.get("page") == "index.html" and it["main"] and not it["badge"] and it["kind"] not in ("attr", "sample"))
     for line in ap.copy + ap.added:
         if not on_page(line, body):
             errors.append(f"[approved copy missing or changed on the page] {line[:90]}")
@@ -464,6 +472,13 @@ def self_test():
     errs, _ = run("<nav><a>Call us; we reply.</a></nav>", ap)
     if not any("[semicolon]" in e for e in errs):
         failed.append("semicolon in our own text")
+    # a sample product view in the page body is a picture, not copy, but its text still follows the writing rules
+    errs, _ = run('<main><figure data-sample><p>Read 45 reviews across five cycles.</p><p>Read the memo; then decide.</p></figure></main>', ap)
+    if any("not in the approved copy" in e for e in errs) or not any("[semicolon]" in e for e in errs):
+        failed.append(f"sample product view: exempt from the copy check, not from the writing rules ({errs})")
+    errs, _ = run('<main><figure data-sample><p>Self-review</p></figure></main><nav><a>Start your self-review.</a></nav>', ap)
+    if len([e for e in errs if "self-assessment" in e]) != 1:
+        failed.append(f"the product's own 'Self-review' label is fine in a sample view, not in our text ({errs})")
     # nothing invented in the page body, but labels and review badges are fine
     errs, _ = run('<main><h2>Four parts, one agent.</h2><p>Pain</p><span class="ph-badge">Draft</span></main>', ap)
     if len([e for e in errs if "not in the approved copy" in e]) != 1:

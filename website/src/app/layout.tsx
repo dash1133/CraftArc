@@ -3,6 +3,7 @@ import { Inter, Instrument_Serif } from "next/font/google";
 import Script from "next/script";
 import { META } from "@/content/copy";
 import "./globals.css";
+import "@/components/kit/kit.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument", display: "swap" });

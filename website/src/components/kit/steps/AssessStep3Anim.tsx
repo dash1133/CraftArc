@@ -48,8 +48,8 @@ function Interview({ t }: { t: number }) {
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 216px", gridTemplateRows: "minmax(0,1fr)", height: "100%" }}>
         <AgentPane placeholder="Type or speak your answer…">
           <Bubble>Thanks for joining, {C_FIRST}. This is about {SUBJECT.name}, for the annual review. The final writeup won&rsquo;t name you, and if something is outside what you saw, just say so. What did you see {FIRST} do on the Harbor deal?</Bubble>
-          {t >= 1700 && <YouSay mode="Text">{FIRST} ran the model and the lender process. When the lender cut the leverage a week before signing, he rebuilt the model overnight and repriced. His board updates are often late, though.</YouSay>}
-          {t >= 3600 && <Bubble>He rebuilt the model overnight and repriced when the lender cut the leverage. Tell me about the last time a board update was late.</Bubble>}
+          {t >= 1700 && <YouSay mode="Text">{FIRST} ran the model and the lender process. When the lender cut the debt a week before signing, he rebuilt the model overnight and repriced. His board updates are often late, though.</YouSay>}
+          {t >= 3600 && <Bubble>He rebuilt the model overnight and repriced when the lender cut the debt. Tell me about the last time a board update was late.</Bubble>}
           {t >= 5100 && <YouSay mode="Text">The Q3 pack for the Cedar deal. It went out the night before the board meeting, so the CFO had no time to review it.</YouSay>}
           {t >= 6500 && <Bubble>Were you there, or did you hear about it?</Bubble>}
           {t >= 7500 && <YouSay>I heard it from Sam Patel. I wasn&rsquo;t there.</YouSay>}
@@ -127,7 +127,7 @@ function InterviewFile({ local }: { local: number }) {
             </ul>
             <span className="ck-m-dochd" ref={mark("evidence")}>Evidence by competency</span>
             <span className="ck-m-comph">Investment Judgment<span>Target Proficient · exposure deep</span></span>
-            <div className="ck-m-evline"><Tag kind="seen" /><span><i>Harbor deal.</i> When the lender cut the leverage a week before signing, {FIRST} rebuilt the model overnight and repriced the deal.</span></div>
+            <div className="ck-m-evline"><Tag kind="seen" /><span><i>Harbor deal.</i> When the lender cut the debt a week before signing, {FIRST} rebuilt the model overnight and repriced the deal.</span></div>
             <div className="ck-m-evline"><Tag kind="seen" /><span><i>Harbor deal.</i> He tested the lender&rsquo;s terms against three downside cases before he pushed back.</span></div>
             <span className="ck-m-prov">{C_FIRST}&rsquo;s provisional view: <b>Proficient</b></span>
             <span className="ck-m-comph">Portfolio Value Creation<span>Target Proficient · exposure light</span></span>

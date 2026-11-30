@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getSlot, type SlotId } from "@/content/imageSlots";
 
 type Props = {
@@ -10,18 +11,28 @@ type Props = {
   tone?: "neutral" | "dark";
   className?: string;
   eager?: boolean;
+  /** A live product view from the visual kit (How it works). It holds sample data, so the slot is marked data-sample. */
+  visual?: ReactNode;
 };
 
 const ARCS = [34, 58, 84, 112, 142];
 
-/** An image at a fixed aspect ratio. With a src it shows the image. Without one it shows a calm empty frame with
+/** An image at a fixed aspect ratio. With a visual it shows that live product view (sample data). With a src it shows the image. Without one it shows a calm empty frame with
  *  no text for visitors, marked data-placeholder for the launch check; ?review shows the slot's id and brief.
  *  The same slot may render twice (How it works shows it inline on phones and in the sticky panel on desktop),
  *  so the frame uses no element ids. */
-export default function ImageSlot({ id, src, alt, tone = "neutral", className = "", eager = false }: Props) {
+export default function ImageSlot({ id, src, alt, tone = "neutral", className = "", eager = false, visual }: Props) {
   const slot = getSlot(id);
   const image = src ?? slot.src;
   const aspectRatio = slot.aspect.replace("/", " / ");
+
+  if (visual) {
+    return (
+      <figure data-slot={id} data-sample="" className={`relative m-0 overflow-hidden rounded-2xl bg-white ring-1 ring-inset ring-slate-200/80 ${className}`} style={{ aspectRatio }}>
+        {visual}
+      </figure>
+    );
+  }
 
   if (image) {
     return (

@@ -89,7 +89,7 @@ const body = [
     `<p><strong>${esc(PR.experience.lead)}</strong> <span class="k">Box headers written by us at Dash's request, awaiting approval</span></p><ul>${PR.experience.points.map((x, i) => `<li><strong>${esc(PR.experience.headers[i])}</strong> ${esc(x)}</li>`).join("")}</ul>`,
     lead(PR.commitment.lead, `${PR.commitment.headline} ${PR.commitment.body}`),
   ].join("")),
-  sec("5", HW.title, `<p class="sub">Each part shows its step titles on the left and the active step's image on the right, with the step's text under the image.</p>` + HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">Image slot ${esc(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1).id)}: ${esc(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1).brief)}</div></li>`).join("")}</ol>`).join("")),
+  sec("5", HW.title, `<p class="sub">Each part shows its step titles on the left and the active step's image on the right, with the step's text under the image.</p>` + HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">${((z) => z.visual ? `Image (sample data): ${esc(z.alt)}` : `Image slot ${esc(z.id)}: ${esc(z.brief)}`)(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1))}</div></li>`).join("")}</ol>`).join("")),
   sec("6", T.title, [`<h3>${esc(T.headline)}</h3>`, T.qa.map((x) => lead(x.q, x.a)).join(""), slotNote(slots("Trust"))].join("")),
   sec("", "Discovery call form", [
     `<h3>${esc(M.title)}</h3>`, p(M.intro),

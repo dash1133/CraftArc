@@ -1,5 +1,5 @@
 // Shared parts of the CraftArc visual kit: the voice circle, cards, chat bubbles and the step-image frame.
-import type { ReactNode, CSSProperties } from "react";
+import { createContext, useContext, type ReactNode, type CSSProperties } from "react";
 import { Mic, Keyboard, FileText, Check, X } from "lucide-react";
 import { AGENT_NAME } from "@/content/sampleProduct";
 import { HOW, type PartName } from "@/content/copy";
@@ -126,10 +126,14 @@ export function stepHeading(part: PartName, n: number): { n: number; title: stri
   const step = HOW.parts.find((p) => p.name === part)?.steps[n - 1];
   return { n, title: (step?.title ?? "").replace(/\.$/, "") };
 }
+/** True where a step image sits on the website: the frame then carries the "Illustrative Sample Data" badge. */
+export const SampleBadgeContext = createContext(false);
+
 export function StepFrame({ heading, children, dots }: { heading: { n: number; title: string }; children: ReactNode; dots?: ReactNode }) {
+  const badge = useContext(SampleBadgeContext);
   return (
     <div className="ck-step">
-      <div className="ck-step-head"><b>{heading.title}</b></div>
+      <div className="ck-step-head"><b>{heading.title}</b>{badge && <span className="ck-step-sample">Illustrative Sample Data</span>}</div>
       <div className="ck-step-body">{children}</div>
       {dots}
     </div>

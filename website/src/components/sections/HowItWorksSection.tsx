@@ -2,8 +2,9 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { HOW, type HowPart, type PartName } from "@/content/copy";
-import { stepSlotId } from "@/content/imageSlots";
+import { stepSlotId, getSlot } from "@/content/imageSlots";
 import ImageSlot from "../visuals/ImageSlot";
+import StepVisual from "../visuals/StepVisual";
 import { PART_CHIP, PartIcon } from "../visuals/ui";
 
 // The unchanged footer links to these anchors (Review Cycle, Leadership Cockpit, Development Arc).
@@ -121,7 +122,7 @@ function PartPanel({ part }: { part: HowPart }) {
                 className="how-panel"
               >
                 <figure className="m-0">
-                  <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)]" />
+                  <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)]" visual={getSlot(id).visual ? <StepVisual id={id} label={getSlot(id).alt ?? ""} /> : undefined} />
                   <figcaption className="mt-4 text-[15px] leading-relaxed text-ink-2 sm:text-[15.5px] lg:mt-5">{s.body}</figcaption>
                 </figure>
               </div>

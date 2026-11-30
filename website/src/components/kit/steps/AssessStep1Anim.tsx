@@ -26,7 +26,7 @@ export function AssessStep1() {
               {t >= 2600 && <DoneNote>Outlook connected</DoneNote>}
               {t >= 3100 && (
                 <Bubble>
-                  I&rsquo;ve been through your email and calendar for this review period. Your year was shaped by two deals. On <b>Harbor</b>, the lender cut the leverage a week before signing. You rebuilt the model overnight, pushed back on the terms and repriced before the investment committee met. <SourceChip>Lender thread · Mar</SourceChip>
+                  I&rsquo;ve been through your email and calendar for this review period. Two deals shaped your year. On <b>Harbor</b>, the lender cut the debt a week before signing. You rebuilt the model overnight, pushed back on the terms and repriced before the investment committee met. <SourceChip>Lender thread · Mar</SourceChip>
                 </Bubble>
               )}
               {t >= 5600 && (

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "29 November 2026"
+DATE = "30 November 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
@@ -41,7 +41,8 @@ GROUPS = [
         ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted and calendar_click events the site already sends.", A),
     ]),
     ("Design", "The images for the page (the visual blend session).", [
-        ("Fill the 22 image slots", "The hero poster and one per How it works step. Each slot's id, aspect ratio and brief are in website/src/content/imageSlots.ts, and README explains how to add an image.", B),
+        ("Make the hero poster frame", "The 21 How it works steps now show their images (issue 021). The hero's 16:9 poster is the one empty slot, until the film exists.", B),
+        ("Check the Japanese and German text in Define 4", "The two self-assessment turns in the step image, with native speakers.", P),
     ]),
     ("Marketing and content", "Film, figures and reviews.", [
         ("Verify the ON Partners figure at source", "\"94% of leaders say it's already changing the job\". Search results support it (\"The Widening Gap\", May 2026), but the report could not be opened. Record the check in the claims ledger and remove the mark (ledger flag 19).", B),
@@ -62,7 +63,7 @@ LIVE = [
     "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer unchanged.",
     "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
     "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
-    "Image slots: 22 calm empty frames with briefs, ready for the visuals. ?review shows each slot's id and brief.",
+    "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
     "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 46 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]

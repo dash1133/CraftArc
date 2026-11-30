@@ -689,7 +689,7 @@ await test("trust: the headline, the five questions as an accordion (first open,
   await phone.ctx.close();
 });
 
-await test("image slots: 22 in the registry and on the page (the hero film and the 21 steps), empty slots are calm frames with no visitor text", async () => {
+await test("image slots: 22 in the registry and on the page (the hero film and the 21 steps), the 21 steps show their live sample views, the empty hero poster is a calm frame with no visitor text", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq(SLOT_IDS.length, 22, "22 slots: the hero film and 21 steps (no Why now image since issue 018, no Trust image since issue 019)");
   assert(!SLOT_IDS.includes("why-now") && !SLOT_IDS.includes("trust"), "no why-now or trust slot in the registry");
@@ -701,6 +701,30 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
     return { text: copy.textContent.trim(), badgesHidden: [...e.querySelectorAll(".ph-badge")].every((b) => getComputedStyle(b).display === "none"), img: !!e.querySelector("img") };
   }));
   assert(empty.every((e) => e.text === "" && e.badgesHidden && !e.img), "empty frames show no text and no image to visitors");
+  eq(empty.length, 1, "only the hero film's poster is still empty (issue 021)");
+  // Issue 021: each step slot shows its product view from the visual kit, marked as sample data, with a label for
+  // screen readers (the registry's alt) and the "Illustrative Sample Data" badge in its title bar.
+  const steps = await page.$$eval('#how [data-slot^="how-"]', (els) => els.map((e) => {
+    const canvas = e.querySelector(".ck-canvas");
+    return { id: e.dataset.slot, sample: e.hasAttribute("data-sample"), placeholder: e.hasAttribute("data-placeholder"), role: canvas && canvas.getAttribute("role"),
+      label: canvas ? canvas.getAttribute("aria-label") : "", badge: (e.querySelector(".ck-step-sample") || {}).textContent || "", title: (e.querySelector(".ck-step-head b") || {}).textContent || "" };
+  }));
+  eq(steps.length, 21, "21 step slots");
+  for (const s of steps) {
+    assert(s.sample && !s.placeholder, `${s.id}: a sample-data view, not a placeholder`);
+    assert(s.role === "img" && s.label.startsWith("Sample screens: "), `${s.id}: labelled for screen readers (${s.label})`);
+    eq(s.badge, "Illustrative Sample Data", `${s.id}: the sample-data badge`);
+    assert(REGISTRY.includes(s.label), `${s.id}: its label is the registry's alt`);
+  }
+  // The shown view is scaled to the slot's width, and the badge is visible.
+  const fit = await page.evaluate(() => {
+    const slot = document.querySelector('#how-define-1-panel [data-slot="how-define-1"]');
+    const inner = slot.querySelector(".ck-canvas-in");
+    const badge = slot.querySelector(".ck-step-sample").getBoundingClientRect();
+    return { slotW: slot.getBoundingClientRect().width, innerW: inner.getBoundingClientRect().width, badgeW: badge.width };
+  });
+  assert(Math.abs(fit.slotW - fit.innerW) < 2, `the view fills the slot's width (${fit.innerW} of ${fit.slotW})`);
+  assert(fit.badgeW > 20, "the badge shows");
   await ctx.close();
 });
 
@@ -1102,8 +1126,8 @@ await test("review mode: visitors see no labels, ?review shows every badge and e
   for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Placeholder: the 60-second film plays here when it is ready"]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
-  const slotBadge = await visible(rv.page, '#how-define-1-panel [data-slot="how-define-1"] .ph-badge');
-  assert(slotBadge.length === 1 && slotBadge[0].includes("how-define-1") && slotBadge[0].includes("proven leadership framework"), `slot id and brief shown (${slotBadge[0]})`);
+  const slotBadge = await visible(rv.page, '#video [data-slot="hero-video"] .ph-badge');
+  assert(slotBadge.length >= 1 && slotBadge[0].includes("hero-video") && slotBadge[0].includes("Poster frame"), `slot id and brief shown (${slotBadge[0]})`);
   await rv.page.locator('#distinctive [role="tab"]').nth(3).click();
   assert(await rv.page.locator("#panel-fast-growth .ph-badge").isVisible(), "Fast Growth note shown");
   await rv.page.screenshot({ path: path.join(SHOTS, "review-mode.png") });

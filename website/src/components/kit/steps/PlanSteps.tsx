@@ -113,7 +113,7 @@ export function PlanStep1() {
                   <Insight key="trend" title="Share below target over time" q="Is the below-target group shrinking at each level?" yr="FY24 to FY26"
                     read="Since targets were raised in FY24, the share below target fell from 44% to 20%. Partners still sit highest, at 56%." action="Watch Partners: the highest share still below" foot="45 people · three cycles">
                     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Share below target by level, FY24 to FY26">
-                      {[0, 50, 100].map((v) => <g key={v}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={Y(v) + 3} fontSize="8" textAnchor="end" fill="#62748e" fontFamily="Inter, sans-serif">{v}%</text></g>)}
+                      {[0, 40, 80].map((v) => <g key={v}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={Y(v) + 3} fontSize="8" textAnchor="end" fill="#62748e" fontFamily="Inter, sans-serif">{v}%</text></g>)}
                       {TREND.lines.map((l) => (
                         <g key={l.label}>
                           <polyline points={l.v.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={l.color} strokeWidth={l.w} strokeLinejoin="round" style={{ strokeDasharray: 400, strokeDashoffset: local > 300 ? 0 : 400, transition: "stroke-dashoffset 1.4s ease" }} />
@@ -162,7 +162,7 @@ export function PlanStep2() {
                 <DoneNote>Ranked every shortfall by size and level</DoneNote>
                 {t >= 500 && <Bubble>Three places you could focus: a competency, an emerging skill or a group. Pick one, and I will set out your options.</Bubble>}
                 {t >= P2[0] + 200 && <YouSay>AI &amp; Data Fluency for Partners. What would you do?</YouSay>}
-                {t >= P2[0] + 1500 && <Bubble>I would pair two options. Development alone moved this gap slowly, from 100% to 89% below in two cycles. And 13 of 14 MDs already meet the Partner standard here. <SourceChip>FY24 to FY26</SourceChip></Bubble>}
+                {t >= P2[0] + 1500 && <Bubble>I would pair two options. Development alone moved this gap slowly: in two cycles, from all nine Partners below target to eight. And 13 of 14 MDs already meet the Partner standard here. <SourceChip>FY24 to FY26</SourceChip></Bubble>}
                 {t >= P2[0] + P2[1] + 300 && <YouSay>Agreed. Accelerate development and widen the pool.</YouSay>}
                 {t >= P2[0] + P2[1] + 1300 && <DoneNote>Focus area recorded for the leadership team</DoneNote>}
               </AgentPane>
