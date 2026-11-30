@@ -2,12 +2,12 @@
 // person on the right, then the page title with "CraftArc Agent" under it, the document tabs and the status pill.
 // Also the agent pane (chat and composer), a table with the app's gray uppercase header, and the five-step journey.
 import type { ReactNode, CSSProperties } from "react";
-import { Home, ChevronRight, Bell, ChevronDown, Undo2, FileText, Mic, Plus, Check, Eye, Pencil, Lock } from "lucide-react";
-import { VoiceCircle } from "../parts";
+import { Home, ChevronRight, Bell, ChevronDown, Undo2, FileText, Mic, Plus, Check, Eye, Pencil, Lock, X } from "lucide-react";
+import { VoiceCircle, VoiceOrb, type OrbState } from "../parts";
 
 export function AppShell({ crumbs, user, title, sub = "CraftArc Agent", tabs, status, tight, children }: {
   crumbs: string[]; user: { name: string; role: string; initial: string }; title?: string; sub?: string;
-  tabs?: { label: string; on?: boolean }[]; status?: ReactNode; tight?: boolean; children: ReactNode;
+  tabs?: { label: string; on?: boolean; plain?: boolean }[]; status?: ReactNode; tight?: boolean; children: ReactNode;
 }) {
   return (
     <div className="ck-m" style={title ? undefined : { gridTemplateRows: "auto minmax(0, 1fr)" }}>
@@ -30,7 +30,7 @@ export function AppShell({ crumbs, user, title, sub = "CraftArc Agent", tabs, st
         <div className={`ck-m-sub ${tight ? "ck-m-sub-tight" : ""}`}>
           <span className="ck-m-back"><Undo2 className="ck-ico" aria-hidden="true" /></span>
           <span className="ck-m-ttl"><b>{title}</b>{sub && <span>{sub}</span>}</span>
-          {tabs?.map((tb) => <span key={tb.label} className={`ck-m-tab ${tb.on ? "ck-on" : ""}`}><FileText className="ck-ico" aria-hidden="true" />{tb.label}</span>)}
+          {tabs?.map((tb) => <span key={tb.label} className={`ck-m-tab ${tb.on ? "ck-on" : ""}`}>{!tb.plain && <FileText className="ck-ico" aria-hidden="true" />}{tb.label}</span>)}
           {status && <span style={{ marginLeft: "auto" }}>{status}</span>}
         </div>
       )}
@@ -40,11 +40,11 @@ export function AppShell({ crumbs, user, title, sub = "CraftArc Agent", tabs, st
 }
 
 /** The agent pane: the conversation, then the composer and the AI-generated note. */
-export function AgentPane({ children, placeholder, connectors, width, style, top }: { children: ReactNode; placeholder: string; connectors?: boolean; width?: number; style?: CSSProperties; top?: boolean }) {
+export function AgentPane({ children, placeholder, connectors, width, style, top, voice }: { children: ReactNode; placeholder: string; connectors?: boolean; width?: number; style?: CSSProperties; top?: boolean; voice?: OrbState }) {
   return (
     <div className="ck-m-agent" style={{ width, ...style }}>
       <div className="ck-m-feed" style={top ? { justifyContent: "flex-start", WebkitMaskImage: "none", maskImage: "none" } : undefined}>{children}</div>
-      <MiniComposer placeholder={placeholder} connectors={connectors} />
+      {voice ? <MiniVoiceBar state={voice} /> : <MiniComposer placeholder={placeholder} connectors={connectors} />}
       <div className="ck-m-note">AI-generated · you own the final wording</div>
     </div>
   );
@@ -58,6 +58,18 @@ export function MiniComposer({ placeholder, connectors }: { placeholder: string;
       <span className="ck-m-ctl"><span className="ck-m-dic"><Mic className="ck-ico" aria-hidden="true" /></span>Dictate</span>
       <span className="ck-m-div" />
       <span className="ck-m-ctl"><VoiceCircle size={22} />Voice mode</span>
+    </div>
+  );
+}
+
+/** The composer while a voice session is live: the orb and its mode, then Mute and End voice. */
+export function MiniVoiceBar({ state }: { state: OrbState }) {
+  return (
+    <div className="ck-m-comp ck-m-live">
+      <VoiceOrb state={state} size={16} label inline />
+      <span className="ck-m-ctl" style={{ marginLeft: "auto" }}><span className="ck-m-dic"><Mic className="ck-ico" aria-hidden="true" /></span>Mute</span>
+      <span className="ck-m-div" />
+      <span className="ck-m-ctl"><span className="ck-m-end"><X className="ck-ico" aria-hidden="true" /></span>End voice</span>
     </div>
   );
 }
