@@ -73,10 +73,10 @@ export function DoneNote({ children }: { children: ReactNode }) {
 }
 
 /** A table with the app's gray uppercase header. `cols` are [label, width] pairs. */
-export function MiniTable({ cols, children }: { cols: [string, string][]; children: ReactNode }) {
+export function MiniTable({ cols, children, wrapHead, headAlign, className }: { cols: [string, string][]; children: ReactNode; wrapHead?: boolean; headAlign?: ("center" | undefined)[]; className?: string }) {
   return (
-    <div className="ck-m-table" style={{ gridTemplateColumns: cols.map((c) => c[1]).join(" ") }}>
-      {cols.map(([c]) => <div key={c} className="ck-m-th">{c}</div>)}
+    <div className={`ck-m-table ${className ?? ""}`} style={{ gridTemplateColumns: cols.map((c) => c[1]).join(" ") }}>
+      {cols.map(([c], i) => <div key={c} className="ck-m-th" style={{ whiteSpace: wrapHead ? "normal" : undefined, textAlign: headAlign?.[i] }}>{c}</div>)}
       {children}
     </div>
   );
@@ -87,4 +87,38 @@ export type StepState = "done" | "read" | "turn" | "other" | "locked";
 export function JourneyDot({ state, initials }: { state: StepState; initials?: string }) {
   const icon = state === "done" ? <Check className="ck-ico" aria-hidden="true" /> : state === "read" ? <Eye className="ck-ico" aria-hidden="true" /> : state === "turn" ? <Pencil className="ck-ico" aria-hidden="true" /> : state === "locked" ? <Lock className="ck-ico" aria-hidden="true" /> : initials;
   return <span className={`ck-m-dot ck-m-dot-${state}`}>{icon}</span>;
+}
+
+const solid = (a: StepState, b: StepState) => (a === "done" || a === "read") && (b === "done" || b === "read");
+/** The five-step journey in one row, as in My People and My Reviews. With `labels`, each step's name sits under its circle. */
+export function Journey({ states, initials, labels, glow }: { states: StepState[]; initials?: string; labels?: readonly string[]; glow?: number }) {
+  return (
+    <div className="ck-m-jr" style={{ gridTemplateColumns: `repeat(${states.length}, minmax(0, 1fr))` }}>
+      {states.map((s, i) => (
+        <span key={i} className="ck-m-jr-step">
+          {i < states.length - 1 && <i className={`ck-m-jr-line ${solid(s, states[i + 1]) ? "" : "ck-dash"}`} aria-hidden="true" />}
+          <span style={glow === i ? { borderRadius: "50%", boxShadow: "0 0 0 4px rgba(242,162,79,.22)", transition: "box-shadow .4s ease" } : { borderRadius: "50%", transition: "box-shadow .4s ease" }}><JourneyDot state={s} initials={initials} /></span>
+          {labels && <em className={s === "locked" ? "ck-off" : ""}>{labels[i]}</em>}
+        </span>
+      ))}
+    </div>
+  );
+}
+/** The step names with their numbers, for the table header in My People. */
+export function JourneyHead({ labels }: { labels: readonly string[] }) {
+  return (
+    <div className="ck-m-jrhead" style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }}>
+      {labels.map((l, i) => <span key={l}><span>{l.replace("Eval.", "Eval.\u200B")}</span><i>{i + 1}</i></span>)}
+    </div>
+  );
+}
+/** The key above the table. My Reviews says "Someone else's turn", My People says "Another role has it". */
+export function JourneyKey({ other }: { other: string }) {
+  return (
+    <div className="ck-m-key" style={{ flexWrap: "wrap", justifyContent: "flex-end", rowGap: 3 }}>
+      <span style={{ color: "var(--ck-muted)" }}>Key:</span>
+      <span><JourneyDot state="done" />Done</span><span><JourneyDot state="read" />Open to read</span><span><JourneyDot state="turn" />Your turn</span>
+      <span><JourneyDot state="other" initials="EN" />{other}</span><span><JourneyDot state="locked" />Not started</span>
+    </div>
+  );
 }
