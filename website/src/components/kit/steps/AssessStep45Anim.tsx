@@ -53,16 +53,15 @@ export function AssessStep4() {
               <div className="ck-m-panel" style={{ gridTemplateRows: "auto minmax(0,1fr)" }}>
                 <div className="ck-m-panel-h"><span>Scorecard &amp; status tracker</span><span className="ck-small" style={{ fontSize: 9.5, fontWeight: 400 }}>Ratings, evidence and who was heard</span></div>
                 <div className="ck-m-panel-b">
-                  <MiniTable cols={[["Competency", "1.25fr"], ["Read", "auto"], ["Evidence", "auto"], ["Heard from", "0.9fr"]]}>
+                  <MiniTable cols={[["Competency · heard from", "minmax(0,1fr)"], ["Read", "70px"], ["Evidence", "116px"]]}>
                     {SCORE.map((r, i) => {
                       const on = t >= 3600 + i * 600;
                       const fade = { opacity: on ? 1 : 0.15, transition: "opacity .4s ease" };
                       return (
                         <div key={r.c} style={{ display: "contents" }}>
-                          <div className="ck-m-td" style={fade}><b>{r.c}</b><span style={{ fontSize: 9 }}>{r.note}</span></div>
-                          <div className="ck-m-td" style={fade}><span style={{ display: "inline-block", transform: "scale(.82)", transformOrigin: "left center" }}><LevelChip rating={r.r} target={r.tg} /></span></div>
+                          <div className="ck-m-td" style={fade}><b>{r.c}</b><span style={{ fontSize: 9 }}>{r.who} · {r.note}</span></div>
+                          <div className="ck-m-td" style={fade}>{r.r == null ? <span style={{ fontSize: 9, color: "var(--ck-muted)" }}>Not enough evidence</span> : <span style={{ display: "inline-block", transform: "scale(.82)", transformOrigin: "left center" }}><LevelChip rating={r.r} target={r.tg} /></span>}</div>
                           <div className="ck-m-td" style={fade}>{r.ev ? <span className="ck-row" style={{ gap: 2, transform: "scale(.85)", transformOrigin: "left center" }}><EvidenceTag kind="seen" count={r.ev[0]} /><EvidenceTag kind="heard" count={r.ev[1]} /><EvidenceTag kind="opinion" count={r.ev[2]} /></span> : <span style={{ color: "var(--ck-faint)" }}>None yet</span>}</div>
-                          <div className="ck-m-td" style={fade}>{r.who}</div>
                         </div>
                       );
                     })}
