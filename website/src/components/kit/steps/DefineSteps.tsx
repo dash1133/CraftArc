@@ -1,47 +1,11 @@
-// How it works · Define: one image per step (600x375 design, 16:10). Sample data only.
-import { Check, Users } from "lucide-react";
-import { EVALUATOR } from "@/content/sampleProduct";
-import { Card, StepFrame, Flow, stepHeading } from "../parts";
-import { StatusPill } from "../primitives";
+// How it works · Define: one image per step (600x375 design, 16:10), each a short animation in its own file.
+// Sample data only.
 import { DefineStep1 } from "./DefineStep1Anim";
 import { DefineStep2 } from "./DefineStep2Anim";
 import { DefineStep3 } from "./DefineStep3Anim";
 import { DefineStep4 } from "./DefineStep4Anim";
 import { DefineStep5 } from "./DefineStep5Anim";
+import { DefineStep6 } from "./DefineStep6Anim";
 
-
-/** Step 6: roll out every change with far less effort. The new standard reaches every conversation. */
-export function DefineStep6() {
-  const reach = [
-    ["Self-assessments", "45"],
-    ["Contributor interviews", "120"],
-    ["Coaching conversations", "45"],
-  ];
-  return (
-    <StepFrame heading={stepHeading("Define", 6)}>
-      <div className="ck-row" style={{ alignItems: "center", gap: 12, height: "100%" }}>
-        <Card title="Version 3" sub={`Approved by ${EVALUATOR.name} · 2 Dec`} right={<StatusPill kind="done" icon>Approved</StatusPill>} style={{ width: 252 }} pad={12}>
-          <div className="ck-stack-v" style={{ gap: 7, fontSize: 12.5, lineHeight: 1.45 }}>
-            <span className="ck-caps" style={{ fontSize: 10.5 }}>Origination &amp; Relationships · Proficient</span>
-            <span className="ck-diff-old">Builds a network of advisors.</span>
-            <span className="ck-diff-new">Brings two qualified leads a quarter from their own network.</span>
-          </div>
-        </Card>
-        <Flow length={34} />
-        <Card title="Carried into every conversation" sub="Applied the same way, from today" style={{ flex: 1 }} pad={10}>
-          <div>
-            {reach.map(([k, v]) => (
-              <div key={k} className="ck-okrow"><span className="ck-ok"><Check className="ck-ico" aria-hidden="true" /></span>{k}<b>{v}</b></div>
-            ))}
-            <div className="ck-okrow" style={{ background: "var(--ck-wash)", margin: "4px -10px -10px", padding: "9px 10px" }}>
-              <span className="ck-ok" style={{ background: "#fff", color: "var(--ck-ink-2)", boxShadow: "inset 0 0 0 1px var(--ck-line-2)" }}><Users className="ck-ico" aria-hidden="true" /></span>
-              Guides rewritten, people retrained<b style={{ fontSize: 16 }}>0</b>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </StepFrame>
-  );
-}
-
+export { DefineStep1, DefineStep2, DefineStep3, DefineStep4, DefineStep5, DefineStep6 };
 export const DEFINE_STEPS = [DefineStep1, DefineStep2, DefineStep3, DefineStep4, DefineStep5, DefineStep6];

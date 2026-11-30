@@ -443,3 +443,11 @@
 .ck .ck-quote { border-left: 3px solid var(--ck-blue); background: #fff; border-radius: 0 8px 8px 0; padding: 6px 10px; margin-top: 6px; display: grid; gap: 3px; }
 .ck .ck-quote q { font-size: 11.5px; color: var(--ck-ink); line-height: 1.4; quotes: "\201C" "\201D"; }
 .ck .ck-quote span { font-size: 10px; color: var(--ck-muted); }
+
+/* Define step 6: the standard evolving, 2025 to 2026 */
+.ck .ck-evo { border: 1px solid var(--ck-line); border-radius: 10px; padding: 11px 12px; background: #fff; display: grid; gap: 6px; min-height: 108px; align-content: start; }
+.ck .ck-evo p { font-size: 13px; color: var(--ck-ink-2); line-height: 1.45; }
+.ck .ck-evo-y { justify-self: start; font-size: 11px; font-weight: 700; color: var(--ck-ink-2); background: var(--ck-band); border-radius: 999px; padding: 2px 9px; }
+.ck .ck-evo-new { border-color: var(--ck-blue); box-shadow: 0 0 0 3px var(--ck-blue-50); }
+.ck .ck-evo-new .ck-evo-y { background: var(--ck-blue); color: #fff; }
+.ck .ck-evo-new p { color: var(--ck-ink); }
