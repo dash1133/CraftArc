@@ -18,7 +18,8 @@ const outcomeTitle = (s: string) => s.replace(/\.$/, "");
  *  (Dash, 29 Nov 2026: "always one pain, one solution and one outcome"). A box with several pairs becomes several
  *  slides in a row. Its outcome sits fixed above the slides, numbered 1 to 4 by the box's place in the tab, with a
  *  pair count (1/3, 2/3, 3/3) when the box has more than one pair, and it changes when the reader reaches the next
- *  box. Every card has the same size in every tab. */
+ *  box. Every card has the same size in every tab. Dash, 1 Dec 2026: "Outcome" above, the number beside the title,
+ *  one card in view at a time, and the dots and arrows under the card. */
 export default function DistinctiveSection() {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -35,13 +36,14 @@ export default function DistinctiveSection() {
 
   return (
     <section id="distinctive" className="border-y border-slate-200 bg-canvas">
-      <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 sm:py-24">
-        <h2 className="font-serif text-[2.6rem] leading-none tracking-tight text-ink sm:text-6xl">{DISTINCTIVE.title}</h2>
+      <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:py-12">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+        <h2 className="font-serif text-[2.6rem] leading-none tracking-tight text-ink sm:text-[3.25rem]">{DISTINCTIVE.title}</h2>
 
         <div
           role="tablist"
           aria-label={DISTINCTIVE.title}
-          className="mt-9 grid grid-cols-2 gap-1 rounded-2xl bg-white p-1 ring-1 ring-slate-200 sm:inline-flex sm:rounded-full"
+          className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-1 ring-1 ring-slate-200 sm:inline-flex sm:self-start sm:rounded-full lg:self-auto"
         >
           {DISTINCTIVE.tabs.map((t, i) => {
             const on = active === i;
@@ -64,6 +66,7 @@ export default function DistinctiveSection() {
               </button>
             );
           })}
+        </div>
         </div>
 
         {DISTINCTIVE.tabs.map((t, i) => (
@@ -180,60 +183,40 @@ function PairSlider({ tab, shown }: { tab: UseCaseTab; shown: boolean }) {
 
   return (
     <div data-slider-root data-index={index} data-box={current.box + 1}>
-      {/* The outcome of the box in view, fixed above the slides: its number and pair count, the controls, then its
-          title. The controls come before the track, so the tab order is tab, Previous, Next, track. */}
-      <div data-outcome-header className="mt-7 sm:mt-9">
-        <div className="flex items-center justify-between gap-4">
-          <p className="flex items-center gap-2.5 text-[13px] font-semibold text-ink-2">
-            <span data-outcome-n className="step-n grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold text-white tabular" data-n={current.box + 1} aria-hidden="true" />
-            Outcome
-            <span
-              data-pair-count
-              className="pair-count rounded-full bg-white px-2 py-px text-[12.5px] font-semibold text-ink tabular ring-1 ring-inset ring-slate-300"
-              data-pair={current.pair + 1}
-              data-pairs={current.pairs}
-              aria-hidden="true"
-            />
-          </p>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-            <span className="hidden items-center gap-2.5 sm:flex" aria-hidden="true">
-              {tab.boxes.map((b, j) => (
-                <span key={j} className="flex items-center gap-1">
-                  {b.pairs.map((_, k) => {
-                    const on = current.box === j && current.pair === k;
-                    return <span key={k} className={`h-1.5 rounded-full transition-all duration-300 ${on ? "w-5 bg-ink" : j === current.box ? "w-1.5 bg-slate-500" : "w-1.5 bg-slate-300"}`} />;
-                  })}
-                </span>
-              ))}
-            </span>
-            <span data-slide-pos className="slide-pos text-[13px] font-semibold text-ink-2 tabular" data-pos={index + 1} data-total={count} aria-hidden="true" />
-            <span className="flex items-center gap-2">
-              <button type="button" data-slide-prev aria-label="Previous pain and solution" aria-controls={trackId} aria-disabled={first} onClick={() => go(index - 1)} className={btn}>
-                <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-              <button type="button" data-slide-next aria-label="Next pain and solution" aria-controls={trackId} aria-disabled={last} onClick={() => go(index + 1)} className={btn}>
-                <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </span>
+      {/* The outcome of the box in view, fixed above the slides (Dash, 1 Dec 2026): "Outcome" and the pair count above,
+          then the outcome's number beside its title. The controls sit under the card: Previous, the dots grouped by
+          outcome with the position count, then Next. */}
+      <div data-outcome-header className="mt-7 sm:mt-8">
+        <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-2">
+          Outcome
+          <span
+            data-pair-count
+            className="pair-count rounded-full bg-white px-2 py-px text-[12px] font-semibold normal-case tracking-normal text-ink tabular ring-1 ring-inset ring-slate-300"
+            data-pair={current.pair + 1}
+            data-pairs={current.pairs}
+            aria-hidden="true"
+          />
+        </p>
+        <div className="mt-2.5 flex items-start gap-3 sm:gap-4">
+          <span data-outcome-n className="step-n mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-semibold text-white tabular sm:mt-1 lg:h-10 lg:w-10" data-n={current.box + 1} aria-hidden="true" />
+          {/* All of the tab's outcome titles share one cell, so the header keeps one height within the tab. */}
+          <div className="grid min-w-0 flex-1">
+            {tab.boxes.map((b, j) => {
+              const on = j === current.box;
+              return (
+                <h3
+                  key={j}
+                  id={outcomeId(j)}
+                  data-outcome={j + 1}
+                  data-active={on ? "true" : "false"}
+                  aria-hidden={on ? undefined : true}
+                  className={`font-serif text-[1.55rem] leading-[1.15] text-ink transition-opacity duration-300 [grid-area:1/1] sm:text-[1.9rem] lg:text-[2.15rem] ${on ? "opacity-100" : "invisible opacity-0"}`}
+                >
+                  {outcomeTitle(b.outcome)}
+                </h3>
+              );
+            })}
           </div>
-        </div>
-        {/* All of the tab's outcome titles share one cell, so the header keeps one height within the tab. */}
-        <div className="mt-3 grid">
-          {tab.boxes.map((b, j) => {
-            const on = j === current.box;
-            return (
-              <h3
-                key={j}
-                id={outcomeId(j)}
-                data-outcome={j + 1}
-                data-active={on ? "true" : "false"}
-                aria-hidden={on ? undefined : true}
-                className={`font-serif text-[1.55rem] leading-[1.15] text-ink transition-opacity duration-300 [grid-area:1/1] sm:text-[1.9rem] lg:text-[2.15rem] ${on ? "opacity-100" : "invisible opacity-0"}`}
-              >
-                {outcomeTitle(b.outcome)}
-              </h3>
-            );
-          })}
         </div>
       </div>
 
@@ -245,12 +228,32 @@ function PairSlider({ tab, shown }: { tab: UseCaseTab; shown: boolean }) {
         aria-label={tab.name}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
-        className="pair-track -mx-2 mt-4 rounded-2xl px-2 pb-4 pt-2 sm:mt-5"
+        className="pair-track -mx-2 mt-4 rounded-2xl px-2 pb-2 pt-2 sm:mt-5"
       >
         {slides.map((s, k) => (
           <PairSlide key={k} slide={s} n={k + 1} on={k === index} labelledBy={outcomeId(s.box)} />
         ))}
       </ol>
+
+      <div data-slider-controls className="mt-3 flex items-center justify-center gap-4 sm:gap-5">
+        <button type="button" data-slide-prev aria-label="Previous pain and solution" aria-controls={trackId} aria-disabled={first} onClick={() => go(index - 1)} className={btn}>
+          <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <span className="flex items-center gap-2.5" aria-hidden="true">
+          {tab.boxes.map((b, j) => (
+            <span key={j} className="flex items-center gap-1">
+              {b.pairs.map((_, k) => {
+                const on = current.box === j && current.pair === k;
+                return <span key={k} className={`h-1.5 rounded-full transition-all duration-300 ${on ? "w-5 bg-ink" : j === current.box ? "w-1.5 bg-slate-500" : "w-1.5 bg-slate-300"}`} />;
+              })}
+            </span>
+          ))}
+        </span>
+        <span data-slide-pos className="slide-pos min-w-[3.2em] text-center text-[13px] font-semibold text-ink-2 tabular" data-pos={index + 1} data-total={count} aria-hidden="true" />
+        <button type="button" data-slide-next aria-label="Next pain and solution" aria-controls={trackId} aria-disabled={last} onClick={() => go(index + 1)} className={btn}>
+          <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

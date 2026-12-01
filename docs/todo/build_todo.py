@@ -12,13 +12,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "30 November 2026"
+DATE = "1 December 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
 GROUPS = [
     ("Dash, founder", "Decisions and approvals only you can give.", [
         ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
+        ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request so Proof fits one screen. The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
         ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows a poster placeholder and the lightbox shows the same poster. The film drops in with no design change.", B),
         ("Send the calendar link for discovery calls", "Requests with a timeline of 1–3 months, or the role Decide, should get a button to your booking page. Until the link arrives they get the 24-hour reply, and the launch check fails (ledger flag 25).", B),

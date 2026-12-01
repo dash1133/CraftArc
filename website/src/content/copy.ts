@@ -360,8 +360,11 @@ export const DISTINCTIVE: { title: string; tabs: readonly UseCaseTab[] } = {
 /** 4. Proof. Sits right after What makes us distinctive, before How it works. The firm is never named. */
 export const PROOF = {
   title: "Proof",
-  context: { lead: "Context.", body: "A fast-growing US private equity firm with more than $5 billion in assets under management. Its leadership knew the firm was at an inflection point: without a systematic way to grow its next set of leaders, its growth would stall. Yet the fast pace of private equity life kept getting in the way. Partners were stretched thin, so feedback was rushed and incomplete. The path to partner was long, and people lost sight of where they stood. And development got pushed to next week, every week." },
-  tried: { lead: "What they tried.", body: "The firm thought an AI assistant could help, and tried to build one to its own standards, then stopped, for two reasons. First, safeguards around AI take years of experience to know and to execute. Second, agents need to be trained. Drafting objectively, understanding development paths, running learning loops, and holding a dialogue with leadership on the gap each take years of training to do well." },
+  // Dash, 1 Dec 2026: "i want the proof to fit in one screen. Reduce context and what they tried text. don't lose key
+  // words and messages." The two bodies below are our shortening of his final copy, at his request, awaiting his
+  // approval (tests/approved_copy.txt lists them as "added:" lines, so the writing rules apply in full).
+  context: { lead: "Context.", body: "A fast-growing US private equity firm with more than $5 billion in assets under management, at an inflection point. Without a systematic way to grow its next set of leaders, its growth would stall. Partners were stretched thin, feedback was rushed, people lost sight of where they stood, and development got pushed to next week, every week." },
+  tried: { lead: "What they tried.", body: "The firm tried to build its own AI assistant, then stopped, for two reasons. Safeguards around AI take years of experience to know and to execute. And agents need training: drafting objectively, understanding development paths, running learning loops and holding a dialogue with leadership each take years to do well." },
   experience: {
     lead: "The CraftArc experience.",
     /** One header per box, in the order of the points. Not from the final copy: we wrote them at Dash's request

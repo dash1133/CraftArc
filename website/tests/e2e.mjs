@@ -101,7 +101,8 @@ const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Bo
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
 const ROLES = ["Research", "Recommend", "Decide"];
 // approved_copy.txt line kinds: "added:" are the Proof headers we wrote, "outcome:" the outcomes (shown without the period).
-const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]);
+// The Proof box headers. The other "added:" lines are the shorter Context and What they tried (Dash, 1 Dec 2026).
+const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]).filter((l) => !/^(Context|What they tried)\. /.test(l));
 const OUTCOMES = [...APPROVED.matchAll(/^outcome: (.+)$/gm)].map((m) => m[1]);
 // A step's text is the copy's when it is one approved line, or when every sentence comes from the final copy or from
 // Dash's later wording ("dash:" lines, for example the new Define steps 3 and 4 of 30 Nov 2026).
@@ -167,8 +168,8 @@ await test("hero: security labels, headline, bridge line, the four parts, and bo
   await ctx.close();
 });
 
-await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, the four parts, then the buttons, on desktop and phone", async () => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, the four parts, then the buttons, and on desktop all of it in the first screen (Dash, 1 Dec)", async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }, { width: 390, height: 844 }]) {
     const { ctx, page } = await openPage({ viewport });
     const h = await page.evaluate(() => {
       const top = document.getElementById("top");
@@ -186,6 +187,8 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
         domOrder, video: top.contains(els.video),
         y: names.map((k) => [k, Math.round(r[k].top), Math.round(r[k].bottom)]),
         frameW: frame.width, contentW: content.width - 2 * pad, h1Top: r.h1.top, bridgeBottom: r.bridge.bottom, videoTop: r.video.top,
+        buttonsBottom: Math.max(...[...top.querySelectorAll('[data-cta="hero"], [data-cta="watch"]')].map((e) => e.getBoundingClientRect().bottom)),
+        h1Lines: Math.round(r.h1.height / parseFloat(getComputedStyle(els.h1).lineHeight)),
       };
     });
     const at = `at ${viewport.width}px`;
@@ -194,10 +197,14 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
     for (let i = 1; i < h.y.length; i++) {
       assert(h.y[i][1] >= h.y[i - 1][2] - 1, `${h.y[i][0]} sits under ${h.y[i - 1][0]} ${at} (${JSON.stringify(h.y)})`);
     }
-    assert(h.frameW >= h.contentW * 0.97, `the video is close to the content width ${at} (${Math.round(h.frameW)} of ${Math.round(h.contentW)}px)`);
-    if (viewport.width === 1440) {
-      assert(h.h1Top > 64 && h.bridgeBottom < 900 && h.videoTop < 900 - 140, `headline, bridge line and the top of the video in the first screen (video at ${Math.round(h.videoTop)}px)`);
-      await page.screenshot({ path: path.join(SHOTS, "hero-first-screen.png") });
+    if (viewport.width < 1024) {
+      assert(h.frameW >= h.contentW * 0.97, `on a phone the video is close to the content width ${at} (${Math.round(h.frameW)} of ${Math.round(h.contentW)}px)`);
+    } else {
+      // Dash, 1 Dec 2026: "we need to see the video and the four boxes below that and the two buttons".
+      assert(h.h1Top > 64 && h.buttonsBottom <= viewport.height, `the whole hero, buttons included, in the first screen ${at} x ${viewport.height} (buttons end at ${Math.round(h.buttonsBottom)}px)`);
+      assert(h.frameW >= 560, `the video stays at least 560px wide ${at} (${Math.round(h.frameW)}px)`);
+      eq(h.h1Lines, 1, `the headline on one line ${at}`);
+      if (viewport.width === 1440) await page.screenshot({ path: path.join(SHOTS, "hero-first-screen.png") });
     }
     await ctx.close();
   }
@@ -425,14 +432,14 @@ await test("distinctive slider: Next and Previous move one slide, arrow keys wor
   await sliderAt(page, id, 2);
   await page.waitForTimeout(350);
   eq((await sliderState(page, id)).outcomes.join(","), "2", "a swipe to slide 3 shows box 2's outcome");
-  // Tab order: tab, then Previous and Next, then the track.
+  // Tab order (Dash, 1 Dec 2026: the controls sit under the card): tab, then the track, then Previous and Next.
   await page.focus(`#tab-${id}`);
   await page.keyboard.press("Tab");
-  eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-prev")), true, "Previous follows the tab in the tab order");
+  eq(await page.evaluate(() => document.activeElement.id), `pairs-${id}`, "the track follows the tab in the tab order");
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-prev")), true, "then Previous");
   await page.keyboard.press("Tab");
   eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-next")), true, "then Next");
-  await page.keyboard.press("Tab");
-  eq(await page.evaluate(() => document.activeElement.id), `pairs-${id}`, "then the track");
   await page.click("#tab-global-teams");
   await sliderAt(page, "global-teams", 0);
   await page.click("#panel-global-teams [data-slide-next]");
@@ -503,10 +510,10 @@ await test("draft tabs: review-mode Draft badges on tabs 2 to 4, and Fast Growth
   await ctx.close();
 });
 
-await test("proof: context, what they tried, seven experience points with icons and a header each, the commitment set large, and the #setup anchor", async () => {
+await test("proof: context, what they tried, the commitment set large, seven experience points with icons and a header each, all in one screen on desktop (Dash, 1 Dec), and the #setup anchor", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   const h3 = await page.$$eval("#proof h3", (els) => els.map((e) => e.textContent.trim()));
-  eq(h3.join(" | "), "Context. | What they tried. | The CraftArc experience. | The commitment.", "proof blocks");
+  eq(h3.join(" | "), "Context. | What they tried. | The commitment. | The CraftArc experience.", "proof blocks");
   const points = await page.$$eval("#proof [data-point]", (els) => els.map((e) => ({
     icon: !!e.querySelector("svg"), header: (e.querySelector("[data-point-header]") || {}).textContent?.trim() || "",
     headerFirst: !!e.querySelector("[data-point-header]") && e.querySelector("[data-point-header]").getBoundingClientRect().top < e.querySelector("p").getBoundingClientRect().top,
@@ -518,10 +525,17 @@ await test("proof: context, what they tried, seven experience points with icons 
   assert(points.every((p) => p.headerFirst), "each header sits above its box's text");
   assert(ADDED.every((h) => h.split(" ").length >= 2 && h.split(" ").length <= 5 && !/[.!?;:]$/.test(h)), "headers are 2 to 5 words, with no end punctuation");
   const big = page.locator("#proof p", { hasText: /^A four-year commitment\.$/ });
-  assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 48, "A four-year commitment. is set large");
+  assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 28, "A four-year commitment. is set large");
   eq(await page.locator("#proof #setup").count(), 1, "#setup anchor sits on Proof (footer About link)");
   eq(await page.locator("#proof [data-slot], #distinctive [data-slot]").count(), 0, "no image slots in What makes us distinctive or Proof");
   await ctx.close();
+  // Dash, 1 Dec 2026: "i want the proof to fit in one screen". The sticky header takes 64px.
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }]) {
+    const o = await openPage({ viewport });
+    const hgt = await o.page.evaluate(() => document.getElementById("proof").getBoundingClientRect().height);
+    assert(hgt <= viewport.height - 64, `Proof fits one screen under the header at ${viewport.width} x ${viewport.height} (${Math.round(hgt)}px of ${viewport.height - 64}px)`);
+    await o.ctx.close();
+  }
 });
 
 // How it works (Dash, 29 Nov 2026): four stacked parts, each with its step titles on the left and the active step's

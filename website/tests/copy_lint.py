@@ -122,6 +122,7 @@ PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ed|\w+en)\s+by\b"
 ALLOWED_NUMBERS = {
     "2026": "copyright year in the unchanged footer",
     "24": "the discovery call form's reply within 24 hours, Dash 29 Nov 2026 (docs/Claims_Ledger.md, D02)",
+    "5": "more than $5 billion in assets under management, the final copy's Proof figure, kept word for word in the shortened Context (docs/Claims_Ledger.md, F04)",
 }
 
 

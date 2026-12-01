@@ -76,14 +76,15 @@ function PartPanel({ part }: { part: HowPart }) {
   return (
     <div id={part.anchor} data-part={part.name} data-active-step={stepSlotId(part.name, active + 1)} className="scroll-mt-24 rounded-3xl bg-canvas p-5 ring-1 ring-inset ring-slate-200 sm:p-8 lg:p-10">
       {footerAnchor && <span id={footerAnchor} data-anchor aria-hidden="true" className="block" />}
-      <header className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+      {/* Dash, 1 Dec 2026: the part's line is its subtitle, one line under the name in a smaller font. */}
+      <header>
         <h3 className="flex items-center gap-3 font-serif text-[2.3rem] leading-none text-ink lg:text-[2.9rem]">
           <span className="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-inset ring-slate-300 lg:h-11 lg:w-11">
             <PartIcon part={part.name} size={19} className="text-ink" />
           </span>
           {part.name}
         </h3>
-        <p className="text-[18px] font-semibold leading-snug text-ink lg:pt-1.5 lg:text-[21px]">{part.line}</p>
+        <p className="mt-2 text-[16px] font-medium leading-snug text-ink-2 sm:pl-[52px] lg:mt-2.5 lg:pl-14 lg:text-[17px]">{part.line}</p>
       </header>
 
       <div className="how-steps mt-6 lg:mt-9" style={{ "--n": n } as React.CSSProperties} data-steps>

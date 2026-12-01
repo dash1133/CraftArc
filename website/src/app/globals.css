@@ -60,9 +60,15 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
   .how-panel[data-active="false"] { display: block; visibility: hidden; opacity: 0; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
 }
 
+/* Hero (Dash, 1 Dec 2026): on desktop the video takes the height left after the headline, the bridge line, the four
+   parts and the buttons, so the whole hero fits the first screen (about 470px of the screen, header included).
+   It never gets narrower than 560px or wider than the content. */
+@media (min-width: 1024px) {
+  .hero-video { width: min(100%, max(560px, calc((100svh - 470px) * 16 / 9))); }
+}
+
 /* What makes us distinctive: one pain and its solution per slide (DistinctiveSection). Native horizontal scroll with
-   snap points, a spacer after the last slide so it snaps to the start like the others, one card per screen width on
-   phones and the next card peeking in at the edge from 640px. The 8px side padding (px-2 on the track) gives the
+   snap points and one card in view at every width (Dash, 1 Dec 2026: no card cut off at the edge). The 8px side padding (px-2 on the track) gives the
    cards' shadows room.
    Every card has the same size in every tab (Dash, 29 Nov 2026: "Fix the card size and make it constant"): the
    width is --slide and the height is --pair-h, chosen per screen width so the longest pair fits at the type sizes
@@ -80,20 +86,23 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 .pair-solution-text { margin-top: 4px; font-size: 14px; line-height: 1.55; }
 .pair-rest { margin-top: 8px; }
 @media (min-width: 640px) {
-  .pair-track { --slide: 88%; --gap: 16px; --pair-h: 390px; }
+  .pair-track { --gap: 16px; --pair-h: 360px; }
   .pair-card { gap: 14px; padding: 22px; }
   .pair-pain, .pair-solution { padding: 16px 18px; }
 }
 @media (min-width: 768px) {
-  .pair-track { --pair-h: 305px; }
+  .pair-track { --pair-h: 272px; }
   .pair-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; align-content: start; }
 }
 @media (min-width: 1024px) {
-  .pair-track { --slide: 82%; --gap: 20px; --pair-h: 315px; }
+  .pair-track { --gap: 20px; --pair-h: 285px; }
   .pair-card { gap: 22px; padding: 30px; }
   .pair-pain, .pair-solution { padding: 18px 20px; }
   .pair-pain-text { font-size: 14.5px; }
   .pair-solution-text { font-size: 15.5px; }
+}
+@media (min-width: 1280px) {
+  .pair-track { --pair-h: 262px; }
 }
 .slide-pos::before { content: attr(data-pos) " / " attr(data-total); }
 .pair-count::before { content: attr(data-pair) "/" attr(data-pairs); }
