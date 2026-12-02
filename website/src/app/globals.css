@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
-/* CraftArc design tokens (docs/Website_Build_Instructions.md, section 2). Status colours are reserved for leadership data. */
+/* CraftArc design tokens. Redesign of 2 Dec 2026: a light theme with navy ink, the app's blue for actions and the
+   brand orange as a small highlight. Status colors are reserved for leadership data. */
 @theme {
-  --color-ink: #0f172a;
+  --color-ink: #182a4f;
+  --color-brand: #245de5;
+  --color-brand-dark: #1b4cc2;
+  --color-accent: #f58220;
   --color-ink-2: #475569;
   --color-line: #e2e8f0;
-  --color-canvas: #f8fafc;
+  --color-canvas: #f7f9fc;
   --color-above: #10b981;
   --color-on: #3b82f6;
   --color-below: #f59e0b;
   --color-risk: #ef4444;
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
 }
 
 :root {
@@ -23,6 +27,19 @@ body { background: #fff; color: #0f172a; font-family: var(--font-sans); font-siz
 section[id], [data-anchor] { scroll-margin-top: 80px; }
 :focus-visible { outline: 2px solid #3b82f6; outline-offset: 3px; }
 .tabular { font-variant-numeric: tabular-nums; }
+/* Redesign of 2 Dec 2026: Space Grotesk headings, semibold and slightly tight, and a faint dot grid as a "system" cue. */
+.font-display { font-weight: 600; letter-spacing: -0.02em; }
+.dot-grid { background-image: radial-gradient(circle, rgba(24, 42, 79, 0.09) 1px, transparent 1.2px); background-size: 22px 22px; }
+.why-n::before { content: attr(data-n); }
+.dot-grid-dark { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.2px); background-size: 22px 22px; }
+/* Proof's story track (redesign of 2 Dec 2026): numbered circles 1 to 3 joined by a line on desktop. */
+.proof-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); position: relative; z-index: 1; }
+.proof-n::before { content: attr(data-n); }
+.proof-n-last { background: var(--color-accent); box-shadow: none; }
+@media (min-width: 1024px) {
+  .proof-track > li:not(:last-child)::after { content: ""; position: absolute; top: 14px; left: 42px; right: -26px; height: 2px; background: rgba(255, 255, 255, 0.16); }
+}
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-brand); }
 .skip { position: absolute; left: -999px; top: 8px; background: #fff; padding: 8px 12px; z-index: 100; }
 .skip:focus { left: 8px; }
 
@@ -43,6 +60,14 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 
 /* How it works: step numbers come from CSS, so the copy itself carries no numbers */
 .step-n::before { content: attr(data-n); }
+.how-tab-n::before { content: attr(data-n); }
+/* Where a step sits in its part (redesign of 2 Dec 2026), for example "Define · Step 1 of 6". From CSS, like the numbers. */
+.how-pos-label::before { content: attr(data-part-name) " \00B7  Step " attr(data-step) " of " attr(data-n); }
+/* Phones: a step image keeps a readable width and scrolls sideways inside its own frame (redesign of 2 Dec 2026). */
+@media (max-width: 639px) {
+  .how-frame { overflow-x: auto; overscroll-behavior-x: contain; margin: 0 -4px; padding: 0 4px 10px; }
+  .how-frame > * { min-width: 520px; }
+}
 /* How it works, one part (HowItWorksSection). In the page each step title is followed by its panel (image and text).
    Phones: one column, and only the active step's panel shows, under its title.
    Desktop: the titles in the left column (row by row, from --row), and every panel in the right column, all in the
@@ -64,8 +89,26 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    parts and the buttons, so the whole hero fits the first screen (about 470px of the screen, header included).
    It never gets narrower than 560px or wider than the content. */
 @media (min-width: 1024px) {
-  .hero-video { width: min(100%, max(560px, calc((100svh - 470px) * 16 / 9))); }
+  .hero-video { width: min(100%, max(560px, calc((100svh - 452px) * 16 / 9))); }
 }
+
+/* Hero cycle (redesign of 2 Dec 2026): Define, Assess, Plan and Grow as steps 1 to 4 on one line under the video.
+   Each step lights up in turn every 1.8 seconds while the line fills, so the loop reads as a repeating cycle. The
+   numbers come from CSS. With reduced motion nothing moves and step 1 stays lit. */
+.hero-cycle { position: relative; }
+.hero-cycle .cy-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: #fff; color: var(--color-ink-2); box-shadow: inset 0 0 0 1.5px #cbd5e1; position: relative; z-index: 1; }
+.hero-cycle .cy-dot::before { content: attr(data-n); }
+.hero-cycle .cy-track { position: absolute; left: 14px; right: calc(25% - 14px); top: 13px; height: 2px; background: #e2e8f0; }
+.hero-cycle .cy-track > i { display: block; height: 100%; width: 0; background: var(--color-brand); }
+.hero-cycle li:first-child .cy-dot { background: var(--color-brand); color: #fff; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cycle li .cy-dot { animation: cy-dot 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
+  .hero-cycle li:first-child .cy-dot { background: #fff; color: var(--color-ink-2); box-shadow: inset 0 0 0 1.5px #cbd5e1; }
+  .hero-cycle .cy-track > i { animation: cy-fill 7.2s linear infinite; }
+}
+@keyframes cy-dot { 0%, 24% { background: var(--color-brand); color: #fff; box-shadow: 0 0 0 5px rgba(36, 93, 229, 0.15); } 25%, 100% { background: #fff; color: var(--color-ink-2); box-shadow: inset 0 0 0 1.5px #cbd5e1; } }
+@keyframes cy-fill { 0% { width: 0; } 75% { width: 100%; } 100% { width: 100%; } }
+@media (max-width: 1023px) { .hero-cycle .cy-track { display: none; } }
 
 /* What makes us distinctive: one pain and its solution per slide (DistinctiveSection). Native horizontal scroll with
    snap points and one card in view at every width (Dash, 1 Dec 2026: no card cut off at the edge). The 8px side padding (px-2 on the track) gives the
@@ -75,35 +118,32 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    below (tests/e2e.mjs checks it). Inside a card the pain and the solution take only the height of their text.
    The cards in a track stretch to one height, so if text ever needs more room (a larger default font), every card
    in that tab grows together and nothing is cut off or scrolled. The numbers come from CSS. */
-.pair-track { --slide: 100%; --gap: 12px; --pair-h: 470px; display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 8px; scrollbar-width: none; }
+.pair-track { --slide: 100%; --gap: 0px; --pair-h: 432px; display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .pair-track::-webkit-scrollbar { display: none; }
 .pair-track > li { flex: 0 0 var(--slide); min-width: 0; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
-.pair-track::after { content: ""; flex: 0 0 max(0px, calc(100% - var(--slide) - var(--gap) + 8px)); }
-.pair-card { flex: 1 1 auto; min-width: 0; min-height: var(--pair-h); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 14px; }
-.pair-pain, .pair-solution { padding: 13px 15px; }
-.pair-label { font-size: 12px; line-height: 1.5; }
-.pair-pain-text { margin-top: 3px; font-size: 13.5px; line-height: 1.55; }
-.pair-solution-text { margin-top: 4px; font-size: 14px; line-height: 1.55; }
+.pair-card { flex: 1 1 auto; min-width: 0; min-height: var(--pair-h); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 18px; padding: 18px 20px 20px; }
+.pair-pain, .pair-solution { padding: 0; }
+.pair-label { line-height: 1.5; }
+.pair-pain-text { margin-top: 6px; font-size: 14px; line-height: 1.6; }
+.pair-solution-text { margin-top: 6px; font-size: 14.5px; line-height: 1.6; }
 .pair-rest { margin-top: 8px; }
-@media (min-width: 640px) {
-  .pair-track { --gap: 16px; --pair-h: 360px; }
-  .pair-card { gap: 14px; padding: 22px; }
-  .pair-pain, .pair-solution { padding: 16px 18px; }
-}
+.pair-solution { border-top: 1px solid #eef2f7; padding-top: 16px; }
+@media (min-width: 640px) { .pair-track { --pair-h: 300px; } }
+@media (min-width: 768px) { .pair-track { --pair-h: 256px; } }
+@media (min-width: 1024px) { .pair-track { --pair-h: 236px; } }
+@media (min-width: 1280px) { .pair-track { --pair-h: 192px; } }
 @media (min-width: 768px) {
-  .pair-track { --pair-h: 272px; }
-  .pair-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; align-content: start; }
+  .pair-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; align-content: start; gap: 0; padding: 22px 28px 24px; }
+  .pair-pain { padding-right: 28px; }
+  .pair-solution { border-top: 0; padding-top: 0; border-left: 1px solid #eef2f7; padding-left: 28px; align-self: stretch; }
 }
 @media (min-width: 1024px) {
-  .pair-track { --gap: 20px; --pair-h: 285px; }
-  .pair-card { gap: 22px; padding: 30px; }
-  .pair-pain, .pair-solution { padding: 18px 20px; }
   .pair-pain-text { font-size: 14.5px; }
-  .pair-solution-text { font-size: 15.5px; }
+  .pair-solution-text { font-size: 15px; }
 }
-@media (min-width: 1280px) {
-  .pair-track { --pair-h: 262px; }
-}
+/* The autoplay progress line under the card: it fills over one slide's time, and restarts with each slide. */
+.slide-progress { width: 0; animation-name: slide-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes slide-progress { to { width: 100%; } }
 .slide-pos::before { content: attr(data-pos) " / " attr(data-total); }
 .pair-count::before { content: attr(data-pair) "/" attr(data-pairs); }
 .pair-count[data-pairs="1"] { display: none; }

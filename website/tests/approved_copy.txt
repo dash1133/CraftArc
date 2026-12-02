@@ -19,6 +19,8 @@
 #   shorter Proof Context and What they tried, 1 Dec 2026: "Reduce context and what they tried text. don't lose key
 #   words and messages."). They are not in the PDF, they must appear on the page, and the writing rules are errors for
 #   them, as for all our own text. The final copy's longer Context and What they tried are kept below as comments.
+#   The redesign of 2 Dec 2026 adds the four Proof figures ("$5B+", "4-year", "1st" and "cycle of reviews under way";
+#   their other words are already in the copy).
 #   Every other line is copy, and must appear on the page.
 #
 # Left out on purpose: the PDF's run-in labels ("Headline:", "Bridge line:", "Pain:", "Solution [Assess]:",
@@ -162,6 +164,11 @@ outcome: You know whether to grow leaders or hire them.
 
 ## 4. Proof
 label: Proof
+# The four Proof figures (redesign of 2 Dec 2026), each restating a figure from the Proof text.
+added: $5B+
+added: 4-year
+added: 1st
+added: cycle of reviews under way
 # Final copy (28 Nov), replaced on 1 Dec: Context. A fast-growing US private equity firm with more than $5 billion in assets under management. Its leadership knew the firm was at an inflection point: without a systematic way to grow its next set of leaders, its growth would stall. Yet the fast pace of private equity life kept getting in the way. Partners were stretched thin, so feedback was rushed and incomplete. The path to partner was long, and people lost sight of where they stood. And development got pushed to next week, every week.
 added: Context. A fast-growing US private equity firm with more than $5 billion in assets under management, at an inflection point. Without a systematic way to grow its next set of leaders, its growth would stall. Partners were stretched thin, feedback was rushed, people lost sight of where they stood, and development got pushed to next week, every week.
 # Final copy (28 Nov), replaced on 1 Dec: What they tried. The firm thought an AI assistant could help, and tried to build one to its own standards, then stopped, for two reasons. First, safeguards around AI take years of experience to know and to execute. Second, agents need to be trained. Drafting objectively, understanding development paths, running learning loops, and holding a dialogue with leadership on the gap each take years of training to do well.

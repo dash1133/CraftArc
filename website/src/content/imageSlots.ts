@@ -7,7 +7,7 @@
 //
 // Since issue 021 (Dash, 30 Nov 2026), the 21 How it works slots show the step images from the visual kit
 // (src/components/kit/steps), as live product views with sample data: `visual: "kit"` and a one-sentence `alt`.
-// Only the hero film's poster is still empty.
+// Since the redesign of 2 Dec 2026 the hero film's poster shows Assess step 1 as a still, so no slot is empty.
 //
 // How to fill a slot with an image file instead:
 //   1. Put the image in website/public/images/slots/, named after the slot, for example how-define-3.png.
@@ -47,7 +47,7 @@ export type ImageSlotEntry = {
 
 export const IMAGE_SLOTS = [
   // ---------------------------------------------------------------- Hero
-  { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the 60-second explainer film, shown until the film is ready and before it plays" },
+  { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the 60-second explainer film, shown until the film is ready and before it plays", visual: "kit", alt: "Sample screen: a self-assessment with the CraftArc Agent, the poster for the film." },
 
   // ---------------------------------------------------------------- How it works: Define (6 steps)
   { id: "how-define-1", section: "How it works", part: "Define", step: 1, aspect: "16/10", brief: "Define step 1: a proven leadership framework, its core attributes drawn from industry leaders and global institutions", visual: "kit", alt: "Sample screens: CraftArc's leadership experts and knowledge base frame a leadership framework, which opens into its competencies and skills." },

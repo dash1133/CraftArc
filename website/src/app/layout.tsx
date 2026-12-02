@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { META } from "@/content/copy";
 import "./globals.css";
 import "@/components/kit/kit.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument", display: "swap" });
+// Headings and figures (redesign of 2 Dec 2026): Space Grotesk. Body text stays Inter.
+const display = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-grotesk", display: "swap" });
 
 export const metadata: Metadata = {
   title: META.title,
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-US" className={`${inter.variable} ${serif.variable}`}>
+    <html lang="en-US" className={`${inter.variable} ${display.variable}`}>
       <head>
         {/* Review mode: ?review shows the placeholder badges that visitors never see. */}
         <script

@@ -9,9 +9,10 @@ export default function WatchButton({ children }: { children: React.ReactNode })
       type="button"
       data-cta="watch"
       onClick={() => window.dispatchEvent(new Event("craftarc:watch"))}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 text-[15px] font-semibold text-ink transition hover:border-ink sm:w-auto"
+      className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white pl-2 pr-5 text-[15px] font-semibold text-ink transition hover:border-ink sm:w-auto"
     >
-      <Play size={16} strokeWidth={1.5} /> {children}
+      <span className="grid h-8 w-8 place-items-center rounded-md bg-ink text-white" aria-hidden="true"><Play size={13} strokeWidth={1.5} fill="currentColor" /></span>
+      {children}
     </button>
   );
 }

@@ -28,7 +28,7 @@ export default function ImageSlot({ id, src, alt, tone = "neutral", className = 
 
   if (visual) {
     return (
-      <figure data-slot={id} data-sample="" className={`relative m-0 overflow-hidden rounded-2xl bg-white ring-1 ring-inset ring-slate-200/80 ${className}`} style={{ aspectRatio }}>
+      <figure data-slot={id} data-sample="" className={`relative m-0 overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-slate-200/80 ${className}`} style={{ aspectRatio }}>
         {visual}
       </figure>
     );
@@ -36,7 +36,7 @@ export default function ImageSlot({ id, src, alt, tone = "neutral", className = 
 
   if (image) {
     return (
-      <figure data-slot={id} className={`relative m-0 overflow-hidden rounded-2xl bg-canvas ${className}`} style={{ aspectRatio }}>
+      <figure data-slot={id} className={`relative m-0 overflow-hidden rounded-lg bg-canvas ${className}`} style={{ aspectRatio }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image} alt={alt ?? slot.alt ?? ""} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </figure>
@@ -50,7 +50,7 @@ export default function ImageSlot({ id, src, alt, tone = "neutral", className = 
     <div
       data-slot={id}
       data-placeholder=""
-      className={`relative overflow-hidden rounded-2xl ring-1 ring-inset ${dark ? "ring-white/10" : "ring-slate-200/80"} ${className}`}
+      className={`relative overflow-hidden rounded-lg ring-1 ring-inset ${dark ? "ring-white/10" : "ring-slate-200/80"} ${className}`}
       style={{ aspectRatio, background: `radial-gradient(110% 90% at 88% 6%, ${hex}${dark ? "14" : "1c"} 0%, transparent 62%), ${base}` }}
     >
       <div

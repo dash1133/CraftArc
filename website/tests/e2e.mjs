@@ -43,9 +43,11 @@ const BASE = `http://127.0.0.1:${server.address().port}`;
 
 // ---------------------------------------------------------------- harness
 const results = [];
+// ONLY="some words" runs just the tests whose names include them (for debugging; check_all.sh runs them all).
 async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try { await fn(); results.push({ name, ok: true }); console.log(`  PASS  ${name}`); }
-  catch (e) { results.push({ name, ok: false, err: e.message }); console.log(`  FAIL  ${name}\n        ${e.message}`); }
+  catch (e) { results.push({ name, ok: false, err: e.message }); console.log(`  FAIL  ${name}\n        ${e.message}`); if (process.env.ONLY) console.log(e.stack.split("\n").filter((l) => l.includes("e2e.mjs")).slice(0, 2).join("\n")); }
 }
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 function eq(a, b, msg) { if (a !== b) throw new Error(`${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
@@ -101,8 +103,10 @@ const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Bo
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
 const ROLES = ["Research", "Recommend", "Decide"];
 // approved_copy.txt line kinds: "added:" are the Proof headers we wrote, "outcome:" the outcomes (shown without the period).
-// The Proof box headers. The other "added:" lines are the shorter Context and What they tried (Dash, 1 Dec 2026).
-const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]).filter((l) => !/^(Context|What they tried)\. /.test(l));
+// The Proof box headers. The other "added:" lines are the shorter Context and What they tried (Dash, 1 Dec 2026) and
+// the words of the four Proof figures (redesign of 2 Dec 2026).
+const METRIC_WORDS = ["$5B+", "4-year", "1st", "cycle of reviews under way"];
+const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]).filter((l) => !/^(Context|What they tried)\. /.test(l) && !METRIC_WORDS.includes(l));
 const OUTCOMES = [...APPROVED.matchAll(/^outcome: (.+)$/gm)].map((m) => m[1]);
 // A step's text is the copy's when it is one approved line, or when every sentence comes from the final copy or from
 // Dash's later wording ("dash:" lines, for example the new Define steps 3 and 4 of 30 Nov 2026).
@@ -181,8 +185,9 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
       const domOrder = names.every((k, i) => i === 0 || (els[names[i - 1]].compareDocumentPosition(els[k]) & Node.DOCUMENT_POSITION_FOLLOWING));
       const r = Object.fromEntries(names.map((k) => [k, els[k].getBoundingClientRect()]));
       const frame = r.video; // the video's frame, around the 16:9 slot
-      const content = top.firstElementChild.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(top.firstElementChild).paddingLeft);
+      const box = [...top.children].find((e) => getComputedStyle(e).position !== "absolute"); // past the dot-grid layer
+      const content = box.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(box).paddingLeft);
       return {
         domOrder, video: top.contains(els.video),
         y: names.map((k) => [k, Math.round(r[k].top), Math.round(r[k].bottom)]),
@@ -210,13 +215,16 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
   }
 });
 
-await test("hero video slot: 16:9 poster placeholder, Watch the 60s Story and the play button open the lightbox", async () => {
+await test("hero video slot: 16:9 poster of the Self-assessment screen (sample data), the film still marked as a placeholder, Watch the 60s Story and the play button open the lightbox", async () => {
   const { ctx, page } = await openPage();
   const slot = page.locator('#video [data-slot="hero-video"]').first();
   const box = await slot.boundingBox();
   assert(Math.abs(box.width / box.height - 16 / 9) < 0.02, `16:9 frame (${(box.width / box.height).toFixed(3)})`);
-  eq(await slot.getAttribute("data-placeholder"), "", "the poster is a placeholder until the film is ready");
-  eq(await page.locator("#video img, main video").count(), 0, "no image or video until they are supplied");
+  // Redesign of 2 Dec 2026: the poster is the real Self-assessment screen, held still, under the sample-data badge.
+  eq(await slot.getAttribute("data-sample"), "", "the poster is a sample product view");
+  eq(await slot.locator(".ck-step-sample").textContent(), "Illustrative Sample Data", "with the sample-data badge");
+  eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Placeholder: the 60-second film plays here when it is ready", "the film itself is still a placeholder");
+  eq(await page.locator("#video img, main video").count(), 0, "no image or video file until they are supplied");
   assert(await page.locator('[data-cta="watch-pill"]').isVisible(), "play button visible");
   eq(await page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "play button label");
   await page.click('#top [data-cta="watch"]');
@@ -244,9 +252,17 @@ await test("why now: three equal columns on desktop, stacked on phones, led by t
   assert(c.every((x) => x.y === c[0].y), `columns side by side (${c.map((x) => x.y).join(", ")})`);
   assert(c[0].x < c[1].x && c[1].x < c[2].x, "left to right");
   assert(Math.max(...c.map((x) => x.w)) - Math.min(...c.map((x) => x.w)) <= 2, `equal widths (${c.map((x) => x.w).join(", ")})`);
-  eq((await page.textContent("#why-now [data-placeholder]")).trim(),
+  eq((await page.textContent("#why-now p [data-placeholder]")).trim(),
     "94% of leaders say it's already changing the job (ON Partners, 2026 leadership report).", "figure marked until verified at source");
-  eq(await page.locator("#why-now [data-slot], #why-now img").count(), 0, "no image in Why now");
+  eq(await page.locator("#why-now [data-slot], #why-now img").count(), 0, "no image slot in Why now");
+  // Redesign of 2 Dec 2026: each card has its number, its lead-in, a small picture (hidden from screen readers), then the paragraph.
+  const cards = await page.$$eval("#why-now [data-column]", (els) => els.map((e) => {
+    const pic = e.querySelector('div[aria-hidden="true"]');
+    return { n: getComputedStyle(e.querySelector(".why-n"), "::before").content, picUnderLead: !!pic && pic.getBoundingClientRect().top >= e.querySelector("h3").getBoundingClientRect().bottom && pic.getBoundingClientRect().bottom <= e.querySelector("p").getBoundingClientRect().top };
+  }));
+  eq(cards.map((c) => c.n).join(","), '"01","02","03"', "numbered 01 to 03 from CSS");
+  assert(cards.every((c) => c.picUnderLead), "each picture sits between the lead-in and the paragraph");
+  eq(await page.locator("#why-now [data-column] > div[aria-hidden] [data-placeholder]").count(), 1, "the 94% picture is marked like the figure it restates");
   await page.locator("#why-now").screenshot({ path: path.join(SHOTS, "why-now-desktop.png") });
   await ctx.close();
   const phone = await openPage({ viewport: { width: 390, height: 844 } });
@@ -256,7 +272,7 @@ await test("why now: three equal columns on desktop, stacked on phones, led by t
 });
 
 await test("what makes us distinctive: four tabs, click and arrow keys, and every slide is one pain and its one solution, with its corner tag", async () => {
-  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const { ctx, page } = await openPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   const tabs = page.locator('#distinctive [role="tab"]');
   eq(await tabs.count(), 4, "four tabs");
   eq((await tabs.evaluateAll((els) => els.map((e) => e.childNodes[0].textContent.trim()))).join(" | "),
@@ -324,7 +340,7 @@ const sliderAt = (page, id, i) => page.waitForFunction(([tab, n]) => {
 }, [id, i], { timeout: 4000 });
 
 await test("distinctive outcome header: fixed above the slides, numbered 1 to 4, a 1/3, 2/3 pair count, changes at the next box, and no period on screen", async () => {
-  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const { ctx, page } = await openPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   for (const id of Object.keys(PAIRS)) {
     await page.locator(`#tab-${id}`).click();
     await sliderAt(page, id, 0);
@@ -394,7 +410,7 @@ await test("distinctive cards: the pain and the solution take the height of thei
 });
 
 await test("distinctive slider: Next and Previous move one slide, arrow keys work on the focused track, the count follows, and a tab switch resets to slide 1", async () => {
-  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const { ctx, page } = await openPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   const id = "professional-services";
   const total = PAIRS[id].reduce((a, b) => a + b, 0);
   const root = `#panel-${id} [data-slider-root]`;
@@ -432,10 +448,12 @@ await test("distinctive slider: Next and Previous move one slide, arrow keys wor
   await sliderAt(page, id, 2);
   await page.waitForTimeout(350);
   eq((await sliderState(page, id)).outcomes.join(","), "2", "a swipe to slide 3 shows box 2's outcome");
-  // Tab order (Dash, 1 Dec 2026: the controls sit under the card): tab, then the track, then Previous and Next.
+  // Tab order (Dash, 1 Dec 2026: the controls sit under the card): tab, then the track, then Pause, Previous and Next.
   await page.focus(`#tab-${id}`);
   await page.keyboard.press("Tab");
   eq(await page.evaluate(() => document.activeElement.id), `pairs-${id}`, "the track follows the tab in the tab order");
+  await page.keyboard.press("Tab");
+  eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-play")), true, "then Pause");
   await page.keyboard.press("Tab");
   eq(await page.evaluate(() => document.activeElement.hasAttribute("data-slide-prev")), true, "then Previous");
   await page.keyboard.press("Tab");
@@ -455,7 +473,7 @@ await test("distinctive slider: Next and Previous move one slide, arrow keys wor
 });
 
 await test("distinctive slider on a phone: one card per screen width, the outcome header above it, the buttons in reach, and no sideways page scroll", async () => {
-  const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
+  const { ctx, page } = await openPage({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
   const id = "global-teams";
   await page.click(`#tab-${id}`);
   await page.locator(`#pairs-${id}`).scrollIntoViewIfNeeded();
@@ -483,6 +501,35 @@ await test("distinctive slider on a phone: one card per screen width, the outcom
   await ctx.close();
 });
 
+await test("distinctive autoplay (redesign of 2 Dec 2026): the slides move on every 6 seconds while the card is in view, Pause stops them, hovering holds them, and reduced motion turns it off", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const id = "professional-services";
+  const root = `#panel-${id} [data-slider-root]`;
+  await page.mouse.move(2, 2);
+  await page.evaluate(() => { const el = document.getElementById("distinctive"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: "instant" }); });
+  await page.waitForFunction((r) => document.querySelector(r).dataset.playing === "true", root, { timeout: 3000 });
+  assert(await page.locator(`${root} .slide-progress`).count() === 1, "a progress line shows the time to the next slide");
+  const t0 = Date.now();
+  await page.waitForFunction((r) => document.querySelector(r).dataset.index === "1", root, { timeout: 9000 });
+  const took = Date.now() - t0;
+  assert(took > 4500 && took < 8000, `the next slide comes after about 6 seconds (${took}ms)`);
+  eq(await page.getAttribute(`${root} [data-slide-play]`, "aria-label"), "Pause the slides", "the button offers Pause while playing");
+  await page.hover(`${root} [data-outcome-header]`);
+  eq(await page.getAttribute(root, "data-playing"), "false", "hovering the card holds the slides");
+  await page.click(`${root} [data-slide-play]`);
+  eq(await page.getAttribute(`${root} [data-slide-play]`, "aria-label"), "Play the slides", "Pause turns into Play");
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(6800);
+  eq(await page.getAttribute(root, "data-index"), "1", "paused slides stay where they are");
+  await ctx.close();
+  const still = await openPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  await still.page.evaluate(() => { const el = document.getElementById("distinctive"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: "instant" }); });
+  await still.page.waitForTimeout(800);
+  eq(await still.page.getAttribute(root, "data-playing"), "false", "with reduced motion the slides do not play themselves");
+  eq(await still.page.getAttribute(`${root} [data-slide-play]`, "aria-label"), "Play the slides", "and the button offers Play");
+  await still.ctx.close();
+});
+
 await test("part tags and part links share one neutral style, told apart by name and icon, never by a status color", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   const chips = await page.evaluate(() => [...document.querySelectorAll("#distinctive [data-tag], #how [data-part-link]")].map((el) => {
@@ -491,7 +538,10 @@ await test("part tags and part links share one neutral style, told apart by name
   }));
   const tags = chips.filter((c) => c.look && c.part);
   eq(new Set(chips.slice(0, -4).map((c) => c.look)).size, 1, "every corner tag has the same style");
-  eq(new Set(chips.slice(-4).map((c) => c.look)).size, 1, "the four part links share one style");
+  // The part links are now How it works' tabs: the three not selected share one style, and the selected one is navy.
+  const links = await page.$$eval("#how [data-part-link]", (els) => els.map((e) => ({ on: e.getAttribute("aria-selected") === "true", look: `${getComputedStyle(e).color}|${getComputedStyle(e).backgroundColor}` })));
+  eq(new Set(links.filter((l) => !l.on).map((l) => l.look)).size, 1, "the part tabs not selected share one style");
+  eq(links.filter((l) => l.on).length, 1, "one part tab is selected");
   for (const part of ["Define", "Assess", "Plan", "Grow"]) {
     const icons = new Set(tags.filter((c) => c.part === part).map((c) => c.icon.split(" ").find((k) => k.startsWith("lucide-") && k !== "lucide-icon")));
     eq(icons.size, 1, `${part}: one icon everywhere (${[...icons].join(", ")})`);
@@ -524,6 +574,15 @@ await test("proof: context, what they tried, the commitment set large, seven exp
   eq(points.map((p) => p.header).join(" | "), ADDED.join(" | "), "each box has its header, in order (Dash, 29 Nov 2026)");
   assert(points.every((p) => p.headerFirst), "each header sits above its box's text");
   assert(ADDED.every((h) => h.split(" ").length >= 2 && h.split(" ").length <= 5 && !/[.!?;:]$/.test(h)), "headers are 2 to 5 words, with no end punctuation");
+  // Redesign of 2 Dec 2026: four figures beside the heading, each restating a figure from the Proof text.
+  const metrics = await page.$$eval("#proof [data-metric]", (els) => els.map((e) => `${e.querySelector("dt").textContent.trim()} ${e.querySelector("dd").textContent.trim()}`));
+  eq(metrics.join(" | "), "$5B+ in assets under management | 4-year commitment | 2027 other groups planned | 1st cycle of reviews under way", "the four Proof figures");
+  const proofText = await page.textContent("#proof [data-story]");
+  for (const w of ["$5 billion in assets under management", "four-year commitment", "other groups planned for 2027"]) assert(proofText.includes(w), `the figures restate the story's "${w}"`);
+  assert((await page.textContent("#proof [data-point]:last-child")).includes("first cycle of reviews"), "1st restates the first cycle of reviews");
+  const nums = await page.$$eval("#proof .proof-n", (els) => els.map((e) => getComputedStyle(e, "::before").content));
+  eq(nums.join(","), '"1","2","3"', "the story is a numbered track, 1 to 3, numbers from CSS");
+  eq(await page.evaluate(() => getComputedStyle(document.querySelector("#proof [data-point]").closest("div")).backgroundColor), "rgb(255, 255, 255)", "the experience sits in a white panel");
   const big = page.locator("#proof p", { hasText: /^A four-year commitment\.$/ });
   assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 28, "A four-year commitment. is set large");
   eq(await page.locator("#proof #setup").count(), 1, "#setup anchor sits on Proof (footer About link)");
@@ -538,8 +597,8 @@ await test("proof: context, what they tried, the commitment set large, seven exp
   }
 });
 
-// How it works (Dash, 29 Nov 2026): four stacked parts, each with its step titles on the left and the active step's
-// image on the right, with the step's text under the image.
+// How it works (Dash, 29 Nov 2026): each part has its step titles on the left and the active step's image on the right,
+// with the step's text under the image. Redesign of 2 Dec 2026: the four parts are tabs, and one part shows at a time.
 const howState = (page, part) => page.evaluate((p) => {
   const root = document.querySelector(`[data-part="${p}"]`);
   const shown = [...root.querySelectorAll("[data-step-panel]")].filter((e) => e.checkVisibility({ visibilityProperty: true }));
@@ -549,11 +608,22 @@ const howState = (page, part) => page.evaluate((p) => {
     height: Math.round(root.getBoundingClientRect().height),
   };
 }, part);
+const howTab = (page) => page.evaluate(() => ({
+  selected: [...document.querySelectorAll('#how [role="tab"]')].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent.trim()).join(","),
+  shown: [...document.querySelectorAll("#how [data-part]")].filter((e) => !e.hidden).map((e) => e.dataset.part).join(","),
+}));
 
-await test("how it works: four parts in hero order with their hero lines, 21 step titles, and each step's own image slot and text in the page", async () => {
+await test("how it works: four part tabs in hero order (01 to 04), one part shown at a time with its hero line, 21 step titles, and each step's own image slot and text in the page", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, line: e.querySelector("header p").textContent.trim(), steps: e.querySelectorAll("button[data-step]").length })));
-  eq(parts.map((p) => p.name).join(" "), "Define Assess Plan Grow", "parts in hero order");
+  const tabs = await page.$$eval('#how [role="tab"]', (els) => els.map((e) => ({ name: e.textContent.trim(), n: getComputedStyle(e.querySelector(".how-tab-n"), "::before").content, controls: e.getAttribute("aria-controls"), icon: !!e.querySelector("svg") })));
+  eq(tabs.map((t) => t.name).join(" "), "Define Assess Plan Grow", "four part tabs in hero order");
+  eq(tabs.map((t) => t.n).join(","), '"01","02","03","04"', "numbered 01 to 04 from CSS");
+  eq(tabs.map((t) => t.controls).join(" "), "how-define how-assess how-plan how-grow", "each tab controls its part");
+  assert(tabs.every((t) => t.icon), "each tab has its part icon");
+  eq(JSON.stringify(await howTab(page)), JSON.stringify({ selected: "Define", shown: "Define" }), "Define is selected at first, and only its part shows");
+  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, role: e.getAttribute("role"), line: e.querySelector("header p").textContent.trim(), steps: e.querySelectorAll("button[data-step]").length })));
+  eq(parts.map((p) => p.name).join(" "), "Define Assess Plan Grow", "all four parts stay in the page, in hero order");
+  assert(parts.every((p) => p.role === "tabpanel"), "each part is a tab panel");
   eq(parts[0].line, "Set one clear standard for what great looks like at every level.", "Define opens with its hero line");
   eq(parts.map((p) => p.steps).join(","), Object.values(STEPS).join(","), "6, 7, 4 and 4 steps");
   const stepIds = Object.entries(STEPS).flatMap(([p, n]) => Array.from({ length: n }, (_, i) => `how-${p.toLowerCase()}-${i + 1}`));
@@ -575,25 +645,63 @@ await test("how it works: four parts in hero order with their hero lines, 21 ste
     eq(await page.locator(`#${part} #${anchor}`).count(), 1, `footer anchor #${anchor} sits on ${part}`);
   }
   eq(await page.locator("#how [data-panel], #how [data-panel-slot]").count(), 0, "the old scroll-driven sticky panel is gone");
+  await page.focus("#tab-how-define");
+  await page.keyboard.press("ArrowRight");
+  eq(JSON.stringify(await howTab(page)), JSON.stringify({ selected: "Assess", shown: "Assess" }), "ArrowRight selects the next part");
+  eq(await page.evaluate(() => document.activeElement.id), "tab-how-assess", "focus follows");
+  await page.keyboard.press("End");
+  eq((await howTab(page)).shown, "Grow", "End selects the last part");
+  await page.keyboard.press("ArrowRight");
+  eq((await howTab(page)).shown, "Define", "ArrowRight wraps to the first part");
+  await page.click("#tab-how-plan");
+  eq((await howTab(page)).shown, "Plan", "a click selects a part");
   await ctx.close();
 });
 
-await test("how it works on desktop: titles on the left, the active step's image on the right with its text under it, step 1 first, a click or the keyboard swaps them", async () => {
+await test("how it works: a link to a part, or to a footer anchor on it, opens that part's tab and brings it into view", async () => {
+  for (const [hash, part] of [["review-cycle", "Assess"], ["cockpit", "Plan"], ["development-arc", "Grow"], ["how-plan", "Plan"]]) {
+    const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 }, query: `#${hash}` });
+    await page.waitForFunction((p) => { const e = document.querySelector(`[data-part="${p}"]`); return !!e && !e.hidden; }, part, { timeout: 3000 });
+    await page.waitForTimeout(900);
+    eq((await howTab(page)).shown, part, `#${hash} opens ${part}`);
+    const top = await page.evaluate(() => document.querySelector('#how [role="tablist"]').getBoundingClientRect().top);
+    assert(top >= 64 && top < 900, `#${hash}: the part tabs are in view (${Math.round(top)}px)`);
+    await ctx.close();
+  }
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  // The footer's links point to index.html#..., so the click loads the page again with that hash.
+  await Promise.all([page.waitForURL(/index\.html#development-arc$/), page.click('.site-footer a[href$="#development-arc"]')]);
+  await page.waitForFunction(() => { const e = document.querySelector('[data-part="Grow"]'); return !!e && !e.hidden; }, null, { timeout: 3000 });
+  eq((await howTab(page)).shown, "Grow", "the footer's Development Arc link opens Grow");
+  await ctx.close();
+});
+
+await test("how it works on desktop: titles on the left, the active step's image on the right with its place in the part and its text under it, step 1 first, a click or the keyboard swaps them", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   for (const part of Object.keys(STEPS)) {
+    await page.click(`#tab-how-${part.toLowerCase()}`);
     const st = await howState(page, part);
     const first = `how-${part.toLowerCase()}-1`;
     eq(`${st.step}|${st.shown}|${st.expanded}`, `${first}|${first}|${first}`, `${part}: step 1 is active at first, and only its panel shows`);
   }
+  await page.click("#tab-how-define");
   const geo = await page.evaluate(() => {
     const b = document.getElementById("how-define-2-title").getBoundingClientRect();
     const panel = document.getElementById("how-define-1-panel");
     const img = panel.querySelector("[data-slot]").getBoundingClientRect();
     const cap = panel.querySelector("figcaption").getBoundingClientRect();
-    return { titleRight: b.right, imgLeft: img.left, imgBottom: img.bottom, capTop: cap.top, capLeft: cap.left };
+    const pos = panel.querySelector(".how-pos").getBoundingClientRect();
+    return { titleRight: b.right, imgLeft: img.left, imgTop: img.top, imgBottom: img.bottom, capTop: cap.top, capLeft: cap.left, posBottom: pos.bottom };
   });
   assert(geo.titleRight <= geo.imgLeft, "the titles sit to the left of the image");
   assert(geo.capTop >= geo.imgBottom && Math.abs(geo.capLeft - geo.imgLeft) < 2, "the step's text sits under the image, as its caption");
+  assert(geo.posBottom <= geo.imgTop, "the step's place in its part sits above the image");
+  const place = (id) => page.evaluate((x) => {
+    const panel = document.getElementById(`${x}-panel`);
+    return { label: getComputedStyle(panel.querySelector(".how-pos-label"), "::before").content, filled: [...panel.querySelectorAll(".how-pos i")].map((i) => i.classList.contains("bg-brand") ? 1 : 0).join("") };
+  }, id);
+  let pl = await place("how-define-1");
+  eq(`${pl.label}|${pl.filled}`, '"Define · Step 1 of 6"|100000', "step 1 reads Define · Step 1 of 6, with one of six segments filled");
   const before = (await howState(page, "Define")).height;
   // The new step shows at once; the old one fades out over 0.35s, then hides.
   const settled = (part, id) => page.waitForFunction(([p, x]) => {
@@ -606,7 +714,10 @@ await test("how it works on desktop: titles on the left, the active step's image
   let st = await howState(page, "Define");
   eq(`${st.step}|${st.shown}|${st.expanded}`, "how-define-4|how-define-4|how-define-4", "a click on title 4 shows step 4's image and text");
   eq(st.height, before, "the part keeps its height when the step changes");
+  pl = await place("how-define-4");
+  eq(`${pl.label}|${pl.filled}`, '"Define · Step 4 of 6"|111100', "step 4 reads Step 4 of 6, with four segments filled");
   eq((await page.textContent("#how-define-4-panel figcaption")).trim(), "The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.", "step 4's text under its image");
+  await page.click("#tab-how-assess");
   await page.focus("#how-assess-1-title");
   await page.keyboard.press("ArrowDown");
   await page.waitForTimeout(200);
@@ -627,22 +738,29 @@ await test("how it works on desktop: titles on the left, the active step's image
   await settled("Assess", "how-assess-5");
   st = await howState(page, "Assess");
   eq(`${st.step}|${st.shown}`, "how-assess-5|how-assess-5", "Enter on a title shows its step");
+  await page.click("#tab-how-define");
   eq((await howState(page, "Define")).step, "how-define-4", "each part keeps its own active step");
-  await page.locator("#how-assess").screenshot({ path: path.join(SHOTS, "how-it-works-desktop.png") });
+  await page.click("#tab-how-assess");
+  await page.locator("#how").screenshot({ path: path.join(SHOTS, "how-it-works-desktop.png") });
   await ctx.close();
 });
 
-await test("how it works on a phone: one column, the active step's image and text open under its title, and a tap opens another", async () => {
+await test("how it works on a phone: one column, the active step's image and text open under its title, a tap opens another, and the image keeps a readable width in its own sideways frame", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
+  await page.locator("#tab-how-plan").scrollIntoViewIfNeeded();
+  await page.click("#tab-how-plan");
   const order = (id) => page.evaluate((x) => {
     const b = document.getElementById(`${x}-title`).getBoundingClientRect();
     const panel = document.getElementById(`${x}-panel`);
     const r = panel.getBoundingClientRect();
     const nextTitle = panel.nextElementSibling ? panel.nextElementSibling.getBoundingClientRect() : null;
-    return { shown: panel.checkVisibility(), under: r.top >= b.bottom - 1, before: !nextTitle || nextTitle.top >= r.bottom - 1, width: Math.round(r.width) };
+    const frame = panel.querySelector(".how-frame");
+    return { shown: panel.checkVisibility(), under: r.top >= b.bottom - 1, before: !nextTitle || nextTitle.top >= r.bottom - 1, width: Math.round(r.width),
+      slotW: Math.round(panel.querySelector("[data-slot]").getBoundingClientRect().width), frameScrolls: frame.scrollWidth > frame.clientWidth };
   }, id);
   let o = await order("how-plan-1");
   assert(o.shown && o.under && o.before, "step 1's image and text sit between its title and the next title");
+  assert(o.slotW >= 520 && o.frameScrolls, `the image keeps a readable width (${o.slotW}px) and scrolls sideways inside its frame`);
   assert(!(await page.locator("#how-plan-2-panel").isVisible()), "other steps are closed");
   await page.locator("#how-plan-3-title").scrollIntoViewIfNeeded();
   await page.click("#how-plan-3-title");
@@ -652,7 +770,9 @@ await test("how it works on a phone: one column, the active step's image and tex
   assert(!(await page.locator("#how-plan-1-panel").isVisible()), "and closes step 1");
   const top = await page.locator("#how-plan-3-title").evaluate((e) => e.getBoundingClientRect().top);
   assert(top >= 60, `the tapped title stays in view under the header (${Math.round(top)}px)`);
-  eq(await page.evaluate(() => document.documentElement.scrollWidth), 390, "no sideways scroll");
+  const tabs = await page.$$eval('#how [role="tab"]', (els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.left, r: r.right, h: r.height })));
+  assert(tabs.every((t) => t.l >= 0 && t.r <= 390 && t.h >= 40), "the four part tabs fit the screen as good tap targets");
+  eq(await page.evaluate(() => document.documentElement.scrollWidth), 390, "no sideways page scroll");
   await ctx.close();
 });
 
@@ -670,12 +790,10 @@ await test("trust: the headline, the five questions as an accordion (first open,
   assert(rows[0].answer.startsWith("People do, always."), "people make the call");
   eq(rows.map((r) => r.expanded).join(","), "true,false,false,false,false", "the first question is open on arrival");
   const answerShown = (i) => page.locator(`#trust-a-${i}`).isVisible();
-  const iconTurned = (i) => page.locator(`#trust-q-${i} > span[aria-hidden="true"]`).evaluate((e) => {
-    const s = getComputedStyle(e);
-    return (s.rotate && s.rotate !== "none" && s.rotate !== "0deg") || s.transform !== "none";
-  });
+  // Redesign of 2 Dec 2026: a blue plus that turns into a minus (it used to turn into an x).
+  const iconTurned = (i) => page.locator(`#trust-q-${i} > span[aria-hidden="true"] svg`).evaluate((e) => e.classList.contains("lucide-minus"));
   assert(await answerShown(0) && !(await answerShown(1)), "only the first answer shows at first");
-  assert(await iconTurned(0) && !(await iconTurned(1)), "the open question's plus turns into an x");
+  assert(await iconTurned(0) && !(await iconTurned(1)), "the open question's plus turns into a minus");
   await page.click("#trust-q-1");
   await page.waitForTimeout(450);
   eq(await page.getAttribute("#trust-q-1", "aria-expanded"), "true", "a click opens a question");
@@ -703,7 +821,7 @@ await test("trust: the headline, the five questions as an accordion (first open,
   await phone.ctx.close();
 });
 
-await test("image slots: 22 in the registry and on the page (the hero film and the 21 steps), the 21 steps show their live sample views, the empty hero poster is a calm frame with no visitor text", async () => {
+await test("image slots: 22 in the registry and on the page (the hero film and the 21 steps), all 22 show live sample views, and no slot is empty", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq(SLOT_IDS.length, 22, "22 slots: the hero film and 21 steps (no Why now image since issue 018, no Trust image since issue 019)");
   assert(!SLOT_IDS.includes("why-now") && !SLOT_IDS.includes("trust"), "no why-now or trust slot in the registry");
@@ -715,7 +833,8 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
     return { text: copy.textContent.trim(), badgesHidden: [...e.querySelectorAll(".ph-badge")].every((b) => getComputedStyle(b).display === "none"), img: !!e.querySelector("img") };
   }));
   assert(empty.every((e) => e.text === "" && e.badgesHidden && !e.img), "empty frames show no text and no image to visitors");
-  eq(empty.length, 1, "only the hero film's poster is still empty (issue 021)");
+  eq(empty.length, 0, "no slot is empty: the hero poster is the Self-assessment screen since the redesign of 2 Dec 2026");
+  eq(await page.locator('#video [data-slot="hero-video"][data-sample] .ck-canvas[role="img"]').count(), 1, "the hero poster is a labelled sample view");
   // Issue 021: each step slot shows its product view from the visual kit, marked as sample data, with a label for
   // screen readers (the registry's alt) and the "Illustrative Sample Data" badge in its title bar.
   const steps = await page.$$eval('#how [data-slot^="how-"]', (els) => els.map((e) => {
@@ -1128,7 +1247,7 @@ await test("phones (375 and 390), tablet (820) and desktop (1440): no sideways s
   }
 });
 
-await test("review mode: visitors see no labels, ?review shows every badge and each image slot's id and brief", async () => {
+await test("review mode: visitors see no labels, and ?review shows every badge", async () => {
   // textContent, because innerText applies the badge's uppercase style.
   const visible = (page, sel) => page.$$eval(sel, (els) => els.filter((e) => getComputedStyle(e).display !== "none" && e.getClientRects().length > 0).map((e) => e.textContent.trim()));
   const pub = await openPage({ viewport: { width: 1440, height: 900 } });
@@ -1140,8 +1259,8 @@ await test("review mode: visitors see no labels, ?review shows every badge and e
   for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Placeholder: the 60-second film plays here when it is ready"]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
-  const slotBadge = await visible(rv.page, '#video [data-slot="hero-video"] .ph-badge');
-  assert(slotBadge.length >= 1 && slotBadge[0].includes("hero-video") && slotBadge[0].includes("Poster frame"), `slot id and brief shown (${slotBadge[0]})`);
+  // No image slot is empty any more (redesign of 2 Dec 2026), so there is no slot id and brief left to show.
+  eq(await rv.page.locator("[data-slot][data-placeholder]").count(), 0, "no empty image slot left to brief");
   await rv.page.locator('#distinctive [role="tab"]').nth(3).click();
   assert(await rv.page.locator("#panel-fast-growth .ph-badge").isVisible(), "Fast Growth note shown");
   await rv.page.screenshot({ path: path.join(SHOTS, "review-mode.png") });
@@ -1157,7 +1276,7 @@ await test("the page never names the client, uses no figure beyond the final cop
   }
   const visible = raw.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
   const money = [...visible.matchAll(/[$€£]\s?\d[\d,.]*\s?\w*/g)].map((m) => m[0].trim());
-  eq(money.join(" | "), "$5 billion", "the only money figure is the final copy's $5 billion (assets under management, not a price)");
+  eq(money.join(" | "), "$5B | $5 billion", "the only money figures are the final copy's $5 billion and the Proof figure $5B+ that restates it (assets under management, not a price)");
 });
 
 await test("production config.js is valid and documents how to connect leads", async () => {

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "1 December 2026"
+DATE = "2 December 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
@@ -21,7 +21,10 @@ GROUPS = [
         ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
         ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request so Proof fits one screen. The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
-        ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows a poster placeholder and the lightbox shows the same poster. The film drops in with no design change.", B),
+        ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows its poster (the Self-assessment screen, sample data) and the lightbox shows the same poster. The film drops in with no design change.", B),
+        ("Approve the four Proof figures", "Since the redesign of 2 Dec, \"$5B+\", \"4-year\", \"2027\" and \"1st\" sit beside the Proof heading. Each restates a figure from the Proof text (ledger F04). They are our wording, so they need your OK, and the anchor client's OK for the Proof story covers them too.", P),
+        ("Choose the slide speed in What makes us distinctive", "The redesign asked for a slide every 3 seconds. The site uses 6, because the longer pain and solution pairs take more than 3 seconds to read. Pause, hover and reduced motion stop it. Say if you want another speed, or no autoplay.", P),
+        ("Confirm the redesign's declined items", "Not applied, because they conflict with earlier decisions: the new navy footer and its content (your rule: never change the footer), the inline contact section (no call-to-action band, the form opens in its dialog), the two-column hero (video under the bridge line) and blue part tags (parts told apart by name and icon). Say if any should change.", P),
         ("Send the calendar link for discovery calls", "Requests with a timeline of 1–3 months, or the role Decide, should get a button to your booking page. Until the link arrives they get the 24-hour reply, and the launch check fails (ledger flag 25).", B),
         ("Choose how requests reach dash@craftarc.ai", "Pick Formspree, Web3Forms, FormSubmit, a Zapier or Make webhook, or a CRM (options in website/README.md). Today the form opens the visitor's email app, so a request is lost if they do not press send (ledger flag 26).", B),
         ("Approve the seven Proof box headers", "Written by us from each box's content, for example \"Less evaluator time\" and \"First cycle under way\" (ledger flag 27).", P),
@@ -42,7 +45,6 @@ GROUPS = [
         ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted and calendar_click events the site already sends.", A),
     ]),
     ("Design", "The images for the page (the visual blend session).", [
-        ("Make the hero poster frame", "The 21 How it works steps now show their images (issue 021). The hero's 16:9 poster is the one empty slot, until the film exists.", B),
         ("Check the Japanese and German text in Define 4", "The two self-assessment turns in the step image, with native speakers.", P),
     ]),
     ("Marketing and content", "Film, figures and reviews.", [

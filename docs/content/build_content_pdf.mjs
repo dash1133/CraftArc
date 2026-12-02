@@ -66,7 +66,7 @@ const lead = (l, b) => `<p><strong>${esc(l)}</strong> ${esc(b)}</p>`;
 const kv = (k, v) => `<p class="kv"><span>${esc(k)}</span>${esc(v)}</p>`;
 const sec = (n, title, body) => `<section><h2>${n ? `<span class="n">${n}</span>` : ""}${esc(title)}</h2>${body}</section>`;
 const slots = (section) => C.IMAGE_SLOTS.filter((s) => s.section === section);
-const slotNote = (list) => list.length ? `<div class="vis"><p class="vis-h">Image slot${list.length > 1 ? "s" : ""}</p>${list.map((s) => `<p class="vis-b"><strong>${esc(s.id)}</strong> (${esc(s.aspect)}): ${esc(s.brief)}${s.src ? ` · filled: ${esc(s.src)}` : " · empty"}</p>`).join("")}</div>` : "";
+const slotNote = (list) => list.length ? `<div class="vis"><p class="vis-h">Image slot${list.length > 1 ? "s" : ""}</p>${list.map((s) => `<p class="vis-b"><strong>${esc(s.id)}</strong> (${esc(s.aspect)}): ${esc(s.brief)}${s.src ? ` · filled: ${esc(s.src)}` : s.visual ? ` · shows a sample product view: ${esc(s.alt || "")}` : " · empty"}</p>`).join("")}</div>` : "";
 
 const H = C.HERO, W = C.WHY_NOW, D = C.DISTINCTIVE, PR = C.PROOF, HW = C.HOW, T = C.TRUST, M = C.MODAL;
 const body = [
@@ -81,15 +81,16 @@ const body = [
     kv("Buttons", `${C.CTA.primary} · ${C.CTA.watch}`),
   ].join("")),
   sec("2", W.title, W.items.map((x) => lead(x.lead, x.body)).join("")),
-  sec("3", D.title, `<p class="sub">One pain and its solution per slide. Each outcome sits fixed above its slides, numbered 1 to 4, with a pair count (1/3, 2/3, 3/3), and shows without its final period.</p>` +
+  sec("3", D.title, `<p class="sub">One pain and its solution per slide, in one card. The slides move on every 6 seconds while the card is in view (Pause, hover and reduced motion stop them). Each outcome sits fixed above its slides, numbered 1 to 4, with a pair count (1/3, 2/3, 3/3), and shows without its final period.</p>` +
     D.tabs.map((t) => `<h3>${esc(t.name)}${t.status === "draft" ? ' <span class="tag">Draft</span>' : ""}</h3>` +
     t.boxes.map((b, i) => `<div class="box"><p class="out"><span class="k">Outcome ${i + 1}</span> ${esc(b.outcome)}</p>${b.pairs.map((x, k) => `<p class="label">Slide, pair ${k + 1}/${b.pairs.length}</p><p><span class="k">Pain</span> ${esc(x.pain)}</p><p><span class="k">Solution [${esc(x.tags.join(", "))}]</span> ${esc(x.solution)}</p>`).join("")}</div>`).join("")).join("")),
   sec("4", PR.title, [
+    `<p><span class="k">Four figures beside the heading, written by us, awaiting approval</span></p><ul>${PR.metrics.map((m) => `<li><strong>${esc(m.value)}</strong> ${esc(m.label)}</li>`).join("")}</ul>`,
     lead(PR.context.lead, PR.context.body), lead(PR.tried.lead, PR.tried.body),
     `<p><strong>${esc(PR.experience.lead)}</strong> <span class="k">Box headers written by us at Dash's request, awaiting approval</span></p><ul>${PR.experience.points.map((x, i) => `<li><strong>${esc(PR.experience.headers[i])}</strong> ${esc(x)}</li>`).join("")}</ul>`,
     lead(PR.commitment.lead, `${PR.commitment.headline} ${PR.commitment.body}`),
   ].join("")),
-  sec("5", HW.title, `<p class="sub">Each part shows its step titles on the left and the active step's image on the right, with the step's text under the image.</p>` + HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">${((z) => z.visual ? `Image (sample data): ${esc(z.alt)}` : `Image slot ${esc(z.id)}: ${esc(z.brief)}`)(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1))}</div></li>`).join("")}</ol>`).join("")),
+  sec("5", HW.title, `<p class="sub">The four parts are tabs (01 to 04), one shown at a time. Each part shows its step titles on the left and the active step's image on the right, with "Step 1 of 6" and a segmented bar above it and the step's text under it.</p>` + HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">${((z) => z.visual ? `Image (sample data): ${esc(z.alt)}` : `Image slot ${esc(z.id)}: ${esc(z.brief)}`)(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1))}</div></li>`).join("")}</ol>`).join("")),
   sec("6", T.title, [`<h3>${esc(T.headline)}</h3>`, T.qa.map((x) => lead(x.q, x.a)).join(""), slotNote(slots("Trust"))].join("")),
   sec("", "Discovery call form", [
     `<h3>${esc(M.title)}</h3>`, p(M.intro),
@@ -142,7 +143,7 @@ ul, ol { margin: 2px 0 8px 18px; padding: 0; } li { margin: 3px 0; }
 </style></head><body>
 <div class="cover"><h1>CraftArc website content</h1>
 <p>Every word on the website, section by section, in page order, as published from commit ${esc(commit)} on ${new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}.</p>
-<p>The page copy is Dash's final website copy (28 Nov 2026), verbatim, from website/src/content/copy.ts, plus Dash's later wording of 29 Nov 2026 (the call to action and the form's questions) and the Proof box headers we wrote at his request. Image-slot briefs come from website/src/content/imageSlots.ts.</p></div>
+<p>The page copy is Dash's final website copy (28 Nov 2026), verbatim, from website/src/content/copy.ts, plus Dash's later wording of 29 Nov 2026 (the call to action and the form's questions), and the Proof box headers and the four Proof figures we wrote at his request. Image-slot briefs come from website/src/content/imageSlots.ts.</p></div>
 ${body}
 </body></html>`;
 

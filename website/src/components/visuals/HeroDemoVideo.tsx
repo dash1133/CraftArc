@@ -5,17 +5,20 @@ import { Play, X } from "lucide-react";
 import { CTA } from "@/content/copy";
 import { getSlot } from "@/content/imageSlots";
 import ImageSlot from "./ImageSlot";
+import StepVisual from "./StepVisual";
 
 type Props = { src?: string; poster?: string; captionsSrc?: string };
 
 /** The hero visual: a 16:9 video slot (copy: "the 60-second explainer video, with a poster frame until the film is
- *  ready"). The poster is image slot hero-video. "Watch the 60s Story" and the play button open a lightbox, which
+ *  ready"). The poster is image slot hero-video: since the redesign of 2 Dec 2026, the Self-assessment screen (Assess
+ *  step 1, sample data) held still under a navy gradient, with a square-cornered play button. "Watch the 60s Story" and the play button open a lightbox, which
  *  plays the film once `src` (and `captionsSrc`) are passed, and shows the same poster until then. */
 export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
   const dlg = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const posterSrc = poster ?? getSlot("hero-video").src;
+  const posterVisual = posterSrc ? undefined : <StepVisual id="hero-video" label={getSlot("hero-video").alt ?? ""} still />;
 
   useEffect(() => {
     const d = dlg.current;
@@ -34,8 +37,9 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
 
   return (
     <div id="video" data-anchor className="relative">
-      <div className="relative rounded-[20px] bg-white p-1.5 shadow-[0_30px_80px_-30px_rgba(15,23,42,0.35)] ring-1 ring-slate-200">
-        <ImageSlot id="hero-video" src={posterSrc} eager />
+      <div className="relative rounded-[12px] bg-white p-1.5 shadow-[0_30px_80px_-30px_rgba(24,42,79,0.45)] ring-1 ring-slate-200">
+        <ImageSlot id="hero-video" src={posterSrc} eager visual={posterVisual} className="rounded-[7px]" />
+        <div className="pointer-events-none absolute inset-1.5 rounded-[7px] bg-gradient-to-t from-[#182a4f]/60 via-[#182a4f]/25 to-[#182a4f]/5" aria-hidden="true" />
         <div className="absolute inset-0 grid place-items-center">
           <button
             ref={trigger}
@@ -43,7 +47,7 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
             data-cta="watch-pill"
             aria-label={CTA.watch}
             onClick={() => setOpen(true)}
-            className="grid h-[72px] w-[72px] place-items-center rounded-full bg-ink text-white shadow-2xl ring-[10px] ring-white/70 transition hover:scale-105 hover:bg-slate-800 sm:h-20 sm:w-20"
+            className="grid h-16 w-16 place-items-center rounded-[14px] bg-white text-ink shadow-2xl ring-8 ring-white/40 transition hover:scale-105 sm:h-[72px] sm:w-[72px]"
           >
             <Play size={26} strokeWidth={1.5} fill="currentColor" className="ml-1" />
           </button>
@@ -62,9 +66,9 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
         aria-label={CTA.watch}
         onCancel={(e) => { e.preventDefault(); close(); }}
         onClick={(e) => { if (e.target === dlg.current) close(); }}
-        className="w-[min(1080px,calc(100vw-24px))] overflow-hidden rounded-2xl bg-ink p-0 text-white shadow-2xl"
+        className="w-[min(1080px,calc(100vw-24px))] overflow-hidden rounded-xl bg-ink p-0 text-white shadow-2xl"
       >
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20">
+        <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 z-10 rounded-lg bg-ink/70 p-2 text-white hover:bg-ink">
           <X size={18} strokeWidth={1.5} />
         </button>
         {open && (src
@@ -74,7 +78,7 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
               {captionsSrc && <track kind="captions" src={captionsSrc} srcLang="en" label="English" default />}
             </video>
           )
-          : <ImageSlot id="hero-video" src={posterSrc} tone="dark" className="rounded-none" />)}
+          : <ImageSlot id="hero-video" src={posterSrc} tone="dark" className="rounded-none" visual={posterSrc ? undefined : <StepVisual id="hero-video" label={getSlot("hero-video").alt ?? ""} still />} />)}
       </dialog>
     </div>
   );

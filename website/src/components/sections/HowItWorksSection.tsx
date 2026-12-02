@@ -5,30 +5,79 @@ import { HOW, type HowPart, type PartName } from "@/content/copy";
 import { stepSlotId, getSlot } from "@/content/imageSlots";
 import ImageSlot from "../visuals/ImageSlot";
 import StepVisual from "../visuals/StepVisual";
-import { PART_CHIP, PartIcon } from "../visuals/ui";
+import { PartIcon } from "../visuals/ui";
 
 // The unchanged footer links to these anchors (Review Cycle, Leadership Cockpit, Development Arc).
 const FOOTER_ANCHOR: Partial<Record<PartName, string>> = { Assess: "review-cycle", Plan: "cockpit", Grow: "development-arc" };
 
-/** 5. How it works: the four parts in hero order, stacked, each a two-part panel (Dash, 29 Nov 2026). Each part opens
- *  with its name and hero line. On desktop its numbered step titles sit on the left, one of them active, and the
- *  active step's image sits on the right with the step's text under it as its caption. On phones the steps are one
- *  column, and the active step's image and text open under its title. */
+/** 5. How it works: the four parts in hero order. Dash, 29 Nov 2026: each part is a two-part panel, its numbered step
+ *  titles on the left (one active) and the active step's image on the right with the step's text under it as its
+ *  caption. On phones the active step opens under its title. Redesign of 2 Dec 2026: the parts are tabs (01 Define to
+ *  04 Grow, numbers from CSS) beside the heading, one part shows at a time, and each step shows where it sits in its
+ *  part ("Step 1 of 6", from CSS) with a segmented bar. The hidden parts stay in the HTML, so the copy lint and the
+ *  image registry still see all 21 steps. A link to a part or to one of the footer's anchors (#review-cycle,
+ *  #cockpit, #development-arc) opens that part's tab. */
 export default function HowItWorksSection() {
+  const [part, setPart] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const n = HOW.parts.length;
+
+  // Open the tab a link points to (on arrival and on every hash change), then bring the section into view.
+  useEffect(() => {
+    const sync = () => {
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const i = HOW.parts.findIndex((p) => p.anchor === hash || FOOTER_ANCHOR[p.name] === hash);
+      if (i < 0) return;
+      setPart(i);
+      window.setTimeout(() => document.getElementById("how")?.scrollIntoView({ block: "start" }), 40);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % n;
+    if (e.key === "ArrowLeft") next = (i - 1 + n) % n;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = n - 1;
+    if (next >= 0) { e.preventDefault(); setPart(next); tabs.current[next]?.focus(); }
+  };
+
   return (
     <section id="how" className="bg-white">
-      <div className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-28">
-        <h2 className="font-serif text-[2.6rem] leading-none tracking-tight text-ink sm:text-6xl">{HOW.title}</h2>
-        <nav aria-label={HOW.title} className="mt-8 flex flex-wrap gap-2">
-          {HOW.parts.map((p) => (
-            <a key={p.name} href={`#${p.anchor}`} data-part-link={p.name} className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[14px] font-semibold ring-1 ring-inset transition hover:bg-canvas ${PART_CHIP}`}>
-              <PartIcon part={p.name} size={14} className="text-ink-2" />
-              {p.name}
-            </a>
-          ))}
-        </nav>
-        <div className="mt-10 space-y-8 sm:mt-14 sm:space-y-12">
-          {HOW.parts.map((p) => <PartPanel key={p.name} part={p} />)}
+      <div className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-16">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+          <h2 className="font-display text-[2.3rem] leading-none text-ink sm:text-[2.75rem]">{HOW.title}</h2>
+          <div role="tablist" aria-label={HOW.title} className="grid grid-cols-4 gap-1 rounded-lg bg-white p-1 ring-1 ring-slate-200 sm:inline-flex sm:self-start lg:self-auto">
+            {HOW.parts.map((p, i) => {
+              const on = part === i;
+              return (
+                <button
+                  key={p.name}
+                  ref={(el) => { tabs.current[i] = el; }}
+                  id={`tab-${p.anchor}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls={p.anchor}
+                  tabIndex={on ? 0 : -1}
+                  data-part-link={p.name}
+                  onClick={() => setPart(i)}
+                  onKeyDown={(e) => onKey(e, i)}
+                  className={`flex flex-col items-center gap-0.5 rounded-md px-2 py-2 text-[13.5px] font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-[14.5px] ${on ? "bg-ink text-white shadow-sm" : "text-ink-2 hover:bg-canvas hover:text-ink"}`}
+                >
+                  <span className={`how-tab-n text-[11px] font-bold tracking-[0.08em] ${on ? "text-white/70" : "text-slate-400"}`} data-n={`0${i + 1}`} aria-hidden="true" />
+                  <PartIcon part={p.name} size={14} className={`hidden sm:block ${on ? "text-white" : "text-ink-2"}`} />
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-6 sm:mt-8">
+          {HOW.parts.map((p, i) => <PartPanel key={p.name} part={p} shown={part === i} />)}
         </div>
       </div>
     </section>
@@ -39,7 +88,7 @@ export default function HowItWorksSection() {
  *  phone they read as an accordion with one step open, and on desktop as a list beside its picture. Up and Down
  *  (and Home and End) move between the titles. Step 1 is open at first. Every step's image slot and text stay in the
  *  page when they are not shown, so the copy lint and the image registry see all 21 steps. */
-function PartPanel({ part }: { part: HowPart }) {
+function PartPanel({ part, shown }: { part: HowPart; shown: boolean }) {
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const keepInView = useRef(-1);
@@ -74,20 +123,20 @@ function PartPanel({ part }: { part: HowPart }) {
   };
 
   return (
-    <div id={part.anchor} data-part={part.name} data-active-step={stepSlotId(part.name, active + 1)} className="scroll-mt-24 rounded-3xl bg-canvas p-5 ring-1 ring-inset ring-slate-200 sm:p-8 lg:p-10">
+    <div id={part.anchor} role="tabpanel" aria-labelledby={`tab-${part.anchor}`} hidden={!shown} data-part={part.name} data-active-step={stepSlotId(part.name, active + 1)} className="rounded-lg bg-canvas p-5 ring-1 ring-inset ring-slate-200 sm:p-7 lg:p-8">
       {footerAnchor && <span id={footerAnchor} data-anchor aria-hidden="true" className="block" />}
       {/* Dash, 1 Dec 2026: the part's line is its subtitle, one line under the name in a smaller font. */}
       <header>
-        <h3 className="flex items-center gap-3 font-serif text-[2.3rem] leading-none text-ink lg:text-[2.9rem]">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-inset ring-slate-300 lg:h-11 lg:w-11">
+        <h3 className="flex items-center gap-3 font-display text-[1.9rem] leading-none text-ink lg:text-[2.2rem]">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-white ring-1 ring-inset ring-slate-300">
             <PartIcon part={part.name} size={19} className="text-ink" />
           </span>
           {part.name}
         </h3>
-        <p className="mt-2 text-[16px] font-medium leading-snug text-ink-2 sm:pl-[52px] lg:mt-2.5 lg:pl-14 lg:text-[17px]">{part.line}</p>
+        <p className="mt-2 text-[16px] font-medium leading-snug text-ink-2 sm:pl-[52px] lg:text-[17px]">{part.line}</p>
       </header>
 
-      <div className="how-steps mt-6 lg:mt-9" style={{ "--n": n } as React.CSSProperties} data-steps>
+      <div className="how-steps mt-6 lg:mt-7" style={{ "--n": n } as React.CSSProperties} data-steps>
         {part.steps.map((s, i) => {
           const id = stepSlotId(part.name, i + 1);
           const on = active === i;
@@ -104,7 +153,7 @@ function PartPanel({ part }: { part: HowPart }) {
                   aria-controls={`${id}-panel`}
                   onClick={() => select(i)}
                   onKeyDown={(e) => onKeyDown(e, i)}
-                  className={`group flex w-full items-start gap-3.5 rounded-xl px-3 py-3 text-left transition sm:px-4 ${on ? "bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-14px_rgba(15,23,42,0.3)] ring-1 ring-inset ring-slate-300" : "hover:bg-white/70"}`}
+                  className={`group flex w-full items-start gap-3.5 rounded-lg px-3 py-3 text-left transition sm:px-4 ${on ? "bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-14px_rgba(15,23,42,0.3)] ring-1 ring-inset ring-slate-300" : "hover:bg-white/70"}`}
                 >
                   <span
                     className={`step-n mt-px grid h-7 w-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold tabular ring-1 ring-inset transition ${on ? "bg-ink text-white ring-ink" : "bg-white text-ink-2 ring-slate-300 group-hover:text-ink"}`}
@@ -122,8 +171,16 @@ function PartPanel({ part }: { part: HowPart }) {
                 data-active={on ? "true" : "false"}
                 className="how-panel"
               >
+                <div className="how-pos mb-3 flex items-center gap-3" aria-hidden="true">
+                  <span className="how-pos-label shrink-0 text-[11.5px] font-bold uppercase tracking-[0.1em] text-brand" data-part-name={part.name} data-step={i + 1} data-n={n} />
+                  <span className="flex flex-1 gap-1">
+                    {part.steps.map((_, k) => <i key={k} className={`h-1 flex-1 rounded-sm ${k <= i ? "bg-brand" : "bg-slate-200"}`} />)}
+                  </span>
+                </div>
                 <figure className="m-0">
-                  <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)]" visual={getSlot(id).visual ? <StepVisual id={id} label={getSlot(id).alt ?? ""} /> : undefined} />
+                  <div className="how-frame">
+                    <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)]" visual={getSlot(id).visual ? <StepVisual id={id} label={getSlot(id).alt ?? ""} /> : undefined} />
+                  </div>
                   <figcaption className="mt-4 text-[15px] leading-relaxed text-ink-2 sm:text-[15.5px] lg:mt-5">{s.body}</figcaption>
                 </figure>
               </div>

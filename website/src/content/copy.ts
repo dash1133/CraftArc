@@ -389,6 +389,15 @@ export const PROOF = {
       "The firm is in its first cycle of reviews, with development plans in progress.",
     ],
   },
+  /** The four figures under the heading (redesign of 2 Dec 2026), each restating a figure from the Proof text above
+   *  and below: the firm's size, the commitment, the next groups and the first cycle. Not from the final copy:
+   *  tests/approved_copy.txt lists them as "added:" lines, awaiting Dash's approval. */
+  metrics: [
+    { value: "$5B+", label: "in assets under management" },
+    { value: "4-year", label: "commitment" },
+    { value: "2027", label: "other groups planned" },
+    { value: "1st", label: "cycle of reviews under way" },
+  ],
   commitment: { lead: "The commitment.", headline: "A four-year commitment.", body: "It starts with the partners, then extends to principals and managing directors, with other groups planned for 2027. The senior leaders chose to test it on themselves first, so they are bought in and can vouch for it, weighing what AI contributes against the risks any new technology carries, before it reaches the wider organization." },
 } as const;
 

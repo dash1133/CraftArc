@@ -58,7 +58,7 @@ export function BriefingProvider({ children }: { children: React.ReactNode }) {
         aria-labelledby="bf-title"
         onCancel={(e) => { e.preventDefault(); close(); }}
         onClick={(e) => { if (e.target === dlg.current) close(); }}
-        className="w-[min(580px,calc(100vw-24px))] rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl"
+        className="w-[min(580px,calc(100vw-24px))] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl"
       >
         <BriefingForm onClose={close} />
       </dialog>
@@ -233,7 +233,7 @@ function BriefingForm({ onClose }: { onClose: () => void }) {
           <span className="grid h-11 w-11 place-items-center rounded-full bg-canvas text-ink ring-1 ring-inset ring-slate-200" aria-hidden="true">
             {done.screen === "calendar" ? <CalendarDays size={20} strokeWidth={1.6} /> : <Check size={20} strokeWidth={1.8} />}
           </span>
-          <h2 id="bf-title" className="mt-4 pr-10 font-serif text-[2rem] leading-tight tracking-tight">{done.title}</h2>
+          <h2 id="bf-title" className="mt-4 pr-10 font-display text-[2rem] leading-tight tracking-tight">{done.title}</h2>
           <p id="bf-thanks-msg" className="mt-2 text-[16px] leading-relaxed text-ink-2">{done.body}</p>
           {done.calendar && (
             <a
@@ -251,7 +251,7 @@ function BriefingForm({ onClose }: { onClose: () => void }) {
         </div>
       ) : (
         <form id="briefing-form" noValidate onSubmit={submit}>
-          <h2 id="bf-title" className="pr-10 font-serif text-[2.1rem] leading-[1.05] tracking-tight">{MODAL.title}</h2>
+          <h2 id="bf-title" className="pr-10 font-display text-[2.1rem] leading-[1.05] tracking-tight">{MODAL.title}</h2>
           <p className="mb-6 mt-2 text-[15.5px] leading-relaxed text-ink-2">{MODAL.intro}</p>
           {input("name", "text", "name")}
           {input("email", "email", "email")}
@@ -281,11 +281,14 @@ function BriefingForm({ onClose }: { onClose: () => void }) {
 }
 
 /** A button that opens the discovery call form. */
-export function BriefingButton({ from, children, variant = "dark", className = "" }: { from: string; children: React.ReactNode; variant?: "dark" | "light"; className?: string }) {
+export function BriefingButton({ from, children, variant = "dark", className = "" }: { from: string; children: React.ReactNode; variant?: "dark" | "light" | "brand"; className?: string }) {
   const { open } = useBriefing();
+  // Redesign of 2 Dec 2026: navy in the header, the app's blue as the hero's primary action, 8px corners.
   const styles = variant === "dark"
-    ? "bg-ink text-white hover:bg-slate-800"
-    : "bg-white text-ink hover:bg-slate-100";
+    ? "bg-ink text-white hover:bg-[#22396a]"
+    : variant === "brand"
+      ? "bg-brand text-white shadow-[0_8px_20px_-8px_rgba(36,93,229,0.6)] hover:bg-brand-dark"
+      : "bg-white text-ink hover:bg-slate-100";
   return (
     <button type="button" data-cta={from} onClick={() => open(from)}
       className={`inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-5 text-[15px] font-semibold transition ${styles} ${className}`}>

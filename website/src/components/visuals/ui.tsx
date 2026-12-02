@@ -18,7 +18,7 @@ export function PartIcon({ part, size = 13, className = "" }: { part: PartName; 
 /** A small corner label naming a part: a neutral outline chip with the part's icon and name. */
 export function TagChip({ part }: { part: PartName }) {
   return (
-    <span data-tag={part} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ring-1 ring-inset ${PART_CHIP}`}>
+    <span data-tag={part} className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold leading-4 ring-1 ring-inset ${PART_CHIP}`}>
       <PartIcon part={part} size={11} className="text-ink-2" />
       {part}
     </span>

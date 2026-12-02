@@ -32,7 +32,9 @@ Text inside data-sample is illustrative sample data (exempt from the number allo
 works step images are live product views in the page, each inside data-sample under the "Illustrative Sample Data"
 badge: their text is part of a picture, not copy, so it is exempt from check 3 (nothing invented in the page body),
 but it is our text, so the writing rules are errors for it. Text inside
-data-placeholder is listed as a warning, because launch_check.py blocks it. Text inside .ph-badge is a review-mode
+data-placeholder is listed as a warning, because launch_check.py blocks it. Text inside data-picture (the small
+pictures in Why now, redesign of 2 Dec 2026) must come from the approved copy (check 3), but it is left out of check 2,
+so a picture between a lead-in and its paragraph does not break that copy line. Text inside .ph-badge is a review-mode
 badge: visitors never see it, so it is exempt from checks 2 and 3, but the writing rules apply.
 """
 import html
@@ -122,6 +124,8 @@ PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ed|\w+en)\s+by\b"
 ALLOWED_NUMBERS = {
     "2026": "copyright year in the unchanged footer",
     "24": "the discovery call form's reply within 24 hours, Dash 29 Nov 2026 (docs/Claims_Ledger.md, D02)",
+    "4": "the 4-year Proof figure, the final copy's four-year commitment (docs/Claims_Ledger.md, F04)",
+    "1": "the 1st Proof figure, the final copy's first cycle of reviews (docs/Claims_Ledger.md, F04)",
     "5": "more than $5 billion in assets under management, the final copy's Proof figure, kept word for word in the shortened Context (docs/Claims_Ledger.md, F04)",
 }
 
@@ -136,16 +140,17 @@ class TextGrab(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.stack = []  # (tag, skip, sample, placeholder, badge, main)
+        self.stack = []  # (tag, skip, sample, placeholder, badge, main, picture)
         self.items = []  # dicts: kind, text, badge, main
         self.cur = []
 
     def state(self):
-        return self.stack[-1][1:] if self.stack else (False, False, False, False, False)
+        return self.stack[-1][1:] if self.stack else (False, False, False, False, False, False)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        skip, sample, ph, badge, main = self.state()
+        skip, sample, ph, badge, main, picture = self.state()
+        picture = picture or "data-picture" in a
         skip = skip or tag in ("script", "style", "svg", "noscript", "template")
         sample = sample or "data-sample" in a
         ph = ph or "data-placeholder" in a
@@ -159,7 +164,7 @@ class TextGrab(HTMLParser):
         if tag == "meta" and (a.get("name") == "description" or (a.get("property") or "").startswith("og:d")):
             self.items.append({"kind": "attr", "text": a.get("content") or "", "badge": False, "main": False})
         if tag not in VOID:
-            self.stack.append((tag, skip, sample, ph, badge, main))
+            self.stack.append((tag, skip, sample, ph, badge, main, picture))
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -175,9 +180,9 @@ class TextGrab(HTMLParser):
                 break
 
     def handle_data(self, data):
-        skip, sample, ph, badge, main = self.state()
+        skip, sample, ph, badge, main, picture = self.state()
         if not skip:
-            self.cur.append((data, sample, ph, badge, main))
+            self.cur.append((data, sample, ph, badge, main, picture))
 
     def flush(self):
         if not self.cur:
@@ -187,7 +192,8 @@ class TextGrab(HTMLParser):
             sample = any(c[1] for c in self.cur)
             ph = any(c[2] for c in self.cur)
             self.items.append({"kind": "placeholder" if ph else "sample" if sample else "site", "text": text,
-                               "badge": any(c[3] for c in self.cur), "main": any(c[4] for c in self.cur)})
+                               "badge": any(c[3] for c in self.cur), "main": any(c[4] for c in self.cur),
+                               "picture": any(c[5] for c in self.cur)})
         self.cur = []
 
 
@@ -371,8 +377,11 @@ def check(items, ap, source=None):
                     errors.append(f"[number '{n}' not in the approved copy or the claims ledger] {where}: {t[:90]}")
     # 2. every copy line (and every addition) on the homepage, word for word. Outcomes may leave off the final period.
     # A sample product view sits between a step's title and its caption, and is a picture, so it is left out here.
+    # So is a data-picture (Why now's small pictures, which sit between a lead-in and its paragraph): check 3 still
+    # holds every word of it to the approved copy, but it does not count as the copy being on the page.
     body = " ".join(norm(it["text"]) for it in items
-                    if it.get("page") == "index.html" and it["main"] and not it["badge"] and it["kind"] not in ("attr", "sample"))
+                    if it.get("page") == "index.html" and it["main"] and not it["badge"] and not it.get("picture")
+                    and it["kind"] not in ("attr", "sample"))
     for line in ap.copy + ap.added:
         if not on_page(line, body):
             errors.append(f"[approved copy missing or changed on the page] {line[:90]}")
@@ -480,6 +489,14 @@ def self_test():
     errs, _ = run('<main><figure data-sample><p>Self-review</p></figure></main><nav><a>Start your self-review.</a></nav>', ap)
     if len([e for e in errs if "self-assessment" in e]) != 1:
         failed.append(f"the product's own 'Self-review' label is fine in a sample view, not in our text ({errs})")
+    # a data-picture reuses the copy's words: it does not break the copy line around it, but it may not invent text
+    pic = Approved("Asked for it. They ask for more dialogue.")
+    errs, _ = check(grab('<main><h3>Asked for it.</h3><div data-picture><span>more dialogue</span></div><p>They ask for more dialogue.</p></main>'), pic)
+    if errs:
+        failed.append(f"a picture between a lead-in and its paragraph ({errs})")
+    errs, _ = check(grab('<main><h3>Asked for it.</h3><div data-picture><span>a brand new claim</span></div><p>They ask for more dialogue.</p></main>'), pic)
+    if not any("not in the approved copy" in e and "brand new claim" in e for e in errs):
+        failed.append(f"invented text in a picture ({errs})")
     # nothing invented in the page body, but labels and review badges are fine
     errs, _ = run('<main><h2>Four parts, one agent.</h2><p>Pain</p><span class="ph-badge">Draft</span></main>', ap)
     if len([e for e in errs if "not in the approved copy" in e]) != 1:
@@ -531,10 +548,10 @@ def self_test():
         failed.append("STE paragraph limit")
     if not PASSIVE.search("The memo is drafted by the agent."):
         failed.append("STE passive voice check")
-    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 21
+    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 23
     print(f"self-test: {total - len(failed)} of {total} checks fire (AI fingerprints, word rules, approved copy, "
           f"outcomes without a period, Dash's later wording, our additions, the form's text, client name, price, "
-          f"coverage, PDF text, sample data, spelling, ASD-STE100)"
+          f"coverage, pictures, PDF text, sample data, spelling, ASD-STE100)"
           + ("" if not failed else f", FAILED: {failed}"))
     sys.exit(1 if failed else 0)
 
