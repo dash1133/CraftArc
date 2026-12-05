@@ -37,9 +37,9 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
 
   return (
     <div id="video" data-anchor className="relative">
-      <div className="relative rounded-[12px] bg-white p-1.5 shadow-[0_30px_80px_-30px_rgba(24,42,79,0.45)] ring-1 ring-slate-200">
-        <ImageSlot id="hero-video" src={posterSrc} eager visual={posterVisual} className="rounded-[7px]" />
-        <div className="pointer-events-none absolute inset-1.5 rounded-[7px] bg-gradient-to-t from-[#182a4f]/60 via-[#182a4f]/25 to-[#182a4f]/5" aria-hidden="true" />
+      <div className="relative rounded-[22px] bg-white p-2 shadow-[0_40px_80px_-36px_rgba(24,42,79,0.45)] ring-1 ring-[#dce4f3] sm:p-2.5">
+        <ImageSlot id="hero-video" src={posterSrc} eager visual={posterVisual} className="rounded-[14px]" />
+        <div className="pointer-events-none absolute inset-2 rounded-[14px] bg-gradient-to-b from-[#182a4f]/15 to-[#182a4f]/75 sm:inset-2.5" aria-hidden="true" />
         <div className="absolute inset-0 grid place-items-center">
           <button
             ref={trigger}
@@ -47,7 +47,7 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
             data-cta="watch-pill"
             aria-label={CTA.watch}
             onClick={() => setOpen(true)}
-            className="grid h-16 w-16 place-items-center rounded-[14px] bg-white text-ink shadow-2xl ring-8 ring-white/40 transition hover:scale-105 sm:h-[72px] sm:w-[72px]"
+            className="grid h-16 w-16 place-items-center rounded-[14px] bg-white text-brand shadow-[0_0_0_10px_rgba(255,255,255,0.18),0_12px_30px_rgba(17,30,58,0.4)] transition hover:scale-105 sm:h-[76px] sm:w-[76px]"
           >
             <Play size={26} strokeWidth={1.5} fill="currentColor" className="ml-1" />
           </button>

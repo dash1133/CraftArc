@@ -19,15 +19,15 @@ B, P, A = "Launch blocker", "Before launch", "After launch"
 GROUPS = [
     ("Dash, founder", "Decisions and approvals only you can give.", [
         ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
-        ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request so Proof fits one screen. The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
+        ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request, when Proof had to fit one screen (since 5 Dec it no longer has to). The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
         ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows its poster (the Self-assessment screen, sample data) and the lightbox shows the same poster. The film drops in with no design change.", B),
-        ("Approve the four Proof figures", "Since the redesign of 2 Dec, \"$5B+\", \"4-year\", \"2027\" and \"1st\" sit beside the Proof heading. Each restates a figure from the Proof text (ledger F04). They are our wording, so they need your OK, and the anchor client's OK for the Proof story covers them too.", P),
-        ("Choose the slide speed in What makes us distinctive", "The redesign asked for a slide every 3 seconds. The site uses 6, because the longer pain and solution pairs take more than 3 seconds to read. Pause, hover and reduced motion stop it. Say if you want another speed, or no autoplay.", P),
-        ("Confirm the redesign's declined items", "Not applied, because they conflict with earlier decisions: the new navy footer and its content (your rule: never change the footer), the inline contact section (no call-to-action band, the form opens in its dialog), the two-column hero (video under the bridge line) and blue part tags (parts told apart by name and icon). Say if any should change.", P),
+        ("Approve the four Proof figures", "Since the redesign of 2 Dec, \"$5B+\", \"4-year\", \"2027\" and \"1st\" sit with the Proof heading. Each restates a figure from the Proof text (ledger F04). They are our wording, so they need your OK, and the anchor client's OK for the Proof story covers them too.", P),
+        ("Choose the slide speed in What makes us distinctive", "The redesigns of 2 and 5 Dec asked for a slide every 3 seconds. The site uses 6, because the longer pain and solution pairs take more than 3 seconds to read. Pause, hover and reduced motion stop it. Say if you want another speed, or no autoplay.", P),
+        ("Confirm the redesigns' declined items", "Not applied, because they conflict with earlier decisions: the 2 Dec redesign's footer content, the inline contact section (no call-to-action band, the form opens in its dialog, your answer of 5 Dec), the two-column hero and the two-line headline (video under the bridge line, headline on one line), and blue pill part tags (parts told apart by name and icon). The navy footer look is applied, as you chose on 5 Dec. Say if any should change.", P),
         ("Send the calendar link for discovery calls", "Requests with a timeline of 1–3 months, or the role Decide, should get a button to your booking page. Until the link arrives they get the 24-hour reply, and the launch check fails (ledger flag 25).", B),
         ("Choose how requests reach dash@craftarc.ai", "Pick Formspree, Web3Forms, FormSubmit, a Zapier or Make webhook, or a CRM (options in website/README.md). Today the form opens the visitor's email app, so a request is lost if they do not press send (ledger flag 26).", B),
-        ("Approve the seven Proof box headers", "Written by us from each box's content, for example \"Less evaluator time\" and \"First cycle under way\" (ledger flag 27).", P),
+        ("Approve the seven Proof box headers", "Written by us from each box's content, for example \"Less evaluator time\" and \"First cycle under way\" (ledger flag 27). Since 5 Dec the first six name the results on the Proof cycle, and the seventh heads its status note.", P),
         ("Confirm the 24-hour reply", "The form promises \"Our team will get back to you within 24 hours.\" Someone has to answer every request within a day (ledger flag 24).", P),
         ("Align the feedback wording", "Professional Services Box 2 and the draft tabs say \"ask for feedback at any time\", How it works says \"request a checkpoint\". The site keeps both as written (ledger flag 22).", P),
         ("Write tab header lines, if wanted", "The final copy has none for the four use-case tabs, so the tabs open straight into their boxes.", A),
@@ -66,11 +66,12 @@ GROUPS = [
 ]
 
 LIVE = [
-    "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer unchanged.",
+    "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer words, links and anchors unchanged.",
     "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
     "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
-    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 46 browser tests pass.",
+    "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy with its words, links and anchors unchanged.",
+    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 49 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 

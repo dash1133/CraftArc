@@ -27,18 +27,46 @@ body { background: #fff; color: #0f172a; font-family: var(--font-sans); font-siz
 section[id], [data-anchor] { scroll-margin-top: 80px; }
 :focus-visible { outline: 2px solid #3b82f6; outline-offset: 3px; }
 .tabular { font-variant-numeric: tabular-nums; }
-/* Redesign of 2 Dec 2026: Space Grotesk headings, semibold and slightly tight, and a faint dot grid as a "system" cue. */
-.font-display { font-weight: 600; letter-spacing: -0.02em; }
+/* Redesign of 2 Dec 2026: Space Grotesk headings, slightly tight, and a faint dot grid as a "system" cue. Light agentic
+   theme (5 Dec 2026): section headings bold (700), smaller headings semibold. In the base layer, so a font-weight
+   utility on an element wins. */
+@layer base {
+  .font-display { font-weight: 600; letter-spacing: -0.02em; }
+  h1.font-display, h2.font-display { font-weight: 700; }
+}
 .dot-grid { background-image: radial-gradient(circle, rgba(24, 42, 79, 0.09) 1px, transparent 1.2px); background-size: 22px 22px; }
 .why-n::before { content: attr(data-n); }
+/* Light agentic theme (5 Dec 2026): the design's lighter dot grid inside picture panels, a card that lifts a little on
+   hover, and a small pulsing orange dot. Reduced motion stops the pulse and the lift (see the end of this file). */
+.dots-light { background-image: radial-gradient(#d3dcec 1px, transparent 1px); background-size: 22px 22px; }
+.lift { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.lift:hover { transform: translateY(-3px); border-color: #c9d6f2; box-shadow: 0 22px 44px -28px rgba(24, 42, 79, 0.45); }
+.live-dot { animation: live-o 2s ease-out infinite; }
+@keyframes live-o { 0% { box-shadow: 0 0 0 0 rgba(245, 130, 32, 0.55); } 100% { box-shadow: 0 0 0 7px rgba(245, 130, 32, 0); } }
 .dot-grid-dark { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.2px); background-size: 22px 22px; }
-/* Proof's story track (redesign of 2 Dec 2026): numbered circles 1 to 3 joined by a line on desktop. */
-.proof-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); position: relative; z-index: 1; }
+/* Proof's story (redesign of 2 Dec 2026, light agentic theme of 5 Dec 2026): numbered squares 1 to 3, each followed by a
+   line (solid, dashed for what they tried, orange for the commitment). The numbers come from CSS. */
+.proof-n { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--color-ink); background: #fff; }
 .proof-n::before { content: attr(data-n); }
-.proof-n-last { background: var(--color-accent); box-shadow: none; }
-@media (min-width: 1024px) {
-  .proof-track > li:not(:last-child)::after { content: ""; position: absolute; top: 14px; left: 42px; right: -26px; height: 2px; background: rgba(255, 255, 255, 0.16); }
-}
+.proof-n-last { background: var(--color-accent); color: var(--color-ink); }
+.proof-line { flex: 1 1 auto; height: 1.5px; background: rgba(255, 255, 255, 0.25); }
+.proof-line-dash { height: 0; background: none; border-top: 1.5px dashed rgba(255, 255, 255, 0.35); }
+.proof-line-last { background: var(--color-accent); }
+/* Proof, the CraftArc experience (ExperienceCycle, light agentic theme, 5 Dec 2026). The numbers and "Step 2 of 6" come
+   from CSS. The ring's glow breathes, the outer orbit turns over 18 seconds and the dashed ring turns back over 90; the
+   result in focus glows orange. Reduced motion stops all of it (see the end of this file). */
+.exp-n::before, .exp-ln::before { content: "0" attr(data-n); }
+.exp-big::before { content: "0" attr(data-n); }
+.exp-step::before { content: "Step " attr(data-n) " of " attr(data-total); }
+.exp-result::before { content: "Result " attr(data-n) " of " attr(data-total); }
+.exp-arc { transition: stroke-dasharray 0.6s ease; }
+.breathe { animation: breathe 6s ease-in-out infinite; }
+.orbit { animation: spin 18s linear infinite; }
+.spin-r { animation: spin 90s linear infinite reverse; }
+.glow-o { animation: glow-o 2.2s ease-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 0.75; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glow-o { 0% { box-shadow: 0 0 0 0 rgba(245, 130, 32, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(245, 130, 32, 0); } }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-brand); }
 .skip { position: absolute; left: -999px; top: 8px; background: #fff; padding: 8px 12px; z-index: 100; }
 .skip:focus { left: 8px; }
@@ -73,13 +101,15 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    Desktop: the titles in the left column (row by row, from --row), and every panel in the right column, all in the
    same cell. Hidden panels keep their space there, so the cell is as tall as the tallest step and the part does not
    jump when the reader picks another step. The last row (1fr) takes any extra height under the titles. */
-.how-steps { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.how-steps { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
 .how-title { margin: 0; }
 .how-panel { padding: 10px 4px 18px; }
 .how-panel[data-active="false"] { display: none; }
 @media (min-width: 1024px) {
-  .how-steps { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: 48px; }
-  .how-title { grid-column: 1; grid-row: var(--row); }
+  /* Light agentic theme (5 Dec 2026): a narrow column of titles (the step's place above them, row 1) beside a wide image. */
+  .how-steps { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); grid-template-rows: auto repeat(var(--n), auto) 1fr; column-gap: 36px; }
+  .how-pos { grid-column: 1; grid-row: 1; }
+  .how-title { grid-column: 1; grid-row: calc(var(--row) + 1); }
   /* The chosen step shows at once and fades in. The one it replaces fades out, then hides. */
   .how-panel { grid-column: 2; grid-row: 1 / -1; padding: 0; transition: opacity 0.35s ease, visibility 0s linear 0s; }
   .how-panel[data-active="false"] { display: block; visibility: hidden; opacity: 0; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
@@ -93,22 +123,27 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 }
 
 /* Hero cycle (redesign of 2 Dec 2026): Define, Assess, Plan and Grow as steps 1 to 4 on one line under the video.
-   Each step lights up in turn every 1.8 seconds while the line fills, so the loop reads as a repeating cycle. The
-   numbers come from CSS. With reduced motion nothing moves and step 1 stays lit. */
+   Each step lights up in turn every 1.8 seconds while the line fills, so the loop reads as a repeating cycle. Light
+   agentic theme (5 Dec 2026): 30px circles, and the lit step's name turns blue. The numbers come from CSS. With
+   reduced motion nothing moves and step 1 stays lit. */
 .hero-cycle { position: relative; }
-.hero-cycle .cy-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: #fff; color: var(--color-ink-2); box-shadow: inset 0 0 0 1.5px #cbd5e1; position: relative; z-index: 1; }
+.hero-cycle .cy-dot { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; position: relative; z-index: 1; }
 .hero-cycle .cy-dot::before { content: attr(data-n); }
-.hero-cycle .cy-track { position: absolute; left: 14px; right: calc(25% - 14px); top: 13px; height: 2px; background: #e2e8f0; }
+.hero-cycle .cy-track { position: absolute; left: 15px; right: calc(25% - 15px); top: 14px; height: 2px; border-radius: 2px; background: #dce4f3; overflow: hidden; }
 .hero-cycle .cy-track > i { display: block; height: 100%; width: 0; background: var(--color-brand); }
 .hero-cycle li:first-child .cy-dot { background: var(--color-brand); color: #fff; box-shadow: none; }
+.hero-cycle li:first-child .cy-name { color: var(--color-brand); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-cycle li .cy-dot { animation: cy-dot 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
-  .hero-cycle li:first-child .cy-dot { background: #fff; color: var(--color-ink-2); box-shadow: inset 0 0 0 1.5px #cbd5e1; }
+  .hero-cycle li .cy-name { animation: cy-name 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
+  .hero-cycle li:first-child .cy-dot { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; }
+  .hero-cycle li:first-child .cy-name { color: var(--color-ink); }
   .hero-cycle .cy-track > i { animation: cy-fill 7.2s linear infinite; }
 }
-@keyframes cy-dot { 0%, 24% { background: var(--color-brand); color: #fff; box-shadow: 0 0 0 5px rgba(36, 93, 229, 0.15); } 25%, 100% { background: #fff; color: var(--color-ink-2); box-shadow: inset 0 0 0 1.5px #cbd5e1; } }
+@keyframes cy-dot { 0%, 24% { background: var(--color-brand); color: #fff; box-shadow: 0 0 0 6px rgba(36, 93, 229, 0.16); transform: scale(1.1); } 25%, 100% { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; transform: none; } }
+@keyframes cy-name { 0%, 24% { color: var(--color-brand); } 25%, 100% { color: var(--color-ink); } }
 @keyframes cy-fill { 0% { width: 0; } 75% { width: 100%; } 100% { width: 100%; } }
-@media (max-width: 1023px) { .hero-cycle .cy-track { display: none; } }
+@media (max-width: 1023px) { .hero-cycle .cy-track { display: none; } .hero-cycle .cy-name { background: transparent; } }
 
 /* What makes us distinctive: one pain and its solution per slide (DistinctiveSection). Native horizontal scroll with
    snap points and one card in view at every width (Dash, 1 Dec 2026: no card cut off at the edge). The 8px side padding (px-2 on the track) gives the
@@ -118,28 +153,37 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    below (tests/e2e.mjs checks it). Inside a card the pain and the solution take only the height of their text.
    The cards in a track stretch to one height, so if text ever needs more room (a larger default font), every card
    in that tab grows together and nothing is cut off or scrolled. The numbers come from CSS. */
-.pair-track { --slide: 100%; --gap: 0px; --pair-h: 432px; display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pair-track { --slide: 100%; --gap: 0px; --pair-h: 492px; display: flex; align-items: stretch; gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .pair-track::-webkit-scrollbar { display: none; }
 .pair-track > li { flex: 0 0 var(--slide); min-width: 0; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
-.pair-card { flex: 1 1 auto; min-width: 0; min-height: var(--pair-h); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 18px; padding: 18px 20px 20px; }
-.pair-pain, .pair-solution { padding: 0; }
+.pair-card { flex: 1 1 auto; min-width: 0; min-height: var(--pair-h); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; }
+/* Light agentic theme (5 Dec 2026): the pain on the left, the solution on a lighter panel on the right, larger type. */
+.pair-pain { padding: 16px 20px 20px; }
+.pair-solution { padding: 18px 20px 22px; border-top: 1px solid #edf1f7; }
 .pair-label { line-height: 1.5; }
-.pair-pain-text { margin-top: 6px; font-size: 14px; line-height: 1.6; }
-.pair-solution-text { margin-top: 6px; font-size: 14.5px; line-height: 1.6; }
-.pair-rest { margin-top: 8px; }
-.pair-solution { border-top: 1px solid #eef2f7; padding-top: 16px; }
-@media (min-width: 640px) { .pair-track { --pair-h: 300px; } }
-@media (min-width: 768px) { .pair-track { --pair-h: 256px; } }
-@media (min-width: 1024px) { .pair-track { --pair-h: 236px; } }
-@media (min-width: 1280px) { .pair-track { --pair-h: 192px; } }
+.pair-pain-text { margin-top: 8px; font-size: 15.5px; line-height: 1.6; }
+.pair-solution-text { margin-top: 8px; font-size: 15px; line-height: 1.6; }
+.pair-lead { font-size: 19px; line-height: 1.3; color: var(--color-ink); }
+.pair-rest { margin-top: 10px; }
+@media (min-width: 640px) { .pair-track { --pair-h: 344px; } }
+@media (min-width: 768px) { .pair-track { --pair-h: 296px; } }
+@media (min-width: 1024px) { .pair-track { --pair-h: 304px; } }
+@media (min-width: 1280px) { .pair-track { --pair-h: 280px; } }
 @media (min-width: 768px) {
-  .pair-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; align-content: start; gap: 0; padding: 22px 28px 24px; }
-  .pair-pain { padding-right: 28px; }
-  .pair-solution { border-top: 0; padding-top: 0; border-left: 1px solid #eef2f7; padding-left: 28px; align-self: stretch; }
+  /* The pain and the solution keep the height of their text (Dash, 29 Nov 2026). The solution's lighter column and the
+     line between them are painted on the card, so the column still runs the card's full height. 1 / 2.3 = 43.48%. */
+  .pair-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; background: linear-gradient(90deg, #fff 0 43.48%, #edf1f7 43.48% calc(43.48% + 1px), #fbfcfe calc(43.48% + 1px)); }
+  .pair-pain { padding: 24px 28px 28px 32px; }
+  .pair-solution { border-top: 0; padding: 24px 32px 28px 28px; }
+  .pair-pain-text { font-size: 16px; }
+  .pair-lead { font-size: 20px; }
 }
 @media (min-width: 1024px) {
-  .pair-pain-text { font-size: 14.5px; }
-  .pair-solution-text { font-size: 15px; }
+  .pair-pain { padding: 32px 36px 36px 40px; }
+  .pair-solution { padding: 32px 40px 36px 36px; }
+  .pair-pain-text { font-size: 18px; }
+  .pair-solution-text { font-size: 16px; }
+  .pair-lead { font-size: 24px; }
 }
 /* The autoplay progress line under the card: it fills over one slide's time, and restarts with each slide. */
 .slide-progress { width: 0; animation-name: slide-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
@@ -162,45 +206,53 @@ dialog { margin: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .live-dot, .breathe, .orbit, .spin-r, .glow-o { animation: none !important; }
+  .lift:hover { transform: none; }
 }
 
-/* ---------- footer: matches the AgenticPM family footer ---------- */
-.site-footer { background: #f1f5f9; color: #171717; border-top: 1px solid #e2e8f0; font-size: 1rem; }
-.footer-top { display: grid; grid-template-columns: 1.15fr 2fr; gap: 48px; padding-top: 52px; padding-bottom: 40px; }
-.footer-logo { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
-.footer-logo img { border-radius: 12px; }
-.footer-lockup { display: flex; flex-direction: column; gap: 2px; }
-.footer-lockup .wordmark { font-size: 1.45rem; letter-spacing: 0.16em; line-height: 1.1; }
-.footer-sub { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b; }
-.footer-tagline { margin: 12px 0 4px; font-size: 0.95rem; color: #374151; }
-.footer-tagline .hl { color: var(--blue); font-weight: 600; }
-.footer-family { margin: 0 0 16px; font-size: 0.9rem; color: #6b7280; }
-.footer-family a { color: var(--blue); font-weight: 600; text-decoration: none; }
-.footer-family a:hover { text-decoration: underline; }
+/* ---------- footer ----------
+   The markup is unchanged (src/content/footer.ts, tests/footer.snapshot.html): same words, links and anchors.
+   Light agentic theme (5 Dec 2026, Dash chose the navy footer): navy background, white headings, light blue accents,
+   and the copyright under the privacy note. The logo and the wordmark sit on one line, with the line under them. */
+.site-footer { background: #111e3a; color: #c9d3e8; font-size: 1rem; }
+.footer-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 2fr); gap: 48px; padding-top: 64px; padding-bottom: 44px; }
+.footer-logo { display: inline-grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; row-gap: 14px; text-decoration: none; }
+.footer-logo img { width: 32px; height: 32px; border-radius: 8px; }
+.footer-lockup { display: contents; }
+.footer-lockup .wordmark { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.14em; line-height: 1.1; }
+.site-footer .w-craft, .site-footer .w-arc { color: #fff; }
+.footer-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9db8ff; }
+.footer-tagline { margin: 14px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #fff; }
+.footer-tagline .hl { color: inherit; }
+.footer-family { margin: 14px 0 18px; font-size: 14px; color: #c9d3e8; }
+.footer-family a { color: #9db8ff; text-decoration: underline; text-underline-offset: 2px; }
+.footer-family a:hover { color: #fff; }
 .footer-social { list-style: none; padding: 0; margin: 0; display: flex; align-items: center; }
-.footer-social li + li { border-left: 1px solid #dbe2ec; }
-.footer-social a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; text-decoration: none; font-weight: 700; font-size: 0.9rem; color: #1f2937; }
+.footer-social li + li { border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.footer-social a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; text-decoration: none; font-weight: 600; font-size: 0.875rem; color: #c9d3e8; }
 .footer-social li:first-child a { padding-left: 0; }
-.footer-social svg { height: 20px; width: auto; display: block; }
-.footer-social .soc-x svg { height: 28px; }
-.footer-social .soc-li span { color: #0a66c2; }
-.footer-social a:hover { opacity: 0.8; }
+.footer-social svg { height: 18px; width: auto; display: block; }
+.footer-social .soc-x svg { height: 22px; }
+.footer-social .soc-x svg rect { fill: #fff; }
+.footer-social .soc-x svg path { fill: #111e3a; }
+.footer-social .soc-li span { color: inherit; }
+.footer-social a:hover { color: #fff; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.footer-head { font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #111827; margin: 0 0 16px; }
-.footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.footer-cols a { color: #4b5563; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
-.footer-cols a:hover { color: var(--blue); }
-.footer-bottom { border-top: 1px solid #e2e8f0; padding-top: 18px; padding-bottom: 26px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; font-size: 0.82rem; color: #4b5563; }
-.footer-bottom p { margin: 0; max-width: 46em; }
-.footer-bottom .copyright { white-space: nowrap; }
+.footer-head { font-size: 13px; font-weight: 700; color: #fff; margin: 0 0 8px; }
+.footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.footer-cols a { display: inline-block; padding: 4px 0; color: #c9d3e8; font-size: 14px; text-decoration: none; }
+.footer-cols a:hover { color: #fff; }
+.footer-bottom { padding-top: 0; padding-bottom: 32px; display: flex; flex-direction: column; gap: 16px; font-size: 13px; color: #aebbd6; }
+/* The line above the privacy note spans the content width, in line with the columns above it. */
+.footer-bottom::before { content: ""; display: block; height: 1px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.12); }
+.footer-bottom p { margin: 0; max-width: 720px; }
+.footer-bottom strong { color: #c9d3e8; }
 
 @media (max-width: 980px) {
   .footer-top { grid-template-columns: 1fr; gap: 36px; }
   .footer-cols { grid-template-columns: repeat(2, 1fr); gap: 28px 24px; }
-  .footer-bottom { flex-direction: column; gap: 10px; }
-  .footer-bottom .copyright { white-space: normal; }
 }
 @media (max-width: 640px) {
-  .footer-top { padding-top: 44px; padding-bottom: 32px; }
-  .footer-bottom { padding-top: 18px; padding-bottom: 26px; }
+  .footer-top { padding-top: 48px; padding-bottom: 32px; }
+  .footer-tagline { font-size: 20px; }
 }

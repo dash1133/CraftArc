@@ -81,7 +81,7 @@ await test("footer is the live footer, with links pointed at this page", async (
     local: [...document.querySelectorAll(".site-footer a[href^='#']")].map((a) => a.getAttribute("href")),
   }));
   assert(f.heads === "Product,Company,Get Started,Legal", "footer headings");
-  assert(f.bg === "rgb(241, 245, 249)", "footer background");
+  assert(f.bg === "rgb(17, 30, 58)", "footer background (navy, Dash, 5 Dec 2026)");
   for (const h of f.local) assert(await p.evaluate((x) => !!document.getElementById(x.slice(1)), h), `${h} lands on this page`);
   await ctx.close();
 });

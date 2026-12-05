@@ -15,7 +15,9 @@ function highlight(text: string, phrase: string) {
  *  security labels, the headline, the bridge line, the 16:9 video, the four parts, then the two buttons. Phones keep
  *  the same order. Dash, 1 Dec 2026: on desktop all of it fits the first screen (the video takes the height left,
  *  .hero-video in globals.css). Redesign of 2 Dec 2026: a real product screen as the poster, the four parts as a small
- *  animated cycle of steps 1 to 4, and a blue primary button. The redesign's two-column hero is not used, because it
+ *  animated cycle of steps 1 to 4, and a blue primary button. Light agentic theme (5 Dec 2026): the same order in the
+ *  design's look (the bold part names light up in turn, larger buttons). Its two-line headline is not used: Dash, 5 Dec
+ *  2026, kept the rule that the whole hero fits the first screen with the headline on one line. The redesign's two-column hero is not used, because it
  *  would move the video beside the text instead of under the bridge line. On desktop the headline stays on one line
  *  (Dash, 1 Dec 2026), so its size is set to fit the content width. */
 export default function HeroSection() {
@@ -44,16 +46,16 @@ export default function HeroSection() {
           <span className="cy-track" aria-hidden="true"><i /></span>
           {PARTS.map((p, i) => (
             <li key={p.name} className="text-left" style={{ "--i": i } as React.CSSProperties}>
-              <p className="flex items-center gap-2.5 text-[15px] font-semibold text-ink lg:text-[14px]">
-                <span className="cy-dot" data-n={i + 1} aria-hidden="true" /><span className="relative z-[1] lg:bg-canvas lg:pr-2.5">{p.name}</span>
+              <p className="flex items-center text-[17px] font-bold text-ink lg:text-[16px]">
+                <span className="cy-dot" data-n={i + 1} aria-hidden="true" /><span className="cy-name relative z-[1] bg-canvas pl-3 pr-3 font-display font-bold">{p.name}</span>
               </p>
-              <p className="mt-1.5 text-[15px] leading-snug text-ink-2 lg:mt-1 lg:text-[13px]">{p.line}</p>
+              <p className="mt-1.5 pr-3 text-[15px] leading-snug text-[#55617a] lg:mt-1 lg:text-[13.5px]">{p.line}</p>
             </li>
           ))}
         </ul>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row lg:mt-5">
-          <BriefingButton from="hero" variant="brand" className="h-12 w-full gap-2 px-6 sm:w-auto">{CTA.primary}<ArrowRight size={17} strokeWidth={2} aria-hidden="true" /></BriefingButton>
+          <BriefingButton from="hero" variant="brand" className="h-[52px] w-full gap-2.5 px-7 text-[16px] shadow-[0_12px_28px_-12px_rgba(36,93,229,0.7)] sm:w-auto">{CTA.primary}<ArrowRight size={17} strokeWidth={2} aria-hidden="true" /></BriefingButton>
           <WatchButton>{CTA.watch}</WatchButton>
         </div>
       </div>

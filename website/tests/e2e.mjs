@@ -98,6 +98,7 @@ const REGISTRY = fs.readFileSync(path.join(SITE, "src", "content", "imageSlots.t
 const SLOT_IDS = [...REGISTRY.matchAll(/\{ id: "([a-z0-9-]+)", section: "/g)].map((m) => m[1]);
 const PAIRS = { "professional-services": [1, 3, 2, 1], "global-teams": [1, 4, 3, 2], "mergers-acquisitions": [2, 2, 3, 1], "fast-growth": [2, 3, 2, 1] };
 const STEPS = { Define: 6, Assess: 7, Plan: 4, Grow: 4 };
+const HERO_LINES = ["Set one clear standard for what great looks like at every level.", "Know each leader's strengths and gaps, based on evidence, not opinion.", "Close the gap between the bench you need and the bench you have.", "Prepare leaders for their next role, and spot who's off track."];
 const HEADLINE = "Can you show your board today how deep your bench really is?";
 const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Book a Briefing")
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
@@ -396,13 +397,13 @@ await test("distinctive cards: the pain and the solution take the height of thei
     const lead = c.querySelector("[data-solution-lead]");
     const rest = lead.nextElementSibling;
     return {
-      shorter: pain.height < card.height - 40 && sol.height < card.height - 40, differ: Math.abs(pain.height - sol.height) > 2,
+      shorter: Math.min(pain.height, sol.height) < card.height - 40 && Math.max(pain.height, sol.height) <= card.height + 1, start: getComputedStyle(c).alignItems === "start", differ: Math.abs(pain.height - sol.height) > 2,
       block: getComputedStyle(lead).display === "block" && getComputedStyle(lead).fontWeight >= 600,
       gap: rest ? Math.round(rest.getBoundingClientRect().top - lead.getBoundingClientRect().bottom) : 99,
       text: c.querySelector("[data-solution] p:last-child").textContent.replace(/\s+/g, " ").trim(),
     };
   }));
-  assert(r.every((x) => x.shorter), "pain and solution boxes are shorter than the card: they size to their text");
+  assert(r.every((x) => x.shorter && x.start), "pain and solution boxes keep the height of their text, never stretched to the card (the solution's column is painted on the card)");
   assert(r.some((x) => x.differ), "the pain and the solution are not forced to one height");
   assert(r.every((x) => x.block && x.gap >= 6), `the bold first sentence is its own line with space under it (${r.map((x) => x.gap).join(", ")}px)`);
   assert(APPROVED.includes(r[0].text), "the solution's words are unchanged");
@@ -492,13 +493,28 @@ await test("distinctive slider on a phone: one card per screen width, the outcom
     const prevSlide = track.children[Number(track.closest("[data-slider-root]").dataset.index) - 1]?.getBoundingClientRect();
     return { liL: li.left, liR: li.right, tL: t.left, tR: t.right, headBottom: head.bottom, liTop: li.top, nextR: next.right, nextW: next.width, prevVisible: prevSlide ? prevSlide.right > t.left + 4 : false };
   }, id);
-  assert(g.liL >= 0 && g.liR <= 390, "the card fits the screen");
+  assert(g.liL >= 0 && g.liR <= 390, `the card fits the screen (${Math.round(g.liL)} to ${Math.round(g.liR)}, track ${Math.round(g.tL)} to ${Math.round(g.tR)})`);
   assert(g.liR - g.liL >= 390 - 40 - 4, `one card per screen width (${Math.round(g.liR - g.liL)}px)`);
   assert(!g.prevVisible, "no neighbour card peeks in on a phone");
   assert(g.headBottom <= g.liTop, "the outcome header sits above the card");
   assert(g.nextR <= 390 && g.nextW >= 40, "the Next button is on screen and a good tap target");
   await page.locator(`#panel-${id}`).screenshot({ path: path.join(SHOTS, "distinctive-slider-phone.png") });
   await ctx.close();
+  // Every tab's controls (dots, count, Pause, Previous, Next) stay inside the card on the narrowest phones we test.
+  for (const width of [360, 390]) {
+    const o = await openPage({ reducedMotion: "reduce", viewport: { width, height: 800 } });
+    for (const tab of Object.keys(PAIRS)) {
+      await o.page.click(`#tab-${tab}`);
+      const c = await o.page.evaluate((t) => {
+        const root = document.querySelector(`#panel-${t} [data-slider-root]`);
+        const r = root.getBoundingClientRect();
+        const kids = [...root.querySelectorAll("[data-slider-controls] > *")].map((e) => e.getBoundingClientRect());
+        return { inside: kids.every((k) => k.left >= r.left - 0.5 && k.right <= r.right + 0.5), scrolled: root.scrollLeft };
+      }, tab);
+      assert(c.inside && c.scrolled === 0, `${width}px, ${tab}: the slider's controls fit inside the card`);
+    }
+    await o.ctx.close();
+  }
 });
 
 await test("distinctive autoplay (redesign of 2 Dec 2026): the slides move on every 6 seconds while the card is in view, Pause stops them, hovering holds them, and reduced motion turns it off", async () => {
@@ -560,41 +576,87 @@ await test("draft tabs: review-mode Draft badges on tabs 2 to 4, and Fast Growth
   await ctx.close();
 });
 
-await test("proof: context, what they tried, the commitment set large, seven experience points with icons and a header each, all in one screen on desktop (Dash, 1 Dec), and the #setup anchor", async () => {
-  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+await test("proof: context, what they tried and the commitment as a numbered story, the four figures, the CraftArc experience as a cycle of six results with First cycle under way as a status note, and the #setup anchor", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const h3 = await page.$$eval("#proof h3", (els) => els.map((e) => e.textContent.trim()));
   eq(h3.join(" | "), "Context. | What they tried. | The commitment. | The CraftArc experience.", "proof blocks");
-  const points = await page.$$eval("#proof [data-point]", (els) => els.map((e) => ({
-    icon: !!e.querySelector("svg"), header: (e.querySelector("[data-point-header]") || {}).textContent?.trim() || "",
-    headerFirst: !!e.querySelector("[data-point-header]") && e.querySelector("[data-point-header]").getBoundingClientRect().top < e.querySelector("p").getBoundingClientRect().top,
-  })));
-  eq(points.length, 7, "seven points");
-  assert(points.every((p) => p.icon), "each point has a line icon");
   eq(ADDED.length, 7, "approved_copy.txt lists the seven headers as added lines");
-  eq(points.map((p) => p.header).join(" | "), ADDED.join(" | "), "each box has its header, in order (Dash, 29 Nov 2026)");
-  assert(points.every((p) => p.headerFirst), "each header sits above its box's text");
   assert(ADDED.every((h) => h.split(" ").length >= 2 && h.split(" ").length <= 5 && !/[.!?;:]$/.test(h)), "headers are 2 to 5 words, with no end punctuation");
+  // Light agentic theme (Dash, 5 Dec 2026: "Use the circle"): the first six results on a ring, the seventh as a status note.
+  const nodes = await page.$$eval("#proof [data-exp-node]", (els) => els.map((e) => ({ name: e.getAttribute("aria-label"), role: e.getAttribute("role"), n: getComputedStyle(e, "::before").content, controls: e.getAttribute("aria-controls") })));
+  eq(nodes.map((x) => x.name).join(" | "), ADDED.slice(0, 6).join(" | "), "six results on the ring, each named by its header, in order");
+  eq(nodes.map((x) => x.n).join(","), '"01","02","03","04","05","06"', "numbered 01 to 06 from CSS");
+  assert(nodes.every((x, i) => x.role === "tab" && x.controls === `exp-panel-${i}`), "each result is a tab that controls its panel in the center");
+  const panels = await page.$$eval("#proof [data-exp-panel]", (els) => els.map((e) => ({ h: e.querySelector("h4").textContent.trim(), p: e.querySelector("p").textContent.trim() })));
+  eq(panels.map((x) => x.h).join(" | "), ADDED.slice(0, 6).join(" | "), "each panel carries its header");
+  assert(panels.every((x) => APPROVED.includes(x.p)), "all six results' texts are in the page, word for word");
+  const status = await page.evaluate(() => { const e = document.querySelector("#proof [data-status]"); return { h: e.querySelector("[data-point-header]").textContent.trim(), p: e.querySelectorAll("p")[1].textContent.trim(), dot: !!e.querySelector(".live-dot") }; });
+  eq(status.h, ADDED[6], "the status note carries the seventh header");
+  assert(status.p.includes("first cycle of reviews") && APPROVED.includes(status.p) && status.dot, "the status note carries the seventh point, word for word, with a live dot");
+  const center = () => page.evaluate(() => {
+    const on = [...document.querySelectorAll("#proof [data-exp-panel]")].filter((e) => e.checkVisibility({ visibilityProperty: true }));
+    return { shown: on.map((e) => e.dataset.expPanel).join(","), step: on[0] ? getComputedStyle(on[0].querySelector(".exp-step"), "::before").content : "", selected: [...document.querySelectorAll("#proof [data-exp-node]")].filter((e) => e.getAttribute("aria-selected") === "true").map((e) => e.dataset.expNode).join(",") };
+  });
+  await page.locator("#proof [data-exp-cycle]").scrollIntoViewIfNeeded();
+  eq(JSON.stringify(await center()), JSON.stringify({ shown: "0", step: '"Step 1 of 6"', selected: "0" }), "result 1 shows in the center at first, as Step 1 of 6");
+  await page.click("#exp-node-3");
+  await page.waitForTimeout(600);
+  eq(JSON.stringify(await center()), JSON.stringify({ shown: "3", step: '"Step 4 of 6"', selected: "3" }), "a click on result 4 shows it");
+  await page.locator("#proof [data-exp-cycle] span[aria-hidden]", { hasText: ADDED[1] }).click();
+  await page.waitForTimeout(600);
+  eq((await center()).shown, "1", "a click on a result's label shows it too");
+  await page.focus("#exp-node-1");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(600);
+  eq((await center()).shown, "2", "ArrowRight moves to the next result");
+  eq(await page.evaluate(() => document.activeElement.id), "exp-node-2", "focus follows");
+  await page.waitForTimeout(5600);
+  eq((await center()).shown, "2", "with reduced motion the cycle does not move on by itself");
   // Redesign of 2 Dec 2026: four figures beside the heading, each restating a figure from the Proof text.
   const metrics = await page.$$eval("#proof [data-metric]", (els) => els.map((e) => `${e.querySelector("dt").textContent.trim()} ${e.querySelector("dd").textContent.trim()}`));
   eq(metrics.join(" | "), "$5B+ in assets under management | 4-year commitment | 2027 other groups planned | 1st cycle of reviews under way", "the four Proof figures");
   const proofText = await page.textContent("#proof [data-story]");
   for (const w of ["$5 billion in assets under management", "four-year commitment", "other groups planned for 2027"]) assert(proofText.includes(w), `the figures restate the story's "${w}"`);
-  assert((await page.textContent("#proof [data-point]:last-child")).includes("first cycle of reviews"), "1st restates the first cycle of reviews");
+  assert(status.p.includes("first cycle of reviews"), "1st restates the first cycle of reviews");
   const nums = await page.$$eval("#proof .proof-n", (els) => els.map((e) => getComputedStyle(e, "::before").content));
   eq(nums.join(","), '"1","2","3"', "the story is a numbered track, 1 to 3, numbers from CSS");
-  eq(await page.evaluate(() => getComputedStyle(document.querySelector("#proof [data-point]").closest("div")).backgroundColor), "rgb(255, 255, 255)", "the experience sits in a white panel");
   const big = page.locator("#proof p", { hasText: /^A four-year commitment\.$/ });
-  assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 28, "A four-year commitment. is set large");
+  assert(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) >= 24, "A four-year commitment. is set large");
   eq(await page.locator("#proof #setup").count(), 1, "#setup anchor sits on Proof (footer About link)");
   eq(await page.locator("#proof [data-slot], #distinctive [data-slot]").count(), 0, "no image slots in What makes us distinctive or Proof");
+  await page.locator("#proof").screenshot({ path: path.join(SHOTS, "proof-desktop.png") });
   await ctx.close();
-  // Dash, 1 Dec 2026: "i want the proof to fit in one screen". The sticky header takes 64px.
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }]) {
-    const o = await openPage({ viewport });
-    const hgt = await o.page.evaluate(() => document.getElementById("proof").getBoundingClientRect().height);
-    assert(hgt <= viewport.height - 64, `Proof fits one screen under the header at ${viewport.width} x ${viewport.height} (${Math.round(hgt)}px of ${viewport.height - 64}px)`);
-    await o.ctx.close();
-  }
+});
+
+await test("proof cycle: moves on every 5 seconds while in view, hovering holds it, Pause stops it, and on phones the results are a list beside a detail card", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const active = () => page.getAttribute("#proof [data-exp-root]", "data-active");
+  await page.mouse.move(5, 5);
+  await page.locator("#proof [data-exp-cycle]").scrollIntoViewIfNeeded();
+  eq(await active(), "0", "result 1 first");
+  await page.waitForFunction(() => document.querySelector("#proof [data-exp-root]").dataset.active === "1", null, { timeout: 7000 });
+  const arc = await page.$eval("#proof .exp-arc", (e) => e.style.strokeDasharray);
+  assert(/^33\.3/.test(arc), `the orange arc grows to two sixths (${arc})`);
+  await page.hover("#exp-node-1");
+  await page.waitForTimeout(5800);
+  eq(await active(), "1", "hovering the cycle holds it");
+  await page.click('#proof [data-exp-cycle] [data-exp-play]');
+  await page.mouse.move(5, 5);
+  eq(await page.getAttribute('#proof [data-exp-cycle] [data-exp-play]', "aria-label"), "Play the results", "Pause turns into Play");
+  await page.waitForTimeout(5800);
+  eq(await active(), "1", "Pause stops it");
+  await ctx.close();
+  const phone = await openPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const p = phone.page;
+  eq(await p.locator("#proof [data-exp-cycle]").isVisible(), false, "no ring on phones");
+  const items = await p.$$eval("#proof [data-exp-item]", (els) => els.map((e) => e.textContent.trim()));
+  eq(items.join(" | "), ADDED.slice(0, 6).join(" | "), "the six results as a list");
+  await p.locator("#exp-item-4").scrollIntoViewIfNeeded();
+  await p.click("#exp-item-4");
+  const card = await p.evaluate(() => { const c = document.getElementById("exp-card"); return { h: c.querySelector("h4").textContent.trim(), label: getComputedStyle(c.querySelector(".exp-result"), "::before").content, big: getComputedStyle(c.querySelector(".exp-big"), "::before").content, w: Math.round(c.getBoundingClientRect().width) }; });
+  eq(`${card.h}|${card.label}|${card.big}`, `${ADDED[4]}|"Result 5 of 6"|"05"`, "a tap shows that result in the card");
+  assert(card.w <= 390 - 32, `the card fits the screen (${card.w}px)`);
+  await phone.ctx.close();
 });
 
 // How it works (Dash, 29 Nov 2026): each part has its step titles on the left and the active step's image on the right,
@@ -609,22 +671,24 @@ const howState = (page, part) => page.evaluate((p) => {
   };
 }, part);
 const howTab = (page) => page.evaluate(() => ({
-  selected: [...document.querySelectorAll('#how [role="tab"]')].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent.trim()).join(","),
+  selected: [...document.querySelectorAll('#how [role="tab"]')].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.querySelector("[data-part-name]").textContent.trim()).join(","),
   shown: [...document.querySelectorAll("#how [data-part]")].filter((e) => !e.hidden).map((e) => e.dataset.part).join(","),
 }));
 
 await test("how it works: four part tabs in hero order (01 to 04), one part shown at a time with its hero line, 21 step titles, and each step's own image slot and text in the page", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  const tabs = await page.$$eval('#how [role="tab"]', (els) => els.map((e) => ({ name: e.textContent.trim(), n: getComputedStyle(e.querySelector(".how-tab-n"), "::before").content, controls: e.getAttribute("aria-controls"), icon: !!e.querySelector("svg") })));
+  const tabs = await page.$$eval('#how [role="tab"]', (els) => els.map((e) => ({ name: e.querySelector("[data-part-name]").textContent.trim(), line: e.querySelector("[data-part-line]").textContent.trim(), n: getComputedStyle(e.querySelector(".how-tab-n"), "::before").content, controls: e.getAttribute("aria-controls"), icon: !!e.querySelector("svg") })));
   eq(tabs.map((t) => t.name).join(" "), "Define Assess Plan Grow", "four part tabs in hero order");
   eq(tabs.map((t) => t.n).join(","), '"01","02","03","04"', "numbered 01 to 04 from CSS");
   eq(tabs.map((t) => t.controls).join(" "), "how-define how-assess how-plan how-grow", "each tab controls its part");
   assert(tabs.every((t) => t.icon), "each tab has its part icon");
   eq(JSON.stringify(await howTab(page)), JSON.stringify({ selected: "Define", shown: "Define" }), "Define is selected at first, and only its part shows");
-  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, role: e.getAttribute("role"), line: e.querySelector("header p").textContent.trim(), steps: e.querySelectorAll("button[data-step]").length })));
+  const parts = await page.$$eval("#how [data-part]", (els) => els.map((e) => ({ name: e.dataset.part, role: e.getAttribute("role"), heading: e.querySelector("h3").textContent.trim(), steps: e.querySelectorAll("button[data-step]").length })));
   eq(parts.map((p) => p.name).join(" "), "Define Assess Plan Grow", "all four parts stay in the page, in hero order");
   assert(parts.every((p) => p.role === "tabpanel"), "each part is a tab panel");
-  eq(parts[0].line, "Set one clear standard for what great looks like at every level.", "Define opens with its hero line");
+  eq(tabs[0].line, "Set one clear standard for what great looks like at every level.", "Define's tab carries its hero line under its name");
+  eq(tabs.map((t) => t.line).join(" | "), HERO_LINES.join(" | "), "each tab carries its part's hero line");
+  eq(parts.map((p) => p.heading).join(" "), "Define Assess Plan Grow", "each part keeps its own heading");
   eq(parts.map((p) => p.steps).join(","), Object.values(STEPS).join(","), "6, 7, 4 and 4 steps");
   const stepIds = Object.entries(STEPS).flatMap(([p, n]) => Array.from({ length: n }, (_, i) => `how-${p.toLowerCase()}-${i + 1}`));
   eq(stepIds.length, 21, "21 step slots");
@@ -686,19 +750,20 @@ await test("how it works on desktop: titles on the left, the active step's image
   }
   await page.click("#tab-how-define");
   const geo = await page.evaluate(() => {
+    const t1 = document.getElementById("how-define-1-title").getBoundingClientRect();
     const b = document.getElementById("how-define-2-title").getBoundingClientRect();
     const panel = document.getElementById("how-define-1-panel");
     const img = panel.querySelector("[data-slot]").getBoundingClientRect();
     const cap = panel.querySelector("figcaption").getBoundingClientRect();
-    const pos = panel.querySelector(".how-pos").getBoundingClientRect();
-    return { titleRight: b.right, imgLeft: img.left, imgTop: img.top, imgBottom: img.bottom, capTop: cap.top, capLeft: cap.left, posBottom: pos.bottom };
+    const pos = document.querySelector('[data-part="Define"] .how-pos').getBoundingClientRect();
+    return { titleRight: b.right, imgLeft: img.left, imgTop: img.top, imgBottom: img.bottom, capTop: cap.top, capLeft: cap.left, posBottom: pos.bottom, posRight: pos.right, t1Top: t1.top };
   });
   assert(geo.titleRight <= geo.imgLeft, "the titles sit to the left of the image");
   assert(geo.capTop >= geo.imgBottom && Math.abs(geo.capLeft - geo.imgLeft) < 2, "the step's text sits under the image, as its caption");
-  assert(geo.posBottom <= geo.imgTop, "the step's place in its part sits above the image");
+  assert(geo.posBottom <= geo.t1Top && geo.posRight <= geo.imgLeft, "the step's place in its part sits above the step titles (light agentic theme, 5 Dec 2026)");
   const place = (id) => page.evaluate((x) => {
-    const panel = document.getElementById(`${x}-panel`);
-    return { label: getComputedStyle(panel.querySelector(".how-pos-label"), "::before").content, filled: [...panel.querySelectorAll(".how-pos i")].map((i) => i.classList.contains("bg-brand") ? 1 : 0).join("") };
+    const root = document.getElementById(`${x}-panel`).closest("[data-part]");
+    return { label: getComputedStyle(root.querySelector(".how-pos-label"), "::before").content, filled: [...root.querySelectorAll(".how-pos i")].map((i) => i.classList.contains("bg-brand") ? 1 : 0).join("") };
   }, id);
   let pl = await place("how-define-1");
   eq(`${pl.label}|${pl.filled}`, '"Define · Step 1 of 6"|100000', "step 1 reads Define · Step 1 of 6, with one of six segments filled");
@@ -1172,7 +1237,7 @@ await test("?briefing=open opens the discovery call form on arrival", async () =
 });
 
 // ---------------------------------------------------------------- footer (Dash: never change it)
-await test("footer is byte-for-byte the footer the site had before the rebuild", async () => {
+await test("footer: byte-for-byte the markup the site had before the rebuild (same words, links and anchors), in the navy look Dash chose on 5 Dec 2026", async () => {
   const { ctx, page } = await openPage();
   const norm = (h) => h.replace(/&copy;/g, "©").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim();
   const live = norm(await page.evaluate(() => document.querySelector(".site-footer").outerHTML));
@@ -1186,7 +1251,7 @@ await test("footer is byte-for-byte the footer the site had before the rebuild",
     cols: getComputedStyle(document.querySelector(".footer-cols")).gridTemplateColumns.split(" ").length,
   }));
   eq(f.heads.join(","), "Product,Company,Get Started,Legal", "column headings");
-  eq(f.bg, "rgb(241, 245, 249)", "light slate background");
+  eq(f.bg, "rgb(17, 30, 58)", "navy background (Dash, 5 Dec 2026)");
   eq(f.cols, 4, "four link columns on desktop");
   await ctx.close();
 });

@@ -19,7 +19,10 @@ const outcomeTitle = (s: string) => s.replace(/\.$/, "");
  *  slides in a row. Its outcome sits fixed above the slides, numbered 1 to 4 by the box's place in the tab, with a
  *  pair count (1/3, 2/3, 3/3) when the box has more than one pair, and it changes when the reader reaches the next
  *  box. Every card has the same size in every tab. Dash, 1 Dec 2026: "Outcome" above, the number beside the title,
- *  one card in view at a time, and the dots and arrows under the card. */
+ *  one card in view at a time, and the dots and arrows under the card. Light agentic theme (5 Dec 2026): the heading
+ *  above the tabs (Dash, 5 Dec 2026, replacing his 1 Dec "heading beside the tabs"), a larger card with the pain on
+ *  the left and the solution on a lighter panel on the right, and an orange line along the top that fills while a
+ *  slide plays. */
 export default function DistinctiveSection() {
   const [active, setActive] = useState(0);
   // Redesign of 2 Dec 2026: the slides play themselves, one at a time, and move on to the next tab after the last
@@ -42,14 +45,14 @@ export default function DistinctiveSection() {
 
   return (
     <section id="distinctive" className="border-y border-slate-200 bg-canvas">
-      <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:py-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-        <h2 className="font-display text-[2.3rem] leading-none text-ink sm:text-[2.75rem]">{DISTINCTIVE.title}</h2>
+      <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-[104px]">
+        <div className="flex flex-col items-start gap-6" data-distinctive-head>
+        <h2 className="font-display text-[2.3rem] leading-[1.12] text-ink sm:text-[2.75rem]">{DISTINCTIVE.title}</h2>
 
         <div
           role="tablist"
           aria-label={DISTINCTIVE.title}
-          className="grid grid-cols-2 gap-1 rounded-lg bg-white p-1 ring-1 ring-slate-200 sm:inline-flex sm:self-start lg:self-auto"
+          className="grid w-full grid-cols-2 gap-1 rounded-[10px] border border-[#e4e9f2] bg-white p-[5px] sm:inline-flex sm:w-auto"
         >
           {DISTINCTIVE.tabs.map((t, i) => {
             const on = active === i;
@@ -65,7 +68,7 @@ export default function DistinctiveSection() {
                 tabIndex={on ? 0 : -1}
                 onClick={() => setActive(i)}
                 onKeyDown={(e) => onKey(e, i)}
-                className={`rounded-md px-4 py-2.5 text-[14.5px] font-semibold leading-tight transition sm:px-5 ${on ? "bg-ink text-white shadow-sm" : "text-ink-2 hover:bg-canvas hover:text-ink"}`}
+                className={`min-h-11 rounded-md px-3 py-2 text-[14px] font-semibold leading-tight transition sm:whitespace-nowrap sm:px-[18px] ${on ? "bg-ink text-white" : "text-[#3b4866] hover:bg-canvas hover:text-ink"}`}
               >
                 {t.name}
                 {t.status === "draft" && <span className="ph-badge ml-2 align-middle">Draft</span>}
@@ -84,7 +87,7 @@ export default function DistinctiveSection() {
             hidden={active !== i}
             data-tab={t.id}
             data-placeholder={t.reviewNote ? "" : undefined}
-            className="mt-2"
+            className="mt-7 lg:mt-9"
           >
             {t.reviewNote && <p className="mt-5"><span className="ph-badge">{t.reviewNote}</span></p>}
             <PairSlider tab={t} shown={active === i} playing={playing} setPlaying={setPlaying} onEnd={() => setActive((a) => (a + 1) % n)} />
@@ -101,7 +104,7 @@ type Slide = { box: number; pair: number; pairs: number; data: Pair };
  *  is), previous and next buttons, Left and Right arrow keys (and Home and End) while the track has focus, and a
  *  position count with dots grouped by outcome. Showing the tab again starts it at slide 1. The numbers come from CSS
  *  (data-n, data-pair, data-pos), so the copy itself carries no numbers. */
-/** Seconds between slides while the slides play themselves (the redesign asked for 3; the longer pairs need more). */
+/** Seconds between slides while the slides play themselves (the redesign asked for 3, and the longer pairs need more). */
 const AUTOPLAY_MS = 6000;
 
 function PairSlider({ tab, shown, playing, setPlaying, onEnd }: { tab: UseCaseTab; shown: boolean; playing: boolean; setPlaying: (p: boolean) => void; onEnd: () => void }) {
@@ -125,7 +128,7 @@ function PairSlider({ tab, shown, playing, setPlaying, onEnd }: { tab: UseCaseTa
     if (!el || !s.length) return;
     const next = Math.max(0, Math.min(count - 1, to));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // A smooth scroll passes other slides on its way; an instant one (reduced motion) does not, so it needs no guard.
+    // A smooth scroll passes other slides on its way. An instant one (reduced motion) does not, so it needs no guard.
     heading.current = reduce ? null : { to: next, until: Date.now() + 900 };
     setIndex(next);
     el.scrollTo({ left: s[next].offsetLeft - s[0].offsetLeft, behavior: reduce ? "auto" : "smooth" });
@@ -205,19 +208,23 @@ function PairSlider({ tab, shown, playing, setPlaying, onEnd }: { tab: UseCaseTa
 
   const first = index === 0;
   const last = index === count - 1;
-  const btn = "grid h-10 w-10 place-items-center rounded-lg border border-slate-300 bg-white text-ink transition hover:border-ink aria-disabled:cursor-default aria-disabled:border-slate-200 aria-disabled:text-slate-300 aria-disabled:hover:border-slate-200";
+  const btn = "grid h-11 w-11 place-items-center rounded-lg border border-[#dce4f3] bg-white text-ink transition hover:border-ink aria-disabled:cursor-default aria-disabled:border-slate-200 aria-disabled:text-slate-300 aria-disabled:hover:border-slate-200";
   const outcomeId = (box: number) => `outcome-${tab.id}-${box + 1}`;
 
   return (
     <div ref={root} data-slider-root data-index={index} data-box={current.box + 1} data-playing={running ? "true" : "false"}
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHeld(false); }}
-      className="mt-6 overflow-hidden rounded-lg border border-slate-200 border-t-[3px] border-t-accent bg-white shadow-[0_1px_2px_rgba(24,42,79,0.04),0_18px_40px_-28px_rgba(24,42,79,0.35)] sm:mt-7">
+      className="overflow-hidden rounded-[20px] border border-[#e4e9f2] bg-white shadow-[0_24px_60px_-40px_rgba(24,42,79,0.35)]">
+      {/* The autoplay line along the top: it fills in orange over one slide's time and restarts with each slide. */}
+      <div className="h-[3px] bg-[#edf1f7]" aria-hidden="true">
+        {running && <span key={`${tab.id}-${index}`} className="slide-progress block h-full bg-accent" style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
+      </div>
       {/* One card (redesign of 2 Dec 2026): the outcome of the box in view on top ("Outcome" above, then its number
           beside its title, Dash 1 Dec 2026), the pain and solution slides, then the controls: the dots grouped by
           outcome and a progress line, the position count, pause, Previous and Next. */}
-      <div data-outcome-header className="px-5 pt-5 sm:px-7 sm:pt-6">
-        <p className="eyebrow flex items-center gap-2 !text-ink-2">
+      <div data-outcome-header className="px-5 pt-5 sm:px-8 sm:pt-7 lg:px-10 lg:pt-8">
+        <p className="eyebrow flex items-center gap-2 !text-[#6a7690]">
           Outcome
           <span
             data-pair-count
@@ -227,8 +234,8 @@ function PairSlider({ tab, shown, playing, setPlaying, onEnd }: { tab: UseCaseTa
             aria-hidden="true"
           />
         </p>
-        <div className="mt-2.5 flex items-start gap-3">
-          <span data-outcome-n className="step-n mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold text-white tabular" data-n={current.box + 1} aria-hidden="true" />
+        <div className="mt-2.5 flex items-start gap-3.5">
+          <span data-outcome-n className="step-n grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-bold text-white tabular" data-n={current.box + 1} aria-hidden="true" />
           {/* All of the tab's outcome titles share one cell, so the header keeps one height within the tab. */}
           <div className="grid min-w-0 flex-1">
             {tab.boxes.map((b, j) => {
@@ -240,7 +247,7 @@ function PairSlider({ tab, shown, playing, setPlaying, onEnd }: { tab: UseCaseTa
                   data-outcome={j + 1}
                   data-active={on ? "true" : "false"}
                   aria-hidden={on ? undefined : true}
-                  className={`font-display text-[1.35rem] leading-snug text-ink transition-opacity duration-300 [grid-area:1/1] sm:text-[1.55rem] ${on ? "opacity-100" : "invisible opacity-0"}`}
+                  className={`font-display text-[1.3rem] font-bold leading-[1.25] text-ink transition-opacity duration-300 [grid-area:1/1] sm:text-[1.5rem] lg:text-[1.625rem] ${on ? "opacity-100" : "invisible opacity-0"}`}
                 >
                   {outcomeTitle(b.outcome)}
                 </h3>
@@ -258,38 +265,37 @@ function PairSlider({ tab, shown, playing, setPlaying, onEnd }: { tab: UseCaseTa
         aria-label={tab.name}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
-        className="pair-track mt-3 border-t border-slate-100"
+        className="pair-track mt-2 sm:mt-3"
       >
         {slides.map((s, k) => (
           <PairSlide key={k} slide={s} n={k + 1} on={k === index} labelledBy={outcomeId(s.box)} />
         ))}
       </ol>
 
-      <div data-slider-controls className="flex items-center gap-4 border-t border-slate-100 px-5 py-3 sm:px-7">
-        <span className="flex flex-1 items-center gap-2.5" aria-hidden="true">
+      <div data-slider-controls className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-[#edf1f7] px-4 py-3 sm:flex-nowrap sm:px-6">
+        <span className="flex basis-full items-center gap-2.5 sm:flex-1 sm:basis-auto" aria-hidden="true">
           {tab.boxes.map((b, j) => (
             <span key={j} className="flex items-center gap-1">
               {b.pairs.map((_, k) => {
                 const on = current.box === j && current.pair === k;
-                return <span key={k} className={`h-1.5 rounded-full transition-all duration-300 ${on ? "w-5 bg-brand" : j === current.box ? "w-1.5 bg-slate-500" : "w-1.5 bg-slate-300"}`} />;
+                return <span key={k} className={`h-2 rounded-full transition-all duration-300 ${on ? "w-[22px] bg-brand" : j === current.box ? "w-2 bg-[#93a3c4]" : "w-2 bg-[#c9d4e8]"}`} />;
               })}
             </span>
           ))}
         </span>
-        <span data-slide-pos className="slide-pos text-[13px] font-semibold text-ink-2 tabular" data-pos={index + 1} data-total={count} aria-hidden="true" />
+        <span data-slide-pos className="slide-pos mr-auto shrink-0 whitespace-nowrap sm:mr-1 text-[14px] font-semibold text-[#45526e] tabular" data-pos={index + 1} data-total={count} aria-hidden="true" />
         <span className="flex items-center gap-2">
           <button type="button" data-slide-play aria-label={playing ? "Pause the slides" : "Play the slides"} onClick={() => setPlaying(!playing)} className={btn}>
-            {playing ? <Pause size={15} strokeWidth={2} aria-hidden="true" /> : <Play size={15} strokeWidth={2} aria-hidden="true" />}
+            {playing ? <Pause size={15} strokeWidth={0} fill="currentColor" aria-hidden="true" /> : <Play size={15} strokeWidth={0} fill="currentColor" aria-hidden="true" />}
           </button>
           <button type="button" data-slide-prev aria-label="Previous pain and solution" aria-controls={trackId} aria-disabled={first} onClick={() => go(index - 1)} className={btn}>
-            <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+            <ChevronLeft size={17} strokeWidth={2.2} aria-hidden="true" />
           </button>
           <button type="button" data-slide-next aria-label="Next pain and solution" aria-controls={trackId} aria-disabled={last} onClick={() => go(index + 1)} className={`${btn} !border-ink !bg-ink !text-white aria-disabled:!border-slate-200 aria-disabled:!bg-white aria-disabled:!text-slate-300`}>
-            <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+            <ChevronRight size={17} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </span>
       </div>
-      {running && <span key={`${tab.id}-${index}`} className="slide-progress block h-0.5 bg-brand" style={{ animationDuration: `${AUTOPLAY_MS}ms` }} aria-hidden="true" />}
     </div>
   );
 }
@@ -302,18 +308,18 @@ function PairSlide({ slide, n, on, labelledBy }: { slide: Slide; n: number; on: 
       className={`transition-opacity duration-300 ${on ? "opacity-100" : "opacity-40"}`}>
       <article data-card aria-labelledby={labelledBy} className="pair-card">
         <div data-pain className="pair-pain">
-          <p className="pair-label eyebrow !text-accent">Pain</p>
-          <p className="pair-pain-text text-ink-2">{pain}</p>
+          <p className="pair-label eyebrow !text-[#8f4208]">Pain</p>
+          <p className="pair-pain-text text-[#45526e]">{pain}</p>
         </div>
         <div data-solution className="pair-solution">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <p className="pair-label eyebrow">Solution</p>
-            <span className="flex shrink-0 flex-wrap justify-end gap-1">
+            <span className="flex flex-wrap gap-1">
               {tags.map((tag) => <TagChip key={tag} part={tag} />)}
             </span>
           </div>
           <p className="pair-solution-text text-ink">
-            <strong data-solution-lead className="block font-display text-[1.12em] font-semibold leading-snug">{first}</strong>{rest && " "}{rest && <span className="pair-rest block text-ink-2">{rest}</span>}
+            <strong data-solution-lead className="pair-lead block font-display font-bold">{first}</strong>{rest && " "}{rest && <span className="pair-rest block text-[#45526e]">{rest}</span>}
           </p>
         </div>
       </article>
