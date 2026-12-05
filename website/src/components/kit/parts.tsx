@@ -1,22 +1,11 @@
-// Shared parts of the CraftArc visual kit: the voice circle, cards, chat bubbles and the step-image frame.
+// Shared parts of the CraftArc visual kit: the voice orb (Draft 4), the live composer, cards and the step-image frame.
 import { createContext, useContext, type ReactNode, type CSSProperties } from "react";
-import { Mic, Keyboard, FileText, Check, X } from "lucide-react";
-import { AGENT_NAME } from "@/content/sampleProduct";
+import { Mic, FileText, X } from "lucide-react";
 import { HOW, type PartName } from "@/content/copy";
 
-export type VoiceState = "ready" | "listening" | "thinking" | "speaking";
-/** The Voice mode circle from the Assess app. It grows while the agent is live. */
-export function VoiceCircle({ state = "ready", size = 40 }: { state?: VoiceState; size?: number }) {
-  return (
-    <span className={`ck-vc ck-vc-${state}`} style={{ "--d": `${size}px` } as CSSProperties} aria-hidden="true">
-      <span className="ck-vc-bars"><i /><i /><i /><i /><i /></span>
-    </span>
-  );
-}
-
 export type OrbState = "speaking" | "listening" | "thinking";
-/** The live voice orb from the CraftArc app (Dash's self-review screen, 30 Nov 2026): Speaking and Listening are the two
- *  modes, plus a brief Thinking state while the agent checks its sources. The standard for the live agent everywhere. */
+/** The live voice orb (ARC Visual System, Draft 4, change 5): a radial gradient orb, Speaking and Listening, plus a brief
+ *  Thinking state while the agent checks its sources. The compact form has its mode beside it. It never carries text. */
 export function VoiceOrb({ state = "speaking", size = 44, label, inline }: { state?: OrbState; size?: number; label?: boolean; inline?: boolean }) {
   const text = state === "speaking" ? "Speaking" : state === "listening" ? "Listening" : "Checking sources";
   return (
@@ -39,22 +28,6 @@ export function VoiceComposer({ placeholder, compact }: { placeholder: string; c
   );
 }
 
-/** The Craft ARC lockup used inside product views. */
-export function Lockup() {
-  return (
-    <span className="ck-lockup" aria-label="Craft ARC">
-      <span className="ck-lockup-mk">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2z" fill="none" stroke="#fff" strokeWidth="1.6" />
-          <path d="M12 6.2 16.9 9v6L12 17.8 7.1 15V9z" fill="none" stroke="#f08a24" strokeWidth="1.7" />
-          <circle cx="12" cy="12" r="1.9" fill="#fff" />
-        </svg>
-      </span>
-      <span className="ck-lockup-wm"><b>CRAFT <em>ARC</em></b><span>Agentic leadership development</span></span>
-    </span>
-  );
-}
-
 /** A white product card with an optional header (title, then "CraftArc Agent" or another line under it). */
 export function Card({ title, sub, icon, right, children, style, className = "", pad = 14 }: { title?: ReactNode; sub?: ReactNode; icon?: ReactNode; right?: ReactNode; children?: ReactNode; style?: CSSProperties; className?: string; pad?: number }) {
   return (
@@ -71,50 +44,8 @@ export function Card({ title, sub, icon, right, children, style, className = "",
   );
 }
 
-export function AgentHeader({ task, state }: { task: string; state?: VoiceState }) {
-  return (
-    <div className="ck-agenthead">
-      <VoiceCircle state={state ?? "ready"} size={26} />
-      <div><b>{task}</b><span>{AGENT_NAME}</span></div>
-    </div>
-  );
-}
-
 export function SourceChip({ children }: { children: ReactNode }) {
   return <span className="ck-src"><FileText className="ck-ico" aria-hidden="true" />{children}</span>;
-}
-
-export function AgentBubble({ children, lead, source, style }: { children: ReactNode; lead?: string; source?: string; style?: CSSProperties }) {
-  return (
-    <div className="ck-bubble" style={style}>
-      {lead && <b>{lead} </b>}{children}{source && <> <SourceChip>{source}</SourceChip></>}
-    </div>
-  );
-}
-
-export function YouBubble({ children, mode = "Voice", style }: { children: ReactNode; mode?: "Voice" | "Text"; style?: CSSProperties }) {
-  const Icon = mode === "Voice" ? Mic : Keyboard;
-  return (
-    <div className="ck-bubble ck-bubble-you" style={style}>
-      <div className="ck-meta"><Icon className="ck-ico" aria-hidden="true" />You · {mode}</div>
-      {children}
-    </div>
-  );
-}
-
-export function DoneLine({ children }: { children: ReactNode }) {
-  return <div className="ck-doneline"><Check className="ck-ico" aria-hidden="true" />{children}</div>;
-}
-
-export function Composer({ placeholder, live }: { placeholder: string; live?: boolean }) {
-  return (
-    <div className="ck-composer">
-      <span className="ck-composer-ph">{placeholder}</span>
-      <span className="ck-ctl"><span className="ck-dictate"><Mic className="ck-ico" aria-hidden="true" /></span>Dictate</span>
-      <span className="ck-cdiv" />
-      <span className="ck-ctl"><VoiceCircle state={live ? "speaking" : "ready"} size={38} />Voice mode</span>
-    </div>
-  );
 }
 
 /** The frame every How it works step image uses: 600x375 (16:10), a soft wash with a faint dot field.

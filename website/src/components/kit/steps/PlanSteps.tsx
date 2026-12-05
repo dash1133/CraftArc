@@ -297,7 +297,7 @@ export function PlanStep4() {
         <div style={{ height: 302 }}>
           <AppShell {...shell("Trajectory")}>
             <div style={split()}>
-              <AgentPane placeholder="Ask anything…">
+              <AgentPane placeholder="Ask anything…" replies={t >= P4[0] + 1000 && t < P4[0] + 3200 ? ["Send it now", "Schedule it"] : undefined} picked={t >= P4[0] + 2700 ? 1 : undefined}>
                 <DoneNote>Read the Q1 2027 checkpoints</DoneNote>
                 {t >= 500 && <DoneNote>Checked 3 focus areas by level and competency</DoneNote>}
                 {t >= 1200 && <Bubble>Two focus areas are closing. First-time managers have not moved since the FY26 review.</Bubble>}

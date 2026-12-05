@@ -4,7 +4,8 @@
 // three categories as tabs, with Points of confusion open: process, then theme, then anonymized quotes at specific points.
 // Sample numbers and quotes.
 import { HelpCircle, Lightbulb, Frown, Lock, MessageSquareQuote, Mic } from "lucide-react";
-import { StepFrame, stepHeading, VoiceCircle } from "../parts";
+import { StepFrame, stepHeading } from "../parts";
+import { WaveIcon } from "./AppShell";
 import { useLoopClock } from "../useLoopClock";
 
 const PERIOD = 10500;
@@ -59,8 +60,8 @@ export function DefineStep5() {
               </div>
               <div className="ck-row" style={{ gap: 6, border: "1px solid var(--ck-blue-line)", borderRadius: 10, padding: "5px 6px 5px 9px" }}>
                 <span style={{ flex: 1, fontSize: 11, color: "var(--ck-faint)" }}>Ask about the cycle…</span>
-                <span className="ck-dictate" style={{ width: 24, height: 24 }}><Mic className="ck-ico" style={{ width: 12, height: 12 }} aria-hidden="true" /></span>
-                <VoiceCircle size={24} />
+                <span className="ck-m-dic" style={{ width: 24, height: 24 }}><Mic className="ck-ico" style={{ width: 12, height: 12 }} aria-hidden="true" /></span>
+                <span className="ck-m-vm" style={{ width: 24, height: 24 }}><WaveIcon /></span>
               </div>
             </div>
             {/* Right: the categories, Points of confusion open */}
@@ -72,7 +73,7 @@ export function DefineStep5() {
                       <span className="ck-theme-ic" style={{ width: 20, height: 20 }}><Icon className="ck-ico" style={{ width: 11, height: 11 }} aria-hidden="true" /></span>
                       <b className="ck-tnum" style={{ fontSize: 13, color: "var(--ck-ink)" }}>{n}</b>
                     </div>
-                    <span style={{ fontSize: 10.5, fontWeight: 600, lineHeight: 1.2, color: on ? "var(--ck-blue)" : "var(--ck-ink-2)" }}>{label}</span>
+                    <span style={{ fontSize: 10.5, fontWeight: 600, lineHeight: 1.2, color: on ? "var(--ck-brand)" : "var(--ck-ink-2)" }}>{label}</span>
                   </div>
                 ))}
               </div>

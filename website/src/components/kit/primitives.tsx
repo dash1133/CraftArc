@@ -84,10 +84,12 @@ export function LevelChip({ rating, target, suffix, wide }: { rating: Level | nu
   );
 }
 
-export type PillKind = "done" | "submitted" | "covered" | "progress" | "ontrack" | "risk" | "probe" | "required" | "pastdue" | "cancelled" | "dev";
-export function StatusPill({ kind, children, icon }: { kind: PillKind; children: ReactNode; icon?: boolean }) {
+/** A status tag (Draft 4, change 3): 4px corners. Green done, red required, amber due, gray neutral, blue task.
+ *  `caps` is for In progress, Active and Read only (Draft 4, open point 1). */
+export type PillKind = "done" | "submitted" | "covered" | "progress" | "ontrack" | "task" | "risk" | "probe" | "required" | "pastdue" | "cancelled" | "dev";
+export function StatusPill({ kind, children, icon, caps }: { kind: PillKind; children: ReactNode; icon?: boolean; caps?: boolean }) {
   return (
-    <span className={`ck-pill ck-pill-${kind}`}>
+    <span className={`ck-pill ck-pill-${kind}${caps ? " ck-pill-caps" : ""}`}>
       {icon && kind === "done" && <Check className="ck-ico" aria-hidden="true" />}
       {children}
     </span>

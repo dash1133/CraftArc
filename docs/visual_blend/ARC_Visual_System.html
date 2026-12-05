@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARC Visual System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@500;600&display=swap">
+<style>
+/* VOICE: a working reference for the team, calm and exact, the product's own look.
+   IDEA: the live ARC app's component sheet, drawn in code from Figma "Latest Update 2".
+   PICTURE: real component states and full app canvases, scaled to fit.
+   COLOUR and TYPE: Figma variables (slate, Secondary #245DE5, Brand #0045D1, Primary #182A4F), Inter.
+   LAYOUT: reading column for the notes, full-width tiles and 1200px canvases for the parts. Light only, like the product. */
+:root{color-scheme:light;
+ --primary:#182a4f;--secondary:#245de5;--brand:#0045d1;
+ --s50:#f8fafc;--s100:#f1f5f9;--s200:#e2e8f0;--s300:#cad5e2;--s400:#90a1b9;--s500:#62748e;--s600:#45556c;--s700:#314158;--s800:#1d293d;
+ --b50:#eff6ff;--b100:#dbeafe;--b300:#8ec5ff;--bline:#bfd3fb;--outline:#eaecf0;
+ --g700:#008236;--g100:#dcfce7;--g50:#f0fdf4;--a600:#e17100;--a700:#bb4d00;--a100:#fef3c6;--a50:#fff7ed;--r700:#c10007;--r100:#ffe2e2;
+ --std:#7715d3;--stdbg:#f3e8ff;
+ --f:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mark:"Jost","Futura","Avenir Next",var(--f);
+ --active:0 0 0 3px rgba(0,69,209,.07);--drop:0 6px 14.6px rgba(71,71,71,.07);--lift:0 1px 2px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.08)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--s50);color:var(--s800);font:15px/1.55 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}h1,h2,h3{text-wrap:balance}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+<symbol id="micoff" viewBox="0 0 24 24"><path d="m2 2 20 20M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.7-1.3M19 10v1a7 7 0 0 1-1.1 3.8M5 10v1a7 7 0 0 0 11.3 5.5M12 18v4"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M4 10v4M7.5 7v10M11 4v16M14.5 8v8M18 6v12M21 10v4"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="bellring" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0M2.5 7.5A9 9 0 0 1 5 3.5M21.5 7.5A9 9 0 0 0 19 3.5"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="listcheck" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.5 1.5L7 5M3 12h4v4H3z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></symbol>
+<symbol id="updown" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+<symbol id="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+<symbol id="okc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"/></symbol>
+<symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.2 7 22l5-3 5 3-1.2-8.8"/></symbol>
+<symbol id="arc-logo" viewBox="0 0 116 34"><g fill="none" stroke="#1a2238" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 30 15 4l12 26"/><path d="M36 30V6h11.5a6 6 0 0 1 0 12H39M46 18l9 12"/><path d="M90 8.5A12 12 0 1 0 90 25.5"/></g><path d="M11.4 30 15 23.2l3.6 6.8z" fill="#245de5"/><path d="M78.5 17h18" stroke="#8eb2f5" stroke-width="2.4" stroke-linecap="round"/><circle cx="78" cy="17" r="3" fill="#245de5"/></symbol>
+<symbol id="ca-hex" viewBox="0 0 24 24"><path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 6.2 16.9 9v6L12 17.8 7.1 15V9z" fill="none" stroke="#f08a24" stroke-width="1.7"/><circle cx="12" cy="12" r="1.9" fill="#fff"/></symbol>
+<symbol id="m-std" viewBox="0 0 12 12"><path d="M1.6 2.2h8.8L6 10.4z" fill="#fff" stroke="#7715d3" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="m-you" viewBox="0 0 12 12"><path d="M6 1.2 10.8 6 6 10.8 1.2 6z" fill="#fff" stroke="#245de5" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="m-next" viewBox="0 0 12 12"><path d="M2.5 11V1.5M2.5 1.8h7l-1.4 2.5 1.4 2.5h-7" fill="none" stroke="#182a4f" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<!-- ============ BOARD CHROME + INTRO ============ -->
+<style>
+.page{max-width:1260px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 80px}
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--s200);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:1228px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+.top nav a{color:var(--s700);text-decoration:none;font-size:13px;font-weight:500;padding:5px 9px;border-radius:6px}
+.top nav a:hover,.top nav a:focus-visible{background:var(--b50);color:var(--secondary);outline:none}
+.logo{display:block;width:100px;height:30px}
+.intro{padding:44px 0 6px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+.intro h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.lede{margin-top:12px;color:var(--s700);font-size:16px;max-width:64ch}
+.stamp{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--brand);background:var(--b50);border:1px solid var(--b100);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+.rules{background:#fff;border:1px solid var(--s200);border-radius:12px;padding:16px 18px;display:grid;gap:8px;font-size:14px;color:var(--s700)}
+.rules b{color:var(--s800)}
+section.part{padding-top:56px;scroll-margin-top:60px}
+.sh{display:grid;gap:6px;margin-bottom:20px;max-width:78ch}
+.sh .k{font-size:12.5px;font-weight:600;color:var(--secondary)}
+.sh h2{font-size:24px;line-height:1.25;font-weight:700}
+.sh p{color:var(--s700)}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:#fff;border:1px solid var(--s200);border-radius:12px;padding:16px}
+.tile>h3{font-size:15px;font-weight:600}
+.cap{font-size:12px;font-weight:600;color:var(--s500);margin-bottom:10px;display:block}
+.note{font-size:13px;color:var(--s500)}
+.spec{font-size:12px;color:var(--s500);margin-top:10px;line-height:1.5}
+.spec code{font:500 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--s100);border-radius:4px;padding:2px 5px;color:var(--s700)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr);gap:20px}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.top nav{display:none}}
+@media(max-width:600px){.g4,.g3,.g2{grid-template-columns:minmax(0,1fr)}.intro h1{font-size:27px}}
+a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+</style>
+<div class="page">
+<div class="top"><div class="top-in">
+  <svg class="logo" aria-label="ARC"><use href="#arc-logo"/></svg>
+  <nav aria-label="Sections"><a href="#changed">What changed</a><a href="#tokens">Tokens</a><a href="#shell">Shell</a><a href="#status">Status</a><a href="#agent">Agent</a><a href="#voice">Voice</a><a href="#panel">Work panel</a><a href="#screens">Screens</a><a href="#site">Website</a><a href="#open">Open points</a></nav>
+</div></div>
+
+<header class="intro">
+  <div>
+    <span class="stamp">Draft 4 · synced to Figma “Latest Update 2” · 4 Dec 2026 · on the website 5 Dec 2026</span>
+    <h1>The ARC visual system, as it ships today</h1>
+    <p class="lede">Draft 3 blended five sources into one look. Since then the live app moved on: a new ARC logo, the voice orb, quick replies, connectors, turn delete, the five-state journey key, the to-do home and squarer status tags. Every part below is redrawn in code from the latest Figma screens, so the website and any film use exactly what users see.</p>
+  </div>
+  <div class="rules">
+    <div><b>Source of truth:</b> Figma file ARC, page “Latest Update 2”, PMP2-5824 and later. Colors and type come from its variables.</div>
+    <div><b>Sample data:</b> every person, firm and number is invented. Competencies use the masked sample set from Draft 3.</div>
+    <div><b>Agent name:</b> always CraftArc Agent, shown under the task name.</div>
+    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9).</div>
+  </div>
+</header>
+
+<!-- ============ 1. WHAT CHANGED ============ -->
+<style>
+.chg{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--s200);border-radius:12px;overflow:hidden;font-size:14px}
+.chg th{background:var(--s100);color:var(--s600);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 14px;border-bottom:1px solid var(--s200)}
+.chg td{padding:11px 14px;border-bottom:1px solid var(--s200);vertical-align:top;color:var(--s700)}
+.chg tr:last-child td{border-bottom:0}.chg td:first-child{font-weight:600;color:var(--s800);white-space:nowrap}
+.chg td.was{color:var(--s500)}
+@media(max-width:700px){.chg thead{display:none}.chg tr{display:grid;padding:8px 0;border-bottom:1px solid var(--s200)}.chg td{border:0;padding:3px 14px}.chg td.was::before{content:"Was: "}.chg td.now::before{content:"Now: ";font-weight:600}}
+</style>
+<section class="part" id="changed">
+  <div class="sh"><span class="k">1 · What changed</span><h2>Eleven updates since Draft 3</h2><p>Draft 3 is still right about color logic and the rating scale. These are the parts the live app replaced.</p></div>
+  <table class="chg">
+    <thead><tr><th>Part</th><th>Draft 3</th><th>Live app now</th></tr></thead>
+    <tbody>
+      <tr><td>Logo</td><td class="was">Craft ARC hexagon lockup</td><td class="now">ARC wordmark (blue apex, blue C-dot). Client co-brand variant puts the client mark left and “Powered by Craft ARC” in a footer strip.</td></tr>
+      <tr><td>Task header</td><td class="was">Title, doc tabs, round pill</td><td class="now">Back button, task name over “CraftArc Agent”, document tabs with a READ ONLY tag, status tag or primary action on the right.</td></tr>
+      <tr><td>Status tags</td><td class="was">Fully round pills</td><td class="now">Squarer tags, 4px corners, 11–12px. Round pills are kept only for filter chips (the cycle switcher).</td></tr>
+      <tr><td>Journey key</td><td class="was">Done, seen, your turn, other, locked</td><td class="now">Done · Open to read · Your turn · Another role has it (initials, dashed) · Not started. Hover shows a date tooltip such as “Launched Oct 10”.</td></tr>
+      <tr><td>Live voice</td><td class="was">Blue voice circle that grows</td><td class="now">Glowing orb above the composer with its mode under it: Listening or Speaking. Composer swaps Voice mode for End voice.</td></tr>
+      <tr><td>Quick replies</td><td class="was">Loose question chips</td><td class="now">A tinted tray docked on the composer, “Tap an option, or just say it.” Two styles: inline chips or a full-width list with arrows.</td></tr>
+      <tr><td>Connectors</td><td class="was">None</td><td class="now">“+” in the composer opens a Connectors menu: mail, calendar, Teams, with toggles, Connect and Manage connectors. A toast confirms a new connection.</td></tr>
+      <tr><td>Turn control</td><td class="was">None</td><td class="now">Delete any of your turns. A divider marks the gap, an Undo toast runs for 10s. Leaving the tab stops voice with an amber notice.</td></tr>
+      <tr><td>Layouts</td><td class="was">Agent left, work right only</td><td class="now">Two layouts: split view (agent 410px left, document right) and full chat (centred 880px column, no document).</td></tr>
+      <tr><td>Home</td><td class="was">Not drawn</td><td class="now">Welcome, “Go to” role cards, Activity summary since last login, and Your to-do grouped by Past due, Due today, Upcoming.</td></tr>
+      <tr><td>Tables</td><td class="was">Gray caps header</td><td class="now">Same, plus info icons on every column, sort icons, “Read More” links that keep other rows open, and a one-line empty state with no header.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 2. TOKENS ============ -->
+<style>
+.sw{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.sw i{display:block;width:40px;height:40px;border-radius:8px;border:1px solid rgba(15,23,42,.08)}
+.sw b{display:block;font-size:13.5px;font-weight:600}.sw span{display:block;font-size:12px;color:var(--s500);font-variant-numeric:tabular-nums}
+.sws{display:grid;gap:11px}
+.ramp{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:6px}
+.ramp div{display:grid;gap:4px;font-size:10.5px;color:var(--s500);text-align:center}
+.ramp i{display:block;height:34px;border-radius:6px;border:1px solid rgba(15,23,42,.06)}
+.ty{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--s200)}
+.ty:last-child{border-bottom:0}.ty .sp{font-size:11.5px;color:var(--s500);font-variant-numeric:tabular-nums}
+.shapes{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-top:8px}
+.shapes div{display:grid;gap:6px;justify-items:center;font-size:11.5px;color:var(--s500)}
+.shapes i{display:block;width:62px;height:44px;background:#fff;border:1px solid var(--s300)}
+</style>
+<section class="part" id="tokens">
+  <div class="sh"><span class="k">2 · Tokens</span><h2>Colors, type and shape, read from the Figma variables</h2><p>Names in small type are the variable names in the Figma file, so design and build talk about the same thing.</p></div>
+  <div class="grid g3">
+    <div class="tile"><span class="cap">Brand and actions</span><div class="sws">
+      <div class="sw"><i style="background:var(--secondary)"></i><div><b>Secondary · #245DE5</b><span>color/Secondary · primary buttons, Voice mode, Open, active chip</span></div></div>
+      <div class="sw"><i style="background:var(--brand)"></i><div><b>Brand · #0045D1</b><span>Brand/Primary · active tab text, links, task chips, focus halo</span></div></div>
+      <div class="sw"><i style="background:var(--primary)"></i><div><b>Primary · #182A4F</b><span>color/Primary · header avatar, End voice, document table headers</span></div></div>
+      <div class="sw"><i style="background:var(--b50)"></i><div><b>Blue 50 · #EFF6FF</b><span>color/blue/50 · active tab, quick-reply tray, Dictate</span></div></div>
+      <div class="sw"><i style="background:var(--b100)"></i><div><b>Blue 100 · #DBEAFE</b><span>color/blue/100 · task chips, user turn</span></div></div>
+    </div></div>
+    <div class="tile"><span class="cap">Status (reserved)</span><div class="sws">
+      <div class="sw"><i style="background:var(--g100);border-color:#b9efcd"></i><div><b>Green 700 on 100</b><span>#008236 / #DCFCE7 · Done, Submitted, Completed, Approved, Active</span></div></div>
+      <div class="sw"><i style="background:var(--a100);border-color:#f8dd84"></i><div><b>Amber 600 / 700 on 100</b><span>#E17100 / #BB4D00 / #FEF3C6 · Your turn, Due today, voice stopped</span></div></div>
+      <div class="sw"><i style="background:var(--r100);border-color:#ffc2c2"></i><div><b>Red 700 on 100</b><span>#C10007 / #FFE2E2 · Past due, Action required. Urgent only</span></div></div>
+      <div class="sw"><i style="background:var(--s100)"></i><div><b>Slate 100 · #F1F5F9</b><span>In progress, READ ONLY, contributor tags, table headers</span></div></div>
+      <div class="sw"><i style="background:#fff;border:1.5px dashed var(--secondary)"></i><div><b>Dashed blue ring</b><span>Another role has it. Never a status color of its own</span></div></div>
+    </div></div>
+    <div class="tile"><span class="cap">Type · Inter</span>
+      <div class="ty"><span class="sp">Welcome · 26/400+600</span><span style="font-size:26px;line-height:1.2">Welcome back, <b style="font-weight:600">Morgan H.</b></span></div>
+      <div class="ty"><span class="sp">Task title · 19/600</span><span style="font-size:19px;font-weight:600">Development plan</span></div>
+      <div class="ty"><span class="sp">size-large · 18/600</span><span style="font-size:18px;font-weight:600">Your to-do</span></div>
+      <div class="ty"><span class="sp">size-small · 14/400</span><span style="font-size:14px;color:var(--s700)">Chat, table body, descriptions</span></div>
+      <div class="ty"><span class="sp">size-regular · 12.5/600</span><span style="font-size:12.5px;font-weight:600;text-transform:uppercase;color:var(--s600)">Contributor tag</span></div>
+      <div class="ty"><span class="sp">compact · 11/500</span><span style="font-size:11px;font-weight:500;color:var(--s700)">Dictate · Voice mode · tags</span></div>
+      <div class="ty"><span class="sp">minimal · 10</span><span style="font-size:10px;color:var(--s500)">Only inside dense tags</span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="tile"><span class="cap">Slate scale (color/slate/50 to 800): text, lines and surfaces</span>
+      <div class="ramp">
+        <div><i style="background:var(--s50)"></i>50</div><div><i style="background:var(--s100)"></i>100</div><div><i style="background:var(--s200)"></i>200</div><div><i style="background:var(--s300)"></i>300</div><div><i style="background:var(--s400)"></i>400</div><div><i style="background:var(--s500)"></i>500</div><div><i style="background:var(--s600)"></i>600</div><div><i style="background:var(--s700)"></i>700</div><div><i style="background:var(--s800)"></i>800</div>
+      </div>
+      <p class="spec">Page ground slate 50 · lines slate 200 · placeholder slate 400 · secondary text slate 500 · body slate 700 · names and headings slate 800.</p>
+    </div>
+    <div class="tile"><span class="cap">Shape and depth</span>
+      <div class="shapes">
+        <div><i style="border-radius:4px;height:26px;width:62px;background:var(--g100);border:0"></i>Tag · 4</div>
+        <div><i style="border-radius:8px"></i>Button, cell · 8</div>
+        <div><i style="border-radius:12px"></i>Panel, card · 12</div>
+        <div><i style="border-radius:12px;box-shadow:var(--active);border-color:var(--bline)"></i>Active card</div>
+        <div><i style="border-radius:12px;box-shadow:var(--drop);border-color:var(--outline)"></i>Drop shadow</div>
+        <div><i style="border-radius:999px;height:28px;width:72px"></i>Chip · full</div>
+      </div>
+      <p class="spec"><code>Active Card shadow</code> 0 0 0 3px #0045D1 at 7% · <code>Drop Shadow</code> 0 6 14.6 #474747 at 7% · one-pixel borders · line icons at 1.7 stroke.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHARED PRODUCT PRIMITIVES ============ -->
+<style>
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;line-height:1;padding:5px 8px;border-radius:4px;white-space:nowrap}
+.t-ok{background:var(--g100);color:var(--g700)}.t-req{background:var(--r100);color:var(--r700)}.t-due{background:var(--a100);color:var(--a700)}
+.t-gray{background:var(--s100);color:var(--s700)}.t-caps{text-transform:uppercase;font-weight:600;font-size:10.5px;letter-spacing:.02em}
+.t-task{background:var(--b50);color:var(--brand);font-weight:500;font-size:12px;padding:6px 8px}
+.chipf{display:inline-flex;align-items:center;font-size:12px;font-weight:500;padding:6px 11px;border-radius:999px;border:1px solid var(--s200);background:#fff;color:var(--s800);white-space:nowrap}
+.chipf.on{background:var(--secondary);border-color:var(--secondary);color:#fff;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--f);border-radius:6px;padding:9px 12px;border:1px solid transparent;white-space:nowrap}
+.btn svg.i{width:15px;height:15px}
+.btn.pri{background:var(--secondary);color:#fff}.btn.gh{background:#fff;color:var(--s800);border-color:var(--s300)}.btn.sm{font-size:12px;padding:6px 10px;font-weight:500}
+.ibtn{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;background:var(--s100);color:var(--s700);flex:none}
+.ibtn.ol{background:#fff;border:1px solid var(--s200)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.av.navy{background:var(--primary);color:#fff}.av.me{background:var(--brand);color:#fff;width:36px;height:36px;font-size:15px}.av.gray{background:var(--s100);color:var(--s600);border:1px solid var(--s200)}
+.rm{font-weight:600;color:var(--s800);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.lnk{color:var(--brand);font-weight:600}
+</style>
+
+<!-- ============ 3. SHELL ============ -->
+<style>
+.bar{display:flex;align-items:center;gap:12px;height:62px;padding:0 18px;background:#fff;border:1px solid var(--s200);border-radius:12px;overflow:hidden}
+.bar .vs{width:1px;height:30px;background:var(--s200)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--s700);white-space:nowrap}
+.crumb svg.i{width:12px;height:12px;color:var(--s400)}
+.who{margin-left:auto;display:flex;align-items:center;gap:12px}
+.bel{position:relative;color:var(--s700)}.bel::after{content:"";position:absolute;top:-1px;right:-1px;width:6px;height:6px;border-radius:50%;background:#fb2c36}
+.who .nm{display:grid;line-height:1.25}.who .nm b{font-size:12.5px;font-weight:600}.who .nm span{font-size:11.5px;color:var(--s500)}
+.client{width:96px;height:34px;border:1.5px dashed var(--s300);border-radius:6px;display:grid;place-items:center;font-size:10.5px;color:var(--s500);font-weight:600}
+.pwr{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--s700);padding:8px 14px;border:1px solid var(--s200);border-top:0;border-radius:0 0 12px 12px;background:#fff;margin-top:-10px;padding-top:16px}
+.ca{display:flex;align-items:center;gap:5px}.ca .mk{width:18px;height:18px;border-radius:4px;background:#1e56e7;display:grid;place-items:center}.ca .mk svg{width:12px;height:12px}
+.ca b{font:600 8.5px/1 var(--mark);letter-spacing:.12em;color:#363638}.ca b em{font-style:normal;color:#f08a24}
+.th{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border:1px solid var(--s200);border-radius:12px;flex-wrap:wrap}
+.th .tt{display:grid;line-height:1.25;padding-right:14px;border-right:1px solid var(--s200)}
+.th .tt b{font-size:19px;font-weight:600}.th .tt span{font-size:13px;color:var(--s500)}
+.dt{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--s700);padding:7px 11px;border:1px solid var(--s300);border-radius:6px;white-space:nowrap;background:#fff}
+.dt.on{background:var(--b50);border-color:var(--b50);color:var(--brand);font-weight:600}
+.dt .tag{padding:4px 6px}
+.th .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.win{display:grid;gap:5px;min-width:250px}
+.win .l{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--s700);gap:12px}
+.win .l span:last-child{font-size:11px;color:var(--s500)}
+.win .trk{height:4px;border-radius:3px;background:var(--s200)}.win .trk i{display:block;height:100%;width:8%;background:#00a63e;border-radius:3px}
+</style>
+<section class="part" id="shell">
+  <div class="sh"><span class="k">3 · App shell</span><h2>Top bar and task header</h2><p>Every screen opens with the same 62px bar. Every task opens with the same header: where you are, who is helping, which documents you can open, and where the task stands.</p></div>
+  <div class="grid" style="gap:14px">
+    <div><span class="cap">Top bar · ARC brand</span>
+      <div class="bar"><svg class="logo" style="width:100px;height:30px"><use href="#arc-logo"/></svg><span class="vs"></span><span class="ibtn"><svg class="i"><use href="#home"/></svg></span>
+        <span class="crumb"><svg class="i"><use href="#chev"/></svg>My Reviews<svg class="i"><use href="#chev"/></svg>Development plan</span>
+        <span class="who"><span class="bel"><svg class="i" style="width:19px;height:19px"><use href="#bell"/></svg></span><span class="vs" style="width:1px;height:28px;background:var(--s200)"></span><span class="av navy">M</span><span class="nm"><b>Morgan Hale</b><span>Principal, New York, USA</span></span><svg class="i" style="color:var(--s700)"><use href="#down"/></svg></span></div>
+    </div>
+    <div><span class="cap">Top bar · client co-brand (client mark left, Craft ARC in a footer strip)</span>
+      <div class="bar"><span class="client">Client logo</span><span class="ibtn"><svg class="i"><use href="#home"/></svg></span>
+        <span class="crumb"><svg class="i"><use href="#chev"/></svg>My People<svg class="i"><use href="#chev"/></svg>Contributor interviews</span>
+        <span class="who"><span class="bel"><svg class="i" style="width:19px;height:19px"><use href="#bell"/></svg></span><span class="av navy">M</span><span class="nm"><b>Morgan Hale</b><span>Principal, New York, USA</span></span></span></div>
+      <div class="pwr">Powered by: <span class="ca"><span class="mk"><svg><use href="#ca-hex"/></svg></span><b>CRAFT <em>ARC</em></b></span></div>
+    </div>
+    <div><span class="cap">Task header · split view with read-only sources</span>
+      <div class="th"><span class="ibtn"><svg class="i"><use href="#back"/></svg></span><span class="tt"><b>Development plan</b><span>CraftArc Agent</span></span>
+        <span class="dt"><svg class="i"><use href="#file"/></svg>Evaluation coordinator feedback<span class="tag t-gray t-caps">Read only</span></span>
+        <span class="dt"><svg class="i"><use href="#file"/></svg>Self-review<span class="tag t-gray t-caps">Read only</span></span>
+        <span class="dt on"><svg class="i"><use href="#file"/></svg>Development plan</span>
+        <span class="end"><span class="tag t-gray t-caps">In progress</span></span></div>
+    </div>
+    <div class="grid g2" style="gap:14px">
+      <div><span class="cap">Task header · action on the right</span>
+        <div class="th"><span class="ibtn"><svg class="i"><use href="#back"/></svg></span><span class="tt"><b>Contributor interviews</b><span>CraftArc Agent</span></span>
+          <span class="end"><span class="btn pri">Launch survey<svg class="i"><use href="#send"/></svg></span></span></div>
+      </div>
+      <div><span class="cap">Task header · live survey window and reminder</span>
+        <div class="th"><span class="ibtn"><svg class="i"><use href="#back"/></svg></span><span class="tt"><b>Contributor interviews</b><span>CraftArc Agent</span></span>
+          <span class="end"><span class="ibtn ol" title="Send reminder"><svg class="i"><use href="#bellring"/></svg></span><span class="win"><span class="l"><span>Oct 12 – Oct 19, 2026</span><span>Closes Oct 19, 11:59 PM</span></span><span class="trk"><i></i></span></span></span></div>
+      </div>
+    </div>
+  </div>
+  <p class="spec">Top bar 62px, logo 116×34, breadcrumb 14px slate 700 with 12px chevrons. Task header: back 32px slate 100 square, title 19/600, agent name 13 slate 500, tabs 34px tall with 6px corners, active tab blue 50 with Brand text.</p>
+</section>
+
+<!-- ============ 4. STATUS ============ -->
+<style>
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--s700)}
+.key>span{display:inline-flex;align-items:center;gap:8px}
+.key .sep{width:1px;height:20px;background:var(--s200)}
+.js{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;z-index:1}
+.js svg.i{width:15px;height:15px}
+.js.done,.js.read{background:var(--g100);color:var(--g700)}
+.js.turn{background:var(--a100);color:var(--a700);box-shadow:0 0 0 1.5px var(--a600)}
+.js.other{background:#fff;color:var(--brand);border:1.5px dashed var(--secondary);font-size:10.5px;font-weight:700}
+.js.ns{background:var(--s50);color:var(--s400)}
+.jrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;position:relative}
+.jstep{display:grid;justify-items:center;gap:6px;position:relative;text-align:center;font-size:11.5px;color:var(--s700);line-height:1.3}
+.jstep::before{content:"";position:absolute;top:15px;left:-50%;right:50%;height:1.5px;background:var(--s300)}
+.jstep:first-child::before{display:none}
+.jstep.dash::before{background:repeating-linear-gradient(90deg,var(--s300) 0 4px,transparent 4px 8px)}
+.jstep.mute{color:var(--s400)}
+.tip{position:absolute;top:38px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--s200);box-shadow:var(--drop);border-radius:6px;font-size:11px;color:var(--s700);padding:5px 9px;white-space:nowrap;z-index:2}
+.tagset{display:grid;gap:12px}
+.tagset>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center}
+.tagset .lb{font-size:12px;color:var(--s500)}
+@media(max-width:600px){.tagset>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="part" id="status">
+  <div class="sh"><span class="k">4 · Status</span><h2>The journey key, and one tag set for everything else</h2><p>The five journey states answer “whose move is it?” Tags answer “where does this item stand?” Green means finished or fine, amber means it is waiting on you, red is kept for overdue and blocking.</p></div>
+  <div class="grid g2">
+    <div class="tile"><span class="cap">Journey key (My People, My Reviews)</span>
+      <div class="key"><span style="color:var(--s500)">Key:</span>
+        <span><span class="js done"><svg class="i"><use href="#check"/></svg></span>Done</span><span class="sep"></span>
+        <span><span class="js read"><svg class="i"><use href="#eye"/></svg></span>Open to read</span><span class="sep"></span>
+        <span><span class="js turn"><svg class="i"><use href="#pencil"/></svg></span>Your turn</span><span class="sep"></span>
+        <span><span class="js other">EN</span>Another role has it</span><span class="sep"></span>
+        <span><span class="js ns"><svg class="i"><use href="#lock"/></svg></span>Not started</span>
+      </div>
+      <div style="margin-top:22px;padding-bottom:30px">
+        <div class="jrow">
+          <div class="jstep"><span class="js done"><svg class="i"><use href="#check"/></svg></span>Launch annual review<span class="tip">Launched Oct 10</span></div>
+          <div class="jstep"><span class="js read"><svg class="i"><use href="#eye"/></svg></span>Self evaluation</div>
+          <div class="jstep"><span class="js turn"><svg class="i"><use href="#pencil"/></svg></span>Contributor interviews</div>
+          <div class="jstep dash mute"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span>Evaluation coordinator review</div>
+          <div class="jstep dash"><span class="js other">EN</span>Development plan</div>
+        </div>
+      </div>
+      <p class="spec">Solid connector up to the last started step, dashed after. Not-started labels fade to slate 400. “Another role has it” shows that role holder's initials. Hover a done step for its date.</p>
+    </div>
+    <div class="tile"><span class="cap">Tags (4px corners)</span>
+      <div class="tagset">
+        <div><span class="lb">Task state</span><span class="row"><span class="tag t-ok">Submitted</span><span class="tag t-ok">Completed</span><span class="tag t-gray t-caps">In progress</span><span class="tag t-ok t-caps">Active</span></span></div>
+        <div><span class="lb">Row outcome</span><span class="row"><span class="tag t-ok">Approved</span><span class="tag t-ok">No further actions</span><span class="tag t-req">Action required</span><span class="tag t-gray">In progress</span></span></div>
+        <div><span class="lb">Due</span><span class="row"><span class="tag t-req">Due Nov 3</span><span class="tag t-due">Due today</span><span class="tag t-gray">Due in 7 days</span></span></div>
+        <div><span class="lb">Task type</span><span class="row"><span class="tag t-task">Self-review</span><span class="tag t-task">Contributor interviews</span><span class="tag t-task">Coordinator feedback</span><span class="tag t-task">Development plan</span></span></div>
+        <div><span class="lb">Labels</span><span class="row"><span class="tag t-gray">Reliable</span><span class="tag t-gray">Core</span><span class="tag t-gray">Lines of enquiry</span><span class="tag t-gray t-caps">Read only</span></span></div>
+        <div><span class="lb">Filter chips</span><span class="row"><span class="chipf on">Annual 2026 · Summer cycle</span><span class="chipf">Annual 2026 · Summer cycle 2</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. AGENT ============ -->
+<style>
+.chat{display:flex;flex-direction:column;gap:12px}
+.ab{background:var(--s100);border-radius:6px;padding:11px 14px;font-size:14px;line-height:1.55;color:var(--s800);max-width:100%}
+.ab p+p{margin-top:12px}
+.ub{display:flex;align-items:center;gap:10px;align-self:flex-end;max-width:90%}
+.ub .tx{background:#eaf1fd;border-radius:6px;padding:10px 13px;font-size:14px;color:var(--s800)}
+.pl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--s600)}
+.pl svg.i{width:13px;height:13px;color:var(--s700)}
+.tray{border:1px solid var(--bline);background:var(--b50);border-radius:10px 10px 0 0;border-bottom:0;padding:11px 12px 14px;margin:0 3px -8px}
+.tray b{font-size:13px;font-weight:600;color:var(--s800);display:block}
+.tray .row{gap:8px;margin-top:9px}
+.qr{font-size:13px;color:var(--s800);background:#fff;border:1px solid var(--s200);border-radius:4px;padding:6px 10px;white-space:nowrap}
+.trayl{border:1px solid var(--bline);background:#fff;border-radius:10px 10px 0 0;border-bottom:0;padding:12px 14px 14px;margin:0 3px -8px}
+.trayl b{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.qrl{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--s800);padding:10px 12px;border-bottom:1px solid var(--s200)}
+.qrl:first-of-type{background:var(--s50);border-radius:6px}.qrl:last-child{border-bottom:0}
+.qrl svg.i{color:var(--s500)}.qrl:first-of-type svg.i{color:var(--s800)}
+.comp{position:relative;border:1px solid var(--bline);border-radius:12px;background:#fff;padding:10px 10px 8px 14px;display:flex;gap:6px;align-items:center}
+.comp .ph{flex:1;color:var(--s400);font-size:14px;line-height:1.4}
+.comp .ctl{display:grid;justify-items:center;gap:3px;font-size:11px;color:var(--s700);padding:0 4px}
+.cb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.cb.dic{background:var(--b50);color:var(--brand)}.cb.vm{background:var(--secondary);color:#fff}.cb.end{background:var(--primary);color:#fff}
+.cb svg.i{width:18px;height:18px}.cb.vm svg.i{stroke-width:2}
+.comp .dv{width:1px;align-self:stretch;background:var(--s200);margin:2px 2px}
+.plusb{width:34px;height:34px;border-radius:50%;border:1px solid var(--s200);display:grid;place-items:center;color:var(--s700)}
+.foot{text-align:center;font-size:11.5px;color:var(--s500);padding-top:7px}
+.notice{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 12px;font-size:13px}
+.notice .x{margin-left:auto;color:var(--s600)}
+.n-ok{background:var(--g100);color:var(--s800);border:1px solid #b9efcd}
+.n-amb{background:var(--a50);color:var(--a700);border:1px solid #fcd9a8}
+.n-amb b{font-weight:600}
+.del{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--s500)}
+.del::before,.del::after{content:"";flex:1;height:1px;background:var(--s200)}
+.del svg.i{width:14px;height:14px}
+.undo{display:inline-flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--s200);box-shadow:var(--drop);border-radius:8px;padding:6px 6px 6px 14px;font-size:13px;color:var(--s800)}
+.undo span:last-child{white-space:nowrap;background:var(--b50);color:var(--brand);font-weight:600;padding:6px 10px;border-radius:6px}
+.toast{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--s200);border-left:4px solid #00a63e;border-radius:8px;box-shadow:var(--lift);padding:10px 12px;max-width:320px}
+.toast .ic{width:30px;height:30px;border-radius:7px;background:var(--g100);color:var(--g700);display:grid;place-items:center;flex:none}
+.toast b{display:block;font-size:13px;font-weight:500}.toast span{font-size:11.5px;color:var(--s600)}
+.pop{background:#fff;border:1px solid var(--s200);border-radius:12px;box-shadow:var(--lift);padding:12px 8px 6px;width:100%;max-width:330px}
+.pop .hd{padding:0 8px 8px}.pop .hd b{font-size:13px;font-weight:600;display:block}.pop .hd span{font-size:11.5px;color:var(--s500)}
+.cn{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px}
+.cn .ic{width:32px;height:32px;border-radius:7px;border:1px solid var(--s200);display:grid;place-items:center;color:var(--s700)}
+.cn b{display:block;font-size:13px;font-weight:500}.cn span{font-size:11.5px;color:var(--s500)}
+.tg{width:30px;height:17px;border-radius:999px;background:var(--brand);position:relative}.tg::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.pop .mg{display:flex;align-items:center;gap:9px;padding:10px 8px 6px;border-top:1px solid var(--s200);margin-top:4px;font-size:13px;color:var(--s700)}
+.hov{position:relative;padding-top:30px}
+.hov .act{position:absolute;right:46px;top:0;display:flex;gap:2px;background:#fff;border:1px solid var(--s200);border-radius:6px;box-shadow:var(--drop);padding:3px}
+.hov .act span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--r700);padding:4px 7px;border-radius:4px;background:var(--r100)}
+.hov .act svg.i{width:13px;height:13px}
+</style>
+<section class="part" id="agent">
+  <div class="sh"><span class="k">5 · Agent conversation</span><h2>Bubbles, quick replies, the composer, and what the agent says back</h2><p>The agent speaks in slate panels with square-ish corners; the person speaks in a light blue bubble with their avatar. Progress lines show what the agent did. Every notice sits just above the composer, never on top of the work.</p></div>
+  <div class="grid g3">
+    <div class="tile"><span class="cap">Turns and progress</span>
+      <div class="chat">
+        <div class="ab"><p>Thanks, Morgan. I now have your coordinator feedback, your self-review and the notes from your review discussion.</p><p>Would you like me to draft your development plan now?</p></div>
+        <div class="ub"><span class="tx">Yes.</span><span class="av me">M</span></div>
+        <div class="pl"><svg class="i"><use href="#check"/></svg>Drafting the development plan</div>
+        <div class="ab">Your plan is on your screen, focused on delegating more and writing shorter IC memos. Anything to change before you mark it complete?</div>
+      </div>
+      <p class="spec">Agent 14px slate 800 on slate 100, 6px corners · user on #EAF1FD with a 36px Brand avatar · progress line 12.5px with a check.</p>
+    </div>
+    <div class="tile"><span class="cap">Quick replies · inline chips (split view)</span>
+      <div class="tray"><b>Tap an option, or just say it.</b><div class="row"><span class="qr">Looks good, mark complete</span><span class="qr">Why these focus areas?</span></div></div>
+      <div class="comp"><span class="ph">Ask about the feedback or your plan…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb vm"><svg class="i"><use href="#wave"/></svg></span>Voice mode</span></div>
+      <p class="foot">AI-generated · you own the final wording</p>
+      <span class="cap" style="margin-top:14px">Quick replies · list (full chat)</span>
+      <div class="trayl"><b>Tap an option, or just say it.</b>
+        <div class="qrl">Looks good, mark it complete<svg class="i"><use href="#arrow"/></svg></div>
+        <div class="qrl">Why these focus areas?<svg class="i"><use href="#arrow"/></svg></div>
+        <div class="qrl">Change one of the focus areas<svg class="i"><use href="#arrow"/></svg></div></div>
+      <div class="comp"><span class="ph">Ask about your plan…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb vm"><svg class="i"><use href="#wave"/></svg></span>Voice mode</span></div>
+    </div>
+    <div class="tile"><span class="cap">Composer states</span>
+      <div style="display:grid;gap:14px">
+        <div><span class="note">At rest</span><div class="comp" style="margin-top:5px"><span class="ph">Tell me about your work this review period…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb vm"><svg class="i"><use href="#wave"/></svg></span>Voice mode</span></div></div>
+        <div><span class="note">With connectors (self-review)</span><div class="comp" style="margin-top:5px"><span class="plusb"><svg class="i"><use href="#plus"/></svg></span><span class="ph">Tell me about your work…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb vm"><svg class="i"><use href="#wave"/></svg></span>Voice mode</span></div></div>
+        <div><span class="note">Voice live</span><div class="comp" style="margin-top:5px"><span class="ph">Ask about the feedback or your plan…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb end"><svg class="i"><use href="#x"/></svg></span>End voice</span></div></div>
+        <div><span class="note">Website variant (voice live, mic muted control)</span><div class="comp" style="margin-top:5px"><span class="ph">Tell me about your work…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Mute</span><span class="dv"></span><span class="ctl"><span class="cb end"><svg class="i"><use href="#x"/></svg></span>End voice</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="tile"><span class="cap">Connectors menu (opens from “+”)</span>
+      <div class="pop">
+        <div class="hd"><b>Connectors</b><span>Let CraftArc use your data to draft this review</span></div>
+        <div class="cn"><span class="ic"><svg class="i"><use href="#mail"/></svg></span><span><b>Outlook mail</b><span>Connected</span></span><span class="tg"></span></div>
+        <div class="cn"><span class="ic"><svg class="i"><use href="#cal"/></svg></span><span><b>Outlook calendar</b><span>Connected</span></span><span class="tg"></span></div>
+        <div class="cn"><span class="ic"><svg class="i"><use href="#video"/></svg></span><span><b>Microsoft Teams</b><span>Meeting notes and chats</span></span><span class="btn gh sm">Connect</span></div>
+        <div class="mg"><svg class="i"><use href="#gear"/></svg>Manage connectors</div>
+      </div>
+    </div>
+    <div class="tile"><span class="cap">Confirmations</span>
+      <div style="display:grid;gap:14px">
+        <div class="toast"><span class="ic"><svg class="i"><use href="#okc"/></svg></span><span><b>Microsoft Teams connected</b><span>CraftArc can now use your meetings and chats.</span></span><svg class="i" style="width:13px;height:13px;color:var(--s500);margin-left:auto"><use href="#x"/></svg></div>
+        <div class="notice n-ok"><span>Self-evaluation submitted. Contributor interviews are complete. You can still ask about your self-evaluation.</span><svg class="i x"><use href="#x"/></svg></div>
+        <div class="notice n-amb"><svg class="i" style="margin-top:1px"><use href="#micoff"/></svg><span><b>You left the tab, so voice mode stopped.</b> Turn it on again to continue the conversation.</span><svg class="i x" style="color:var(--a700)"><use href="#x"/></svg></div>
+      </div>
+      <p class="spec">Toasts sit top-centre over the header. Notices sit above the composer. Amber notices are for things that stopped, not for errors.</p>
+    </div>
+    <div class="tile"><span class="cap">Delete a turn (PMP2-5796)</span>
+      <div class="chat">
+        <div class="hov"><div class="ub" style="margin-left:auto"><span class="tx">Make focus area 2 about coaching, not delegating.</span><span class="av me">M</span></div><span class="act"><span><svg class="i"><use href="#trash"/></svg>Delete</span></span></div>
+        <div class="ab">Done. Focus area 2 now reads “Coach associates through first drafts of IC memos.”</div>
+        <div class="del"><svg class="i"><use href="#trash"/></svg>1 response deleted · removed from the conversation and the agent's memory</div>
+        <div style="text-align:center"><span class="undo"><span>Your response and the agent's reply were deleted.</span><span>Undo 10s</span></span></div>
+      </div>
+      <p class="spec">Hover a turn for Delete (in the ⋯ menu on touch). The turn and the reply go together; a content-free divider keeps the gap honest.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. VOICE ============ -->
+<style>
+.orb{--d:64px;position:relative;width:var(--d);height:var(--d);border-radius:50%;display:block;background:radial-gradient(circle at 32% 30%,#ffffff 0%,#dfe8fb 16%,#8fb0f0 42%,#3f6fdc 72%,#2c58c9 100%);box-shadow:0 0 0 calc(var(--d)*.07) #e7eefc,inset 0 calc(var(--d)*-.08) calc(var(--d)*.16) rgba(20,50,140,.25)}
+.orb::before{content:"";position:absolute;inset:18% 12% 30% 50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%)}
+.orb.listen::after{content:"";position:absolute;inset:calc(var(--d)*-.07);border-radius:50%;border:2px solid rgba(66,112,240,.35)}
+.orb.think::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.6) 60deg,rgba(255,255,255,0) 120deg)}
+@media (prefers-reduced-motion:no-preference){
+ .orb.speak{animation:talk 1.3s ease-in-out infinite}.orb.listen::after{animation:ring 1.8s ease-out infinite}.orb.think::after{animation:spin 1.2s linear infinite}}
+@keyframes talk{0%,100%{transform:scale(1);box-shadow:0 0 0 calc(var(--d)*.07) #e7eefc,0 0 calc(var(--d)*.3) rgba(66,112,240,.35)}50%{transform:scale(1.05);box-shadow:0 0 0 calc(var(--d)*.1) #e7eefc,0 0 calc(var(--d)*.6) rgba(66,112,240,.5)}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vstate{display:grid;justify-items:center;text-align:center;gap:10px;padding:24px 14px}
+.vstate .stage{height:96px;display:grid;place-items:center}
+.vstate .ml{font-size:13px;color:var(--s600)}
+.vstate p{font-size:12.5px;color:var(--s500)}
+.vinline{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--s600)}
+</style>
+<section class="part" id="voice">
+  <div class="sh"><span class="k">6 · Voice</span><h2>The orb is the agent's live presence</h2><p>Voice mode starts from the composer. While live, the orb sits centred above the composer with its mode under it. The orb never carries text, and it is never shown when voice is off.</p></div>
+  <div class="grid g4">
+    <div class="tile vstate"><div class="stage"><span class="cb vm" style="width:44px;height:44px"><svg class="i"><use href="#wave"/></svg></span></div><span class="ml">Ready</span><p>Voice mode button in the composer, beside Dictate.</p></div>
+    <div class="tile vstate"><div class="stage"><span class="orb listen"></span></div><span class="ml">Listening</span><p>The person is speaking. A soft ring goes out from the orb.</p></div>
+    <div class="tile vstate"><div class="stage"><span class="orb think"></span></div><span class="ml">Checking sources</span><p>A short pause while the agent reads its knowledge base.</p></div>
+    <div class="tile vstate"><div class="stage"><span class="orb speak"></span></div><span class="ml">Speaking</span><p>The orb glows and pulses; its words land as an agent turn.</p></div>
+  </div>
+  <div class="tile" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+    <span class="vinline"><span class="orb speak" style="--d:28px"></span>Speaking</span>
+    <span class="vinline"><span class="orb listen" style="--d:28px"></span>Listening</span>
+    <span class="note">Compact form for small frames (website cards, films): 28px orb with the mode beside it, as in the Define step 3 card.</span>
+  </div>
+</section>
+
+<!-- ============ 7. WORK PANEL ============ -->
+<style>
+.pn{background:#fff;border:1px solid var(--s200);border-radius:12px;overflow:hidden}
+.pnh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--s200)}
+.pnh b{font-size:15px;font-weight:600}.pnh .end{margin-left:auto;display:flex;gap:6px}
+.stabs{display:flex;gap:18px;align-items:center;padding:12px 14px 0;border-bottom:1px solid var(--s200);font-size:13.5px;color:var(--s700)}
+.stabs span{padding-bottom:7px}.stabs .on{color:var(--brand);font-weight:600;box-shadow:inset 0 -2px 0 var(--brand)}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--s500);padding-bottom:7px}
+.live i{width:7px;height:7px;border-radius:50%;background:#00a63e;display:block}
+.brief{margin:12px 14px;border:1px solid var(--bline);border-radius:12px;box-shadow:var(--active);padding:12px 16px}
+.brief .h{display:flex;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--s200)}
+.brief .h b{display:block;font-size:14px;font-weight:600}.brief .h span{font-size:12.5px;color:var(--s500)}
+.brief .h em{margin-left:auto;font-style:normal;font-size:12px;color:var(--s700);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.brief p{font-size:13px;color:var(--s800);padding-top:10px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table.t th{background:var(--s100);color:var(--s600);font-size:12px;font-weight:600;text-transform:uppercase;text-align:left;padding:10px 12px;border-bottom:1px solid var(--s200);white-space:nowrap}
+table.t th svg.i{width:12px;height:12px;vertical-align:-2px;margin-left:4px;color:var(--s400)}
+table.t td{padding:11px 12px;border-bottom:1px solid var(--s200);vertical-align:top;color:var(--s800)}
+table.t tr:last-child td{border-bottom:0}
+table.t.grid td+td,table.t.grid th+th{border-left:1px solid var(--s200)}
+.nm b{display:block;font-weight:600}.nm span{font-size:12px;color:var(--s500)}
+.mut{color:var(--s400)!important}
+.loe{display:grid;gap:6px;margin-top:8px}.loe ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--s700)}
+ul.ppl{margin:0;padding-left:16px}
+.empty{padding:14px 16px;font-size:13px;color:var(--s500)}
+.dlg{background:#fff;border-radius:12px;box-shadow:0 20px 50px rgba(15,23,42,.18);border:1px solid var(--s200);max-width:500px}
+.dlg .h{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--s200)}.dlg .h b{font-size:15px;font-weight:600}.dlg .h svg{margin-left:auto;color:var(--s500)}
+.dlg p{padding:14px 16px 4px;font-size:13.5px;color:var(--s700)}.dlg .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 14px}
+.blur{border-radius:12px;padding:28px 16px;display:grid;place-items:center;background:repeating-linear-gradient(135deg,#eef2f7 0 10px,#f4f7fb 10px 20px)}
+.doc{padding:18px 22px;font-size:13px;color:var(--s800)}
+.doc .eyb{font-size:12px;font-weight:700;letter-spacing:.02em}.doc i{display:block;font-size:11.5px;color:var(--s600);margin-top:2px}
+.doc h4{font-size:22px;font-weight:600;margin:8px 0 6px}
+.doc table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+.doc th{background:var(--primary);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+.doc td{border:1px solid var(--s300);padding:6px 8px;vertical-align:top}
+@media(max-width:700px){.wide{overflow-x:auto}.wide table{min-width:640px}}
+</style>
+<section class="part" id="panel">
+  <div class="sh"><span class="k">7 · Work panel</span><h2>The right side: panels, sub-tabs, briefs and tables</h2><p>Anything the agent drafts lands here. A panel has a title bar with icon actions, optional sub-tabs with a live indicator, a collapsible brief, then the table or document.</p></div>
+  <div class="grid g2">
+    <div class="pn">
+      <div class="pnh"><b>Contributors &amp; coverage</b><span class="end"><span class="ibtn ol"><svg class="i"><use href="#x"/></svg></span></span></div>
+      <div class="stabs"><span class="on">Roster</span><span>Coverage &amp; focus</span></div>
+      <div class="brief"><div class="h"><div><b>Overall brief for interviews</b><span>What the interviews cover, and where the roster has gaps.</span></div><em>Hide brief<svg class="i" style="width:13px;height:13px"><use href="#up"/></svg></em></div>
+        <p>Origination, Investment Judgment and Deal Execution are covered first-hand. Add one person who saw Sarah lead a deal team, and one from a portfolio company she supports.</p></div>
+      <div class="wide" style="margin:0 14px 14px;border:1px solid var(--s200);border-radius:8px;overflow:hidden">
+        <table class="t">
+          <thead><tr><th>Contributor<svg class="i"><use href="#sort"/></svg></th><th>Vantage point<svg class="i"><use href="#info"/></svg></th><th>Tag<svg class="i"><use href="#info"/></svg></th><th>Status<svg class="i"><use href="#info"/></svg></th></tr></thead>
+          <tbody>
+            <tr><td class="nm"><b>Gail Rutherford</b><span>Managing Director</span></td><td>Co-led Meridian with Sarah, sourcing through close.</td><td><span class="tag t-gray">Core</span></td><td><span class="tag t-ok">Approved</span></td></tr>
+            <tr><td class="nm"><b>Josh Weller</b><span>Principal</span></td><td>Sees her judgment at IC; can speak to deal presentations, not to day-to-day work with associates…<br><span class="rm">Read More</span></td><td><span class="tag t-gray">Reliable</span></td><td><span class="tag t-ok">Approved</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin:0 14px 14px;border:1px solid var(--s200);border-radius:12px;box-shadow:var(--active)"><div class="pnh" style="border:0"><div><b style="font-size:14px">Suggested respondents</b><div class="note">No suggestions to review.</div></div><span class="end"><svg class="i"><use href="#up"/></svg></span></div></div>
+    </div>
+    <div class="pn">
+      <div class="pnh"><b>Monitor survey</b><span class="end"><span class="ibtn ol"><svg class="i"><use href="#x"/></svg></span></span></div>
+      <div class="stabs"><span>Roster</span><span class="on">Coverage &amp; focus</span><span class="live"><i></i>Live · flags update as you change the roster</span></div>
+      <div class="wide" style="margin:12px 14px 14px;border:1px solid var(--s200);border-radius:8px;overflow:hidden">
+        <table class="t grid">
+          <thead><tr><th>Competency<svg class="i"><use href="#updown"/></svg></th><th>Contributors<svg class="i"><use href="#info"/></svg></th><th>Emerging themes<svg class="i"><use href="#info"/></svg></th><th>Suggested action<svg class="i"><use href="#info"/></svg></th></tr></thead>
+          <tbody>
+            <tr><td><b>Origination &amp; Relationships</b><div class="loe"><span class="tag t-gray" style="justify-self:start">Lines of enquiry</span><ul><li>Ask for one deal she sourced herself this cycle</li></ul><span class="rm">Read More</span></div></td><td><ul class="ppl"><li>Gail R</li><li>Josh W</li><li>Jean M</li></ul></td><td>Gail and Josh both say Sarah found Meridian through a founder, before any banker was involved.<br><span class="rm">Read More</span></td><td><span class="tag t-ok">No further actions</span></td></tr>
+            <tr><td><b>Portfolio Value Creation</b><div class="loe"><span class="tag t-gray" style="justify-self:start">Lines of enquiry</span><ul><li>Ask where she drove a KPI change</li></ul></div></td><td class="mut">Unassigned</td><td class="mut">Not discussed yet. Priya is the only contributor tagged and hasn't started.</td><td><span class="tag t-req">Action required</span><div style="margin-top:6px;font-size:12.5px;color:var(--s700)">Add one person from a portfolio company she supports.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="tile"><span class="cap">Empty table: title and one line, no header</span>
+      <div class="pn"><div class="pnh" style="border:0;padding-bottom:4px"><b style="font-size:14px">Respondent list</b></div><p class="empty" style="padding-top:0">No respondents yet. Ask the agent to draft a starting list.</p></div>
+    </div>
+    <div class="tile"><span class="cap">Confirmation dialog (page blurs behind)</span>
+      <div class="blur"><div class="dlg"><div class="h"><b>Complete this survey?</b><svg class="i"><use href="#x"/></svg></div><p>All 4 respondents have given feedback. Once you complete it, the survey closes and ARC uses their feedback for Sarah's review.</p><div class="f"><span class="btn gh">Cancel</span><span class="btn pri">Complete</span></div></div></div>
+    </div>
+    <div class="tile"><span class="cap">Document view (the client's own document style)</span>
+      <div class="pn"><div class="pnh"><b>Development plan</b><span class="end"><span class="ibtn ol"><svg class="i"><use href="#code"/></svg></span><span class="ibtn ol"><svg class="i"><use href="#dl"/></svg></span><span class="ibtn ol"><svg class="i"><use href="#x"/></svg></span></span></div>
+        <div class="doc"><span class="eyb">SAMPLE CAPITAL PARTNERS</span><i>Personal &amp; confidential · shared with your evaluator on submit</i><h4>FY27 Development Plan</h4>
+          <table><tr><th>Domain</th><th>Rating</th><th>Focus</th></tr><tr><td><b>Investment Judgment</b></td><td>Proficient</td><td>Write the downside case into every IC memo</td></tr></table></div></div>
+      <p class="spec">Inside the document, the client's template rules (navy table header). The ARC chrome around it does not change.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. SCREENS ============ -->
+<style>
+.fit{width:100%;overflow-x:auto;overflow-y:hidden;border-radius:14px}
+.fit .sizer{position:relative}.fit .sizer>.app{transform-origin:top left;position:absolute;top:0;left:0}
+.fit:not(.scaled) .sizer>.app{position:static}
+.vcap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 10px}.vcap h3{font-size:16px;font-weight:600}
+.smp{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--s500);border:1px solid var(--s300);border-radius:999px;padding:3px 9px;background:#fff}
+.app{width:1200px;background:#fff;border:1px solid var(--s200);border-radius:14px;overflow:hidden;box-shadow:var(--lift);font-size:14px;line-height:1.5;color:var(--s800)}
+.app .bar{border:0;border-bottom:1px solid var(--s200);border-radius:0}
+.app .th{border:0;border-bottom:1px solid var(--s200);border-radius:0}
+.split{display:grid;grid-template-columns:400px minmax(0,1fr);min-height:620px}
+.split .agent{border-right:1px solid var(--s200);display:flex;flex-direction:column;padding:14px 14px 8px}
+.split .agent .chat{flex:1}
+.fullc{width:820px;margin:0 auto;padding:14px 0 10px;display:flex;flex-direction:column;min-height:620px}
+.fullc .chat{flex:1}
+.home{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:640px}
+.home .l{padding:26px 36px}.home .r{border-left:1px solid var(--s200);background:#fff}
+.go{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--bline);box-shadow:var(--active);border-radius:8px;padding:12px 14px;margin-top:10px}
+.go .ic{width:40px;height:40px;border-radius:8px;background:var(--b50);color:var(--brand);display:grid;place-items:center}.go .ic svg.i{width:20px;height:20px}
+.go small{font-size:12.5px;color:var(--s700)}.go b{display:block;font-size:17px;font-weight:600;line-height:1.3}.go p{font-size:13px;color:var(--s700)}
+.acts{margin-top:22px;padding-top:18px;border-top:1px solid var(--s200)}
+.acts .hh{display:flex;align-items:baseline}.acts .hh h4{font-size:18px;font-weight:600}.acts .hh span{margin-left:auto;font-size:12.5px;color:var(--s500)}
+.acard{margin-top:12px;background:#f3f8ff;border:1px solid var(--b100);border-radius:8px;padding:12px 14px}
+.acard>b{font-size:15px;font-weight:600}
+.acard .in{background:#fff;border-radius:6px;padding:4px 14px;margin-top:10px}
+.acard .in div{padding:10px 0;border-bottom:1px solid var(--s200);font-size:13px;color:var(--s700)}.acard .in div:last-child{border-bottom:0}
+.acard .in b{display:block;font-size:14px;color:var(--s800);font-weight:600;margin-bottom:2px}
+.todo-h{padding:22px 20px 14px;background:var(--s50)}.todo-h h4{font-size:18px;font-weight:600}.todo-h p{font-size:13px;color:var(--s700);margin:2px 0 10px}
+.tg-h{background:var(--s100);padding:7px 20px;font-size:13px;font-weight:600;display:flex;gap:12px}.tg-h span{font-weight:400;color:var(--s600)}
+.tdr{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:11px 20px;border-bottom:1px solid var(--s200)}
+.tdr .nm b{font-weight:500;font-size:13px}.tdr .nm span{font-size:11.5px}
+.tdr .tag{justify-self:start}
+.peop{padding:18px 16px}
+.ph-h{display:flex;align-items:flex-start;gap:12px}
+.cyc small{font-size:13px;color:var(--s700)}.cyc .t{display:flex;align-items:center;gap:8px}
+.cyc .t b{font-size:21px;font-weight:600;border-bottom:1.5px dashed var(--s400)}.cyc p{font-size:12.5px;color:var(--s500);margin-top:2px}
+.ptab{margin-top:14px;border:1px solid var(--s200);border-radius:8px;overflow:hidden}
+.ptab .hd{display:grid;grid-template-columns:225px 110px 130px minmax(0,1fr) 70px;background:var(--s100);font-size:11.5px;font-weight:600;color:var(--s600);text-transform:uppercase;align-items:end;padding:10px 14px;border-bottom:1px solid var(--s200)}
+.ptab .hd .tk{text-align:center;display:grid;gap:6px}
+.ptab .hd .tk div{display:grid;grid-template-columns:repeat(5,1fr);text-transform:none;font-weight:500;font-size:11px;color:var(--s700)}
+.ptab .pr{display:grid;grid-template-columns:225px 110px 130px minmax(0,1fr) 70px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--s200);font-size:12.5px}
+.ptab .pr:last-child{border-bottom:0}
+.ptab .who2{display:flex;gap:9px;align-items:center}.ptab .who2 b{display:block;font-size:13px;font-weight:500}.ptab .who2 span{font-size:11px;color:var(--s500)}
+.ptab .jrow .jstep{font-size:0}
+.ptab .kb{justify-self:center}
+</style>
+<section class="part" id="screens">
+  <div class="sh"><span class="k">8 · Screens</span><h2>The parts, assembled the way the app assembles them</h2><p>Four reference canvases at 1200px, scaled to fit. Home and My People are list screens; the task screens come in split view and full chat.</p></div>
+
+  <div class="vcap"><h3>Home · Go to, activity summary, your to-do</h3><span class="smp">Illustrative sample data</span></div>
+  <div class="fit" data-w="1200"><div class="sizer"><div class="app">
+    <div class="bar"><svg class="logo" style="width:100px;height:30px"><use href="#arc-logo"/></svg><span class="vs"></span><span class="ibtn"><svg class="i"><use href="#home"/></svg></span><span class="who"><span class="bel"><svg class="i" style="width:19px;height:19px"><use href="#bell"/></svg></span><span class="av navy">M</span><span class="nm"><b>Morgan Hale</b><span>Principal, New York, USA</span></span><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="home">
+      <div class="l">
+        <h3 style="font-size:26px;font-weight:400">Welcome back, <b style="font-weight:600">Morgan H.</b></h3>
+        <p style="font-size:13px;font-weight:600;margin-top:16px">Go to</p>
+        <div class="go"><span class="ic"><svg class="i"><use href="#users"/></svg></span><div><small>As evaluation coordinator</small><b>My People</b><p>Everyone you evaluate, and where each person is in the annual review.</p></div><span class="btn pri">Open<svg class="i"><use href="#arrow"/></svg></span></div>
+        <div class="go"><span class="ic"><svg class="i"><use href="#listcheck"/></svg></span><div><small>As subject</small><b>My Reviews</b><p>Every annual review you're part of, and what each one is waiting on.</p></div><span class="btn pri">Open<svg class="i"><use href="#arrow"/></svg></span></div>
+        <div class="acts"><div class="hh"><h4>Activity summary since last login</h4><span>Updated 2 h ago</span></div>
+          <div class="acard"><b>Annual 2026 · Summer cycle</b><div class="in">
+            <div><b>Self-review</b><strong style="font-weight:600;color:var(--s800)">5 more people</strong> completed their self-review.</div>
+            <div><b>Contributor interviews</b>All four interviews are in for Sarah Chen and Liam Chen.</div>
+            <div><b>Development plan</b>Plans shared for <strong style="font-weight:600;color:var(--s800)">Julia Williams</strong> and <strong style="font-weight:600;color:var(--s800)">Olivia Martin</strong>.</div>
+          </div></div></div>
+      </div>
+      <div class="r">
+        <div class="todo-h"><h4>Your to-do</h4><p>Steps waiting on you in every role you hold.</p><div class="row" style="gap:6px"><span class="chipf on">Annual 2026 · Summer cycle</span><span class="chipf">Annual 2026 · Summer cycle 2</span></div></div>
+        <div class="tg-h" style="color:var(--r700)">Past due <span>2</span></div>
+        <div class="tdr"><span class="av gray">LC</span><span class="nm"><b>Liam Chen</b><span>As evaluation coordinator</span></span><span class="tag t-task">Development plan</span><span class="tag t-req">Due Nov 3</span><span class="btn gh sm">Open<svg class="i" style="width:13px;height:13px"><use href="#arrow"/></svg></span></div>
+        <div class="tg-h">Due today <span>2</span></div>
+        <div class="tdr"><span class="av gray">MS</span><span class="nm"><b>Mateo Silva</b><span>As evaluation coordinator</span></span><span class="tag t-task">Coordinator feedback</span><span class="tag t-due">Due today</span><span class="btn gh sm">Open<svg class="i" style="width:13px;height:13px"><use href="#arrow"/></svg></span></div>
+        <div class="tdr"><span class="av navy">M</span><span class="nm"><b>Morgan Hale (You)</b><span>As subject</span></span><span class="tag t-task">Self-review</span><span class="tag t-due">Due today</span><span class="btn gh sm">Open<svg class="i" style="width:13px;height:13px"><use href="#arrow"/></svg></span></div>
+        <div class="tg-h">Upcoming deadlines <span>4</span></div>
+        <div class="tdr"><span class="av gray">JW</span><span class="nm"><b>Julia Williams</b><span>As evaluation coordinator</span></span><span class="tag t-task">Contributor interviews</span><span class="tag t-gray">Due in 7 days</span><span class="btn gh sm">Open<svg class="i" style="width:13px;height:13px"><use href="#arrow"/></svg></span></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <div class="vcap"><h3>My People · cycle switcher, key, journey per person</h3><span class="smp">Illustrative sample data</span></div>
+  <div class="fit" data-w="1200"><div class="sizer"><div class="app">
+    <div class="bar"><svg class="logo" style="width:100px;height:30px"><use href="#arc-logo"/></svg><span class="vs"></span><span class="ibtn"><svg class="i"><use href="#home"/></svg></span><span class="crumb"><svg class="i"><use href="#chev"/></svg>My People</span><span class="who"><span class="bel"><svg class="i" style="width:19px;height:19px"><use href="#bell"/></svg></span><span class="av navy">M</span><span class="nm"><b>Morgan Hale</b><span>Principal, New York, USA</span></span><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="peop">
+      <div class="ph-h"><span class="ibtn" style="margin-top:22px"><svg class="i"><use href="#back"/></svg></span>
+        <div class="cyc"><small>My People</small><div class="t"><b>Annual 2026 · Summer cycle</b><svg class="i"><use href="#down"/></svg><span class="tag t-ok t-caps">Active</span></div><p>10 Sep – 10 Nov · 7 days left · 5 people</p></div>
+        <div class="key" style="margin-left:auto;font-size:12.5px;gap:6px 12px"><span style="color:var(--s500)">Key:</span><span><span class="js done" style="width:26px;height:26px"><svg class="i"><use href="#check"/></svg></span>Done</span><span><span class="js read" style="width:26px;height:26px"><svg class="i"><use href="#eye"/></svg></span>Open to read</span><span><span class="js turn" style="width:26px;height:26px"><svg class="i"><use href="#pencil"/></svg></span>Your turn</span><span><span class="js other" style="width:26px;height:26px">EN</span>Another role has it</span><span><span class="js ns" style="width:26px;height:26px"><svg class="i"><use href="#lock"/></svg></span>Not started</span></div>
+      </div>
+      <div class="ptab">
+        <div class="hd"><span>Person</span><span>Review period</span><span>Role</span><span class="tk">Tasks &amp; status<div><span>Launch annual review</span><span>Self evaluation</span><span>Contributor interviews</span><span>Evaluation coordinator review</span><span>Development plan</span></div></span><span style="text-align:center">Actions</span></div>
+        <div class="pr"><span class="who2"><span class="av gray">SC</span><span><b>Sarah Chen</b><span>Annual review: Jul 1 – Dec 31</span></span></span><span>Sep 26 – Nov 26</span><span>Principal</span><span class="jrow"><span class="jstep"><span class="js done"><svg class="i"><use href="#check"/></svg></span></span><span class="jstep"><span class="js turn"><svg class="i"><use href="#pencil"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span></span><span class="ibtn kb" style="background:#fff"><svg class="i"><use href="#kebab"/></svg></span></div>
+        <div class="pr"><span class="who2"><span class="av gray">LC</span><span><b>Liam Chen</b><span>Annual review: Jul 1 – Dec 31</span></span></span><span>Sep 26 – Nov 26</span><span>Managing Director</span><span class="jrow"><span class="jstep"><span class="js done"><svg class="i"><use href="#check"/></svg></span></span><span class="jstep"><span class="js read"><svg class="i"><use href="#eye"/></svg></span></span><span class="jstep"><span class="js turn"><svg class="i"><use href="#pencil"/></svg></span></span><span class="jstep"><span class="js read"><svg class="i"><use href="#eye"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span></span><span class="ibtn kb" style="background:#fff"><svg class="i"><use href="#kebab"/></svg></span></div>
+        <div class="pr"><span class="who2"><span class="av gray">JW</span><span><b>Julia Williams</b><span>Annual review: Jul 1 – Dec 31</span></span></span><span>Sep 26 – Nov 26</span><span>Partner</span><span class="jrow"><span class="jstep"><span class="js done"><svg class="i"><use href="#check"/></svg></span></span><span class="jstep"><span class="js read"><svg class="i"><use href="#eye"/></svg></span></span><span class="jstep"><span class="js read"><svg class="i"><use href="#eye"/></svg></span></span><span class="jstep"><span class="js read"><svg class="i"><use href="#eye"/></svg></span></span><span class="jstep dash"><span class="js other">EN</span></span></span><span class="ibtn kb" style="background:#fff"><svg class="i"><use href="#kebab"/></svg></span></div>
+        <div class="pr"><span class="who2"><span class="av gray">MS</span><span><b>Mateo Silva</b><span>Annual review: Jul 1 – Dec 31</span></span></span><span>Sep 26 – Nov 26</span><span>Principal</span><span class="jrow"><span class="jstep"><span class="js done"><svg class="i"><use href="#check"/></svg></span></span><span class="jstep"><span class="js turn"><svg class="i"><use href="#pencil"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span><span class="jstep dash"><span class="js ns"><svg class="i"><use href="#lock"/></svg></span></span></span><span class="ibtn kb" style="background:#fff"><svg class="i"><use href="#kebab"/></svg></span></div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <div class="vcap"><h3>Split view · Contributor interviews, Coverage &amp; focus</h3><span class="smp">Illustrative sample data</span></div>
+  <div class="fit" data-w="1200"><div class="sizer"><div class="app">
+    <div class="bar"><svg class="logo" style="width:100px;height:30px"><use href="#arc-logo"/></svg><span class="vs"></span><span class="ibtn"><svg class="i"><use href="#home"/></svg></span><span class="crumb"><svg class="i"><use href="#chev"/></svg>My People<svg class="i"><use href="#chev"/></svg>Contributor interviews</span><span class="who"><span class="bel"><svg class="i" style="width:19px;height:19px"><use href="#bell"/></svg></span><span class="av navy">M</span><span class="nm"><b>Morgan Hale</b><span>Principal, New York, USA</span></span><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="th"><span class="ibtn"><svg class="i"><use href="#back"/></svg></span><span class="tt"><b>Contributor interviews</b><span>CraftArc Agent</span></span><span class="dt"><svg class="i"><use href="#file"/></svg>Self-review</span><span class="dt on"><svg class="i"><use href="#file"/></svg>Contributors &amp; coverage</span><span class="end"><span class="tag t-ok">Completed</span></span></div>
+    <div class="split">
+      <div class="agent"><div class="chat">
+        <div class="ab">Sarah's self-evaluation points to Origination and delegation, so coverage there matters most. Shall I create the draft?</div>
+        <div class="ub"><span class="tx">Yes, create the draft.</span><span class="av me">M</span></div>
+        <div class="pl"><svg class="i"><use href="#check"/></svg>Completing the survey</div>
+        <div class="ab"><p>Your draft is ready on the right. I picked four respondents and mapped what each can speak to.</p><p>People Leadership is short: Jean is the only direct report. Is there anyone else who has seen Sarah lead a team this year?</p></div>
+      </div>
+        <div class="comp"><span class="ph">Ask about the brief, contributors or coverage…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb vm"><svg class="i"><use href="#wave"/></svg></span>Voice mode</span></div>
+        <p class="foot">AI-generated · you own the final wording</p></div>
+      <div>
+        <div class="pnh"><b>Monitor survey</b><span class="end"><span class="ibtn ol"><svg class="i"><use href="#x"/></svg></span></span></div>
+        <div class="stabs"><span>Roster</span><span class="on">Coverage &amp; focus</span><span class="live"><i></i>Live · flags update as you change the respondent list</span></div>
+        <div style="margin:12px 14px;border:1px solid var(--s200);border-radius:8px;overflow:hidden">
+          <table class="t grid">
+            <thead><tr><th>Competency<svg class="i"><use href="#updown"/></svg></th><th>Contributors<svg class="i"><use href="#info"/></svg></th><th>Emerging themes<svg class="i"><use href="#info"/></svg></th><th>Stability note<svg class="i"><use href="#info"/></svg></th><th>Suggested action<svg class="i"><use href="#info"/></svg></th></tr></thead>
+            <tbody>
+              <tr><td><b>Origination &amp; Relationships</b><div class="loe"><span class="tag t-gray" style="justify-self:start">Lines of enquiry</span><ul><li>Ask for one deal Sarah sourced herself, first call to IC</li></ul><span class="rm">Read More</span></div></td><td><ul class="ppl"><li>Gail R</li><li>Josh W</li><li>Jean M</li><li>Ernesto A</li></ul></td><td>Gail and Josh both say Sarah found Meridian through a founder relationship, before any banker was involved.<br><span class="rm">Read More</span></td><td>Three accounts agree. Jean's response added a second example.</td><td><span class="tag t-ok">No further actions</span></td></tr>
+              <tr><td><b>Investment Judgment</b><div class="loe"><span class="tag t-gray" style="justify-self:start">Lines of enquiry</span><ul><li>Ask where her view changed an IC outcome</li></ul></div></td><td><ul class="ppl"><li>Gail R</li><li>Josh W</li><li>Jean M</li></ul></td><td>Gail says Sarah's downside case changed the Corvel decision. Josh says the view was already set.<br><span class="rm">Read More</span></td><td>Josh's account contradicts Gail's on Corvel.</td><td><span class="tag t-req">Action required</span><div style="margin-top:6px;font-size:12.5px;color:var(--s700)">Wait for Jean M before writing this up.</div></td></tr>
+              <tr><td><b>Portfolio Value Creation</b><div class="loe"><span class="tag t-gray" style="justify-self:start">Lines of enquiry</span><ul><li>Ask for one company where she drove a KPI change</li></ul></div></td><td class="mut">Unassigned</td><td class="mut">Not discussed yet. Priya is the only contributor tagged and hasn't started.</td><td>Nothing to compare yet.</td><td><span class="tag t-req">Action required</span><div style="margin-top:6px;font-size:12.5px;color:var(--s700)">Add one person from a portfolio company she supports.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <div class="vcap"><h3>Full chat · Development plan, voice live with quick replies</h3><span class="smp">Illustrative sample data</span></div>
+  <div class="fit" data-w="1200"><div class="sizer"><div class="app">
+    <div class="bar"><svg class="logo" style="width:100px;height:30px"><use href="#arc-logo"/></svg><span class="vs"></span><span class="ibtn"><svg class="i"><use href="#home"/></svg></span><span class="crumb"><svg class="i"><use href="#chev"/></svg>My Reviews<svg class="i"><use href="#chev"/></svg>Development plan</span><span class="who"><span class="bel"><svg class="i" style="width:19px;height:19px"><use href="#bell"/></svg></span><span class="av navy">M</span><span class="nm"><b>Morgan Hale</b><span>Principal, New York, USA</span></span><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="th"><span class="ibtn"><svg class="i"><use href="#back"/></svg></span><span class="tt"><b>Development plan</b><span>CraftArc Agent</span></span><span class="dt"><svg class="i"><use href="#file"/></svg>Evaluation coordinator feedback<span class="tag t-gray t-caps">Read only</span></span><span class="dt"><svg class="i"><use href="#file"/></svg>Self-review<span class="tag t-gray t-caps">Read only</span></span><span class="dt"><svg class="i"><use href="#file"/></svg>Development plan</span><span class="end"><span class="tag t-gray t-caps">In progress</span></span></div>
+    <div class="fullc"><div class="chat">
+      <div class="ab">Hi Morgan. Your review discussion was on Oct 28, so one step is left in this cycle: your development plan. Your coordinator feedback and self-review are in the tabs above, read-only.</div>
+      <div class="ub"><span class="tx">Yes.</span><span class="av me">M</span></div>
+      <div class="pl"><svg class="i"><use href="#check"/></svg>Drafting the development plan</div>
+      <div class="ab">Your development plan is now on your screen, focusing on delegating more to associates and writing shorter IC memos. Is there anything you would like to change before you mark the plan complete?</div>
+    </div>
+      <div style="display:grid;justify-items:center;gap:8px;margin:18px 0 14px"><span class="orb listen" style="--d:70px"></span><span style="font-size:13px;color:var(--s600)">Listening</span></div>
+      <div class="tray"><div class="row" style="margin:0;align-items:center"><b style="display:inline">Tap an option, or just say it.</b><span class="qr">Looks good, mark complete</span><span class="qr">Why these focus areas?</span></div></div>
+      <div class="comp"><span class="ph">Ask about the feedback or your plan…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Dictate</span><span class="dv"></span><span class="ctl"><span class="cb end"><svg class="i"><use href="#x"/></svg></span>End voice</span></div>
+      <p class="foot">AI-generated · you own the final wording</p>
+    </div>
+  </div></div></div>
+</section>
+
+<!-- ============ 9. WEBSITE ============ -->
+<style>
+.siteg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;align-items:start;background:#fff;border:1px solid var(--s200);border-radius:14px;padding:26px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:15px;font-weight:600;color:var(--s700)}
+.steps li span{width:28px;height:28px;border-radius:50%;border:1px solid var(--s300);display:grid;place-items:center;font-size:12.5px;flex:none;color:var(--s600);background:#fff}
+.steps li.on{background:#fff;border:1px solid var(--s200);box-shadow:var(--drop);color:var(--s800)}
+.steps li.on span{background:var(--primary);border-color:var(--primary);color:#fff}
+.eyb2{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;color:var(--secondary);letter-spacing:.06em}
+.seg{display:flex;gap:4px;flex:1}.seg i{flex:1;height:4px;border-radius:2px;background:var(--s200)}.seg i.on{background:var(--secondary)}
+.frame{margin-top:10px;background:var(--s50);border:1px solid var(--s200);border-radius:12px;overflow:hidden}
+.frame .fh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--s200)}
+.frame .fh b{font-size:15px;font-weight:600}.frame .fh .smp{font-size:10.5px}
+.mini{margin:14px;background:#fff;border:1px solid var(--s200);border-radius:12px;box-shadow:var(--drop);overflow:hidden}
+.mini .mh{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--s200);font-size:13px}
+.mini .mh b{font-size:14px;font-weight:600}.mini .mh span{color:var(--s500)}.mini .mh em{margin-left:auto;font-style:normal;color:var(--s700)}
+.mini .bd{padding:12px 14px;display:grid;gap:10px}
+.quote{background:#fff;border-radius:6px;border-left:3px solid var(--secondary);padding:8px 12px;font-size:13px;color:var(--s800);margin-top:8px}
+.quote small{display:block;font-size:11.5px;color:var(--brand);margin-top:4px}
+.sitecopy{margin-top:12px;font-size:14.5px;color:var(--s700)}
+@media(max-width:860px){.siteg{grid-template-columns:minmax(0,1fr)}}
+.tpl{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.tpl .tile b{display:block;font-size:14px;font-weight:600}
+.tpl .tile p{font-size:13px;color:var(--s600);margin-top:3px}
+.applied{margin-top:16px}.applied>b{display:block;font-size:15px;font-weight:600}.applied>p{font-size:13px;color:var(--s600);margin-top:3px}
+.applied ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;color:var(--s700)}
+.applied code{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--s100);border-radius:4px;padding:2px 5px;color:var(--s700)}
+@media(max-width:860px){.tpl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="part" id="site">
+  <div class="sh"><span class="k">9 · Website</span><h2>Product moments on the website use these exact parts</h2><p>Each “How it works” step shows one moment, cropped from a real screen and made smaller. Below is Define step 3 rebuilt from the live parts: the self-review header, an agent turn quoting the knowledge base, the compact orb, and the voice-live composer.</p></div>
+  <div class="siteg">
+    <ol class="steps">
+      <li><span>1</span>Start from a proven leadership framework.</li>
+      <li><span>2</span>Make the framework your own.</li>
+      <li class="on"><span>3</span>Capture the thinking behind the standard, not just the words.</li>
+      <li><span>4</span>Give everyone the same message, in their own language.</li>
+      <li><span>5</span>Close the learning loop.</li>
+      <li><span>6</span>Roll out every change with far less effort.</li>
+    </ol>
+    <div>
+      <div class="eyb2">DEFINE · STEP 3 OF 6<span class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
+      <div class="frame">
+        <div class="fh"><b>Capture the thinking behind the standard, not just the words</b><span class="smp">Illustrative Sample Data</span></div>
+        <div class="mini">
+          <div class="mh"><b>Self-review</b><span>CraftArc Agent</span><em>Alex Kim · Managing Director</em></div>
+          <div class="bd">
+            <div class="ab" style="font-size:13.5px">From the knowledge base, two references:
+              <div class="quote">“If the price only works on the base case, we have not underwritten it. The deal has to hold if the plan slips a year.”<small>Approved leadership discussion · 12 Mar 2026</small></div>
+              <div class="quote">“Distinctive means colleagues have seen the person change a price, a structure or a decision because of their own downside analysis.”<small>HR policy · Ratings handbook, section 2</small></div>
+            </div>
+            <div style="display:flex;justify-content:center"><span class="vinline"><span class="orb speak" style="--d:28px"></span>Speaking</span></div>
+            <div class="comp"><span class="ph">Tell me about your work this review period…</span><span class="ctl"><span class="cb dic"><svg class="i"><use href="#mic"/></svg></span>Mute</span><span class="dv"></span><span class="ctl"><span class="cb end"><svg class="i"><use href="#x"/></svg></span>End voice</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="sitecopy">Caption text under each frame is the approved website copy, word for word.</p>
+    </div>
+  </div>
+  <div class="tpl">
+    <div class="tile"><b>Frame rules</b><p>Gray frame, white title bar with the step title and the “Illustrative sample data” tag, one mini-app card inside with the Drop Shadow. One moment per frame.</p></div>
+    <div class="tile"><b>What scales down</b><p>Top bar is dropped; the task header shrinks to title, agent name and person. Bubbles go to 13.5px. Orb uses the 28px compact form.</p></div>
+    <div class="tile"><b>Carried over from Draft 3</b><p>The rating scale (triangle, diamond, flag, dashed gap) and the Plan charts stay as drawn in Draft 3 until they ship in the app.</p></div>
+  </div>
+  <div class="tile applied">
+    <b>On the website today (issue 024, 5 Dec 2026)</b>
+    <p>All 21 “How it works” step images and the hero poster now use the parts on this page. The code lives in <code>website/src/components/kit</code>.</p>
+    <ul>
+      <li>Each image is one mini-app card in a gray frame, under a white title bar with the step title and the “Illustrative Sample Data” tag.</li>
+      <li>The top bar is dropped. The task header shows the title, “CraftArc Agent” (or the person's role line) and the person. Doc tabs and the header status tag go with it. One setting, <code>SITE_FRAME</code> in <code>AppShell.tsx</code>, brings back the full app frame with the ARC wordmark.</li>
+      <li>Bubbles are 11px in the 600px step frame, the same share of the card as 13.5px here. The person's turn is light blue with their avatar.</li>
+      <li>Status tags have 4px corners. Green for Covered and Resolved, red for Action required, amber for Probe, blue for Suggested and On track, gray for Draft.</li>
+      <li>The composer has Dictate and Voice mode, and “+” where connectors apply. While voice is live, the compact orb and its mode sit above it, with Mute and End voice (open point 6).</li>
+      <li>Assess step 1 opens the connectors menu (Outlook mail, Outlook calendar, Microsoft Teams) and shows the “Outlook connected” toast. Quick replies appear in Assess steps 1 and 2, Plan step 4 and Grow step 4.</li>
+      <li>My Reviews, My People and Grow step 3 use the five-state journey key. The connector is dashed into a step nobody has started, or one another role holds.</li>
+      <li>Work panel tables have the slate 100 uppercase header, with sort and info icons in Assess step 2.</li>
+      <li>The hero poster is the still of Assess step 1.</li>
+      <li>Around the images the website keeps its own look: Space Grotesk headings, navy, brand blue and orange. Inside the images, Inter and the app's tokens.</li>
+      <li>Not on the website: turn delete and undo, the Home screen and the co-brand strip. No step shows those moments.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 10. OPEN POINTS ============ -->
+<style>
+.op{display:grid;gap:10px;counter-reset:d;margin:0;padding:0}
+.op li{list-style:none;background:#fff;border:1px solid var(--s200);border-radius:12px;padding:14px 16px 14px 52px;position:relative;counter-increment:d}
+.op li::before{content:counter(d);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--a100);color:var(--a700);font-weight:700;font-size:12.5px;display:grid;place-items:center}
+.op b{display:block;font-size:15px}.op p{color:var(--s700);font-size:14px;margin-top:3px}
+.op .who3{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--brand)}
+</style>
+<section class="part" id="open">
+  <div class="sh"><span class="k">10 · Open points</span><h2>Six inconsistencies found in the Figma screens</h2><p>This board picks one answer for each so it reads consistently. Each needs a yes or a different call before build.</p></div>
+  <ol class="op">
+    <li><b>Status casing</b><p>“IN PROGRESS” in caps on task headers, “In Progress” on the respondent list, “Completed” in sentence case. Board uses sentence case for outcome tags and caps only for In progress, Active and Read only.</p><span class="who3">Dash · copy</span></li>
+    <li><b>“Lines of enquiry” or “LINES OF INQUIRY”</b><p>Both spellings appear. Board uses “Lines of enquiry”, sentence case.</p><span class="who3">Dash · copy</span></li>
+    <li><b>“Due in 7 Days”</b><p>Capital D in Figma. Board uses “Due in 7 days”.</p><span class="who3">Dash · copy</span></li>
+    <li><b>Old header labels on some frames</b><p>A few survey frames still say “SURVEY DESIGN · AI EXECUTIVE COACH” and “Respondents &amp; coverage”. The newer frames say “Contributor interviews · CraftArc Agent” and “Contributors &amp; coverage”. Board uses the newer set.</p><span class="who3">Parth · Figma clean-up</span></li>
+    <li><b>Two composer heights</b><p>The early survey frame has a pill-shaped composer with no Dictate or Voice mode labels. All later frames use the labelled composer. Board uses the labelled one only.</p><span class="who3">Parth · Figma clean-up</span></li>
+    <li><b>Mute on the website</b><p>The website card shows Mute and End voice; the app shows Dictate and End voice while live. Keep Mute for the site only, or match the app? The website keeps Mute until this is decided.</p><span class="who3">Jason · decision</span></li>
+  </ol>
+</section>
+</div>
+
+<script>
+{
+  const fitAll=()=>{document.querySelectorAll('.fit').forEach(f=>{const sizer=f.querySelector('.sizer'),inner=sizer&&sizer.firstElementChild;if(!inner)return;const W=Number(f.dataset.w)||1200;const s=Math.max(.6,Math.min(1.05,f.clientWidth/W));inner.style.transform='scale('+s+')';sizer.style.width=Math.floor(W*s)+'px';sizer.style.height=Math.ceil(inner.offsetHeight*s)+'px';f.classList.add('scaled')})};
+  fitAll();addEventListener('resize',fitAll);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+  if('ResizeObserver' in window){let lastW=0;const fitRO=new ResizeObserver(()=>{const w=document.querySelector('.page').clientWidth;if(w!==lastW){lastW=w;fitAll()}});fitRO.observe(document.querySelector('.page'))}
+}
+</script>
+</body>
+</html>

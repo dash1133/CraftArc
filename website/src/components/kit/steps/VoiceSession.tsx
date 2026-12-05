@@ -1,6 +1,7 @@
-// A live voice session in the CraftArc app's style (Dash's self-review screen, 30 Nov 2026): a full-width conversation,
-// the agent in gray, the person in light blue with their avatar and "✓ Listening" under each reply, the voice orb with
-// its mode, and the live composer (Mute, End voice). Used by the simulated step images.
+// A live voice session in the CraftArc app's style (Dash's self-review screen, 30 Nov 2026), as in the website card of the
+// ARC Visual System, Draft 4, section 9: the header shrinks to the title, the agent's name and the person; the agent in
+// slate 100, the person in light blue with their avatar and "✓ Listening" under each reply; the compact orb with its mode
+// beside it, above the live composer (Mute, End voice). Used by the simulated step images.
 import type { ReactNode } from "react";
 import { VoiceOrb, VoiceComposer, type OrbState } from "../parts";
 
@@ -16,7 +17,7 @@ export function VoiceSession({ task = "Self-review", who, lang, orb, placeholder
       </div>
       <div className="ck-convo" style={{ padding: "8px 12px 4px" }}>{children}</div>
       <div style={{ display: "grid", justifyItems: "center", gap: 5, padding: "3px 12px 8px" }}>
-        <VoiceOrb state={orb} size={22} label inline />
+        <VoiceOrb state={orb} size={24} label inline />
         <div style={{ width: "100%" }}><VoiceComposer compact placeholder={placeholder} /></div>
       </div>
     </div>

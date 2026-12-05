@@ -311,7 +311,7 @@ export function GrowStep4() {
           <AppShell crumbs={["Leadership insights", "Development paths"]} user={HALE} title="Development paths" tight
             tabs={[{ label: "First-time managers", on: true }, { label: "Local leaders into global roles" }]}>
             <div style={split()}>
-              <AgentPane placeholder="Ask anything…">
+              <AgentPane placeholder="Ask anything…" replies={t >= G4[0] + G4[1] + 700 && t < G4[0] + G4[1] + 2400 ? ["Send to Mia and her evaluator", "Edit the path first"] : undefined} picked={t >= G4[0] + G4[1] + 1900 ? 0 : undefined}>
                 <YouSay mode="Text">We want to speed up our first-time managers. What helps them grow?</YouSay>
                 {t >= 900 && <DoneNote>Read research on developing first-time managers</DoneNote>}
                 {t >= 1400 && <DoneNote>Read 3 cycles of your results · 18 managers</DoneNote>}

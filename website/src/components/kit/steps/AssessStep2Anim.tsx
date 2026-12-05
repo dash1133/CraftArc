@@ -16,7 +16,7 @@ const ROSTER = [
   { n: "Lena Ortiz", r: "Principal", v: "Harbor deal team", s: "Accepted", k: "done" as const },
   { n: "Sam Patel", r: "MD", v: "Harbor, first 100 days", s: "Accepted", k: "done" as const },
   { n: "Tom Reyes", r: "VP Finance", v: "Saw only the closing", s: "Not accepted", k: "cancelled" as const },
-  { n: "Ravi Menon", r: "MD", v: "Banker meetings", s: "Suggested", k: "progress" as const },
+  { n: "Ravi Menon", r: "MD", v: "Banker meetings", s: "Suggested", k: "task" as const },
 ];
 const COVERAGE = [
   { c: "Investment Judgment", who: "Lena Ortiz, Sam Patel", s: "Covered", k: "covered" as const },
@@ -53,7 +53,7 @@ export function AssessStep2() {
               </AgentPane>
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "180px minmax(0,1fr)", gridTemplateRows: "minmax(0,1fr)", height: "100%" }}>
-                <AgentPane placeholder="Ask about the brief…">
+                <AgentPane placeholder="Ask about the brief…" replies={scene === 1 && local >= 3400 ? ["Add Ravi", "Keep the list"] : undefined} picked={scene === 1 && local >= 5200 ? 0 : undefined}>
                   {scene === 1 && <Bubble>Here are Jordan&rsquo;s nominations. I checked who saw which work first-hand.</Bubble>}
                   {scene === 1 && local >= 2600 && <Bubble>Tom saw only the closing, so I left him out. Ravi ran the banker meetings. Add him?</Bubble>}
                   {scene === 2 && <Bubble>Origination has no contributor yet, and People Leadership has one view.</Bubble>}
@@ -68,7 +68,7 @@ export function AssessStep2() {
                   </div>
                   <div className="ck-m-panel-b">
                     {scene === 1 ? (
-                      <MiniTable cols={[["Contributor", "1.1fr"], ["Vantage point", "1.5fr"], ["Status", "auto"]]}>
+                      <MiniTable cols={[["Contributor", "1.1fr", "sort"], ["Vantage point", "1.5fr", "info"], ["Status", "auto"]]}>
                         {ROSTER.map((r, i) => (
                           <div key={r.n} style={{ display: "contents" }}>
                             <div className="ck-m-td ck-fade-in" style={{ animationDelay: `${i * 0.2}s` }}><b>{r.n}</b>{r.r}</div>
@@ -78,7 +78,7 @@ export function AssessStep2() {
                         ))}
                       </MiniTable>
                     ) : (
-                      <MiniTable cols={[["Competency", "1.25fr"], ["Contributors", "1fr"], ["Suggested action", "1.3fr"]]}>
+                      <MiniTable cols={[["Competency", "1.25fr", "sort"], ["Contributors", "1fr", "info"], ["Suggested action", "1.3fr", "info"]]}>
                         {COVERAGE.map((r, i) => (
                           <div key={r.c} style={{ display: "contents" }}>
                             <div className="ck-m-td ck-fade-in" style={{ animationDelay: `${i * 0.2}s` }}><b>{r.c}</b></div>

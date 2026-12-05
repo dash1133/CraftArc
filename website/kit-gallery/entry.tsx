@@ -17,9 +17,9 @@ function Gallery() {
   return (
     <main className="g-page">
       <header className="g-head">
-        <span className="g-stamp">All 21 images · for your review · {new Date(2026, 10, 29).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</span>
+        <span className="g-stamp">All 21 images · ARC Visual System, Draft 4 · {new Date(2026, 11, 5).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</span>
         <h1>How it works · step images</h1>
-        <p>Each image sits beside its step, at the size it will have on the website (about 550 pixels wide). Every name and number inside the images is sample data. The step text is your final copy, unchanged.</p>
+        <p>Each image sits beside its step, at the size it has on the website (about 550 pixels wide). Since 5 Dec 2026 they use the parts of the ARC Visual System, Draft 4, and its website frame. Every name and number inside the images is sample data. The step text is your final copy, unchanged.</p>
       </header>
       {BATCHES.map(({ part, steps }) => {
         const howPart = HOW.parts.find((p) => p.name === part)!;
