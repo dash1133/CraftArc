@@ -41,8 +41,12 @@ export type ImageSlotEntry = {
   brief: string;
   src?: string;
   alt?: string;
-  /** "kit": the slot shows its live product view from the visual kit (src/components/visuals/StepVisual.tsx). */
-  visual?: "kit";
+  /** "kit": the slot shows its live product view from the visual kit (src/components/visuals/StepVisual.tsx).
+   *  "film": the slot plays its product film (src/components/visuals/StepFilm.tsx), the standard frame with camera
+   *  and the CraftArc Agent's voice (ARC Visual System, Draft 5, section 10). */
+  visual?: "kit" | "film";
+  /** For "film": the video, its poster and its captions, rendered by scripts/film/render.mjs into public/films/. */
+  film?: { src: string; poster: string; captions: string };
 };
 
 export const IMAGE_SLOTS = [
@@ -58,7 +62,7 @@ export const IMAGE_SLOTS = [
   { id: "how-define-6", section: "How it works", part: "Define", step: 6, aspect: "16/10", brief: "Define step 6: a framework change carried into every conversation, with no guides rewritten", visual: "kit", alt: "Sample screens: an approved update to the framework flows into the agent's prompts and into every conversation." },
 
   // ---------------------------------------------------------------- How it works: Assess (7 steps)
-  { id: "how-assess-1", section: "How it works", part: "Assess", step: 1, aspect: "16/10", brief: "Assess step 1: a self-assessment conversation with the CraftArc Agent, with the year's work pulled together from emails and conversations", visual: "kit", alt: "Sample screens: in a self-assessment, the person connects Outlook, and the CraftArc Agent tells the story of the year, with its sources." },
+  { id: "how-assess-1", section: "How it works", part: "Assess", step: 1, aspect: "16/9", brief: "Assess step 1: a self-assessment conversation with the CraftArc Agent, with the year's work pulled together from emails and conversations", visual: "film", film: { src: "/films/assess-1.mp4", poster: "/films/assess-1.jpg", captions: "/films/assess-1.vtt" }, alt: "Sample film: the person connects Outlook and turns on Voice mode, and the CraftArc Agent tells the story of their year, with sources." },
   { id: "how-assess-2", section: "How it works", part: "Assess", step: 2, aspect: "16/10", brief: "Assess step 2: the evaluator and the CraftArc Agent shaping the questions and choosing who takes part", visual: "kit", alt: "Sample screens: the evaluator and the CraftArc Agent shape the questions, choose the contributors and check coverage." },
   { id: "how-assess-3", section: "How it works", part: "Assess", step: 3, aspect: "16/10", brief: "Assess step 3: evidence tagged first-hand, heard from others, or opinion", visual: "kit", alt: "Sample screens: a contributor interview with each fact tagged, then the interview file the agent writes for the evaluator." },
   { id: "how-assess-4", section: "How it works", part: "Assess", step: 4, aspect: "16/10", brief: "Assess step 4: dozens of inputs reconciled into one coherent draft in the evaluator's voice", visual: "kit", alt: "Sample screens: the CraftArc Agent reads every input, then drafts the full Executive Committee writeup." },

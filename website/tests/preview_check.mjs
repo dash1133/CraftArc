@@ -17,11 +17,29 @@ const fragment = fs.readFileSync(FILE, "utf8");
 const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>${fragment}</body></html>`;
-const CSP = "default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; connect-src 'self'";
+// media-src 'self' stands for the artifact's own published files: the step films (issue 026) are published beside the
+// page at films/<name>, and only those may load from this origin.
+const CSP = "default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; media-src 'self'; connect-src 'self'";
+const FILMS = path.join(SITE, "public", "films");
 const server = http.createServer((req, res) => {
-  if (req.url.split("?")[0] === "/artifact/preview/index.html") {
+  const u = req.url.split("?")[0];
+  if (u === "/artifact/preview/index.html") {
     res.writeHead(200, { "Content-Type": "text/html", "Content-Security-Policy": CSP });
     return res.end(page);
+  }
+  const film = /^\/artifact\/preview\/films\/([\w-]+\.(mp4|vtt))$/.exec(u);
+  if (film && fs.existsSync(path.join(FILMS, film[1]))) {
+    const f = path.join(FILMS, film[1]);
+    const size = fs.statSync(f).size;
+    const type = film[2] === "mp4" ? "video/mp4" : "text/vtt";
+    const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || "");
+    if (m) {
+      const a = Number(m[1]), b = m[2] ? Number(m[2]) : size - 1;
+      res.writeHead(206, { "Content-Type": type, "Content-Range": `bytes ${a}-${b}/${size}`, "Accept-Ranges": "bytes", "Content-Length": b - a + 1 });
+      return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+    }
+    res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Length": size });
+    return fs.createReadStream(f).pipe(res);
   }
   res.writeHead(404); res.end();
 });
@@ -42,7 +60,8 @@ async function open(viewport = { width: 1440, height: 900 }) {
   const errors = [], requests = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  p.on("request", (r) => { if (!r.url().startsWith("data:") && r.url() !== URL_) requests.push(r.url()); });
+  const own = URL_.replace("index.html", "films/");
+  p.on("request", (r) => { if (!r.url().startsWith("data:") && r.url() !== URL_ && !r.url().startsWith(own)) requests.push(r.url()); });
   await p.goto(URL_, { waitUntil: "load" });
   await p.waitForSelector("#main > section");
   await p.waitForTimeout(400);
@@ -112,6 +131,25 @@ await test("everything works: video lightbox, use-case tabs and their slider, Ho
   assert(await p.locator("#bf-name-err").isVisible() && await p.locator("#bf-timeline-err").isVisible(), "form validation");
   assert(errors.length === 0, `console errors: ${errors.join(" | ")}`);
   await p.screenshot({ path: path.join(SITE, "preview", "dist", "preview-form.png") });
+  await ctx.close();
+});
+
+await test("the Assess step 1 film: embedded poster, plays muted from the page's own files, sound button", async () => {
+  const { ctx, p, errors } = await open();
+  await p.click('#how [role="tab"][data-part-link="Assess"]');
+  await p.waitForTimeout(300);
+  await p.locator("#how-assess-1-panel [data-film-video]").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(2500);
+  const v = await p.evaluate(() => { const el = document.querySelector("#how-assess-1-panel [data-film-video]"); return el && { poster: el.poster.slice(0, 22), src: el.currentSrc, paused: el.paused, muted: el.muted, t: el.currentTime }; });
+  assert(v, "the film is in the Assess step 1 panel");
+  assert(v.poster === "data:image/jpeg;base64", `the poster is embedded (${v.poster})`);
+  assert(v.src.endsWith("/artifact/preview/films/assess-1.mp4"), `the video is the page's own file (${v.src})`);
+  assert(!v.paused && v.muted && v.t > 0.5, `it plays muted while on screen (${JSON.stringify(v)})`);
+  await p.click("#how-assess-1-panel [data-film-sound]");
+  await p.waitForTimeout(600);
+  const s = await p.evaluate(() => { const el = document.querySelector("#how-assess-1-panel [data-film-video]"); return { muted: el.muted, loop: el.loop, paused: el.paused }; });
+  assert(!s.muted && !s.loop && !s.paused, `the sound button plays it with sound (${JSON.stringify(s)})`);
+  assert(errors.length === 0, `console errors: ${errors.join(" | ")}`);
   await ctx.close();
 });
 

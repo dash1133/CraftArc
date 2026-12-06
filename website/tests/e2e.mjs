@@ -18,7 +18,7 @@ if (!fs.existsSync(path.join(ROOT, "index.html"))) { console.error("No build fou
 // ---------------------------------------------------------------- server
 const leads = [];
 let failNext = 0;
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".json": "application/json", ".mp4": "video/mp4", ".vtt": "text/vtt", ".jpg": "image/jpeg" };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/api/lead") {
@@ -35,7 +35,16 @@ const server = http.createServer((req, res) => {
   }
   const file = path.join(ROOT, decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname));
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+  const type = TYPES[path.extname(file)] || "application/octet-stream";
+  // Byte ranges, as Vercel serves them, so the step films can seek and loop.
+  const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range || "");
+  if (range) {
+    const size = fs.statSync(file).size;
+    const a = Number(range[1]), b = range[2] ? Number(range[2]) : size - 1;
+    res.writeHead(206, { "Content-Type": type, "Content-Range": `bytes ${a}-${b}/${size}`, "Accept-Ranges": "bytes", "Content-Length": b - a + 1 });
+    return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+  }
+  res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes" });
   fs.createReadStream(file).pipe(res);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -225,7 +234,7 @@ await test("hero video slot: 16:9 poster of the Self-assessment screen (sample d
   eq(await slot.getAttribute("data-sample"), "", "the poster is a sample product view");
   eq(await slot.locator(".ck-step-sample").textContent(), "Illustrative Sample Data", "with the sample-data badge");
   eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Placeholder: the 60-second film plays here when it is ready", "the film itself is still a placeholder");
-  eq(await page.locator("#video img, main video").count(), 0, "no image or video file until they are supplied");
+  eq(await page.locator("#video img, #video video, #story video").count(), 0, "no image or video file in the hero until the film is supplied");
   assert(await page.locator('[data-cta="watch-pill"]').isVisible(), "play button visible");
   eq(await page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "play button label");
   await page.click('#top [data-cta="watch"]');
@@ -902,16 +911,22 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
   eq(await page.locator('#video [data-slot="hero-video"][data-sample] .ck-canvas[role="img"]').count(), 1, "the hero poster is a labelled sample view");
   // Issue 021: each step slot shows its product view from the visual kit, marked as sample data, with a label for
   // screen readers (the registry's alt) and the "Illustrative Sample Data" badge in its title bar.
+  // Issue 026: Assess step 1 is a product film instead, labelled on the video ("Sample film: ").
   const steps = await page.$$eval('#how [data-slot^="how-"]', (els) => els.map((e) => {
     const canvas = e.querySelector(".ck-canvas");
-    return { id: e.dataset.slot, sample: e.hasAttribute("data-sample"), placeholder: e.hasAttribute("data-placeholder"), role: canvas && canvas.getAttribute("role"),
-      label: canvas ? canvas.getAttribute("aria-label") : "", badge: (e.querySelector(".ck-step-sample") || {}).textContent || "", title: (e.querySelector(".ck-step-head b") || {}).textContent || "" };
+    const video = e.querySelector("video[data-film-video]");
+    const labelled = video || canvas;
+    return { id: e.dataset.slot, film: !!video, sample: e.hasAttribute("data-sample"), placeholder: e.hasAttribute("data-placeholder"), role: canvas && canvas.getAttribute("role"),
+      label: labelled ? labelled.getAttribute("aria-label") : "", badge: (e.querySelector(".ck-step-sample") || {}).textContent || "", title: (e.querySelector(".ck-step-head b") || {}).textContent || "" };
   }));
   eq(steps.length, 21, "21 step slots");
+  eq(steps.filter((s) => s.film).map((s) => s.id).join(","), "how-assess-1", "one step is a film: the Assess step 1 pilot");
   for (const s of steps) {
     assert(s.sample && !s.placeholder, `${s.id}: a sample-data view, not a placeholder`);
-    assert(s.role === "img" && s.label.startsWith("Sample screens: "), `${s.id}: labelled for screen readers (${s.label})`);
+    if (s.film) assert(s.label.startsWith("Sample film: "), `${s.id}: the film is labelled for screen readers (${s.label})`);
+    else assert(s.role === "img" && s.label.startsWith("Sample screens: "), `${s.id}: labelled for screen readers (${s.label})`);
     eq(s.badge, "Illustrative Sample Data", `${s.id}: the sample-data badge`);
+    assert(s.title.length > 3, `${s.id}: the step's title bar`);
     assert(REGISTRY.includes(s.label), `${s.id}: its label is the registry's alt`);
   }
   // The shown view is scaled to the slot's width, and the badge is visible.
@@ -923,6 +938,97 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
   });
   assert(Math.abs(fit.slotW - fit.innerW) < 2, `the view fills the slot's width (${fit.innerW} of ${fit.slotW})`);
   assert(fit.badgeW > 20, "the badge shows");
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------- the Assess step 1 film (Dash, 6 Dec 2026, issue 026)
+const FILM = '#how-assess-1-panel [data-film-video]';
+const filmState = (page) => page.$eval(FILM, (v) => ({ paused: v.paused, muted: v.muted, loop: v.loop, t: v.currentTime, sound: v.dataset.sound,
+  button: document.querySelector("#how-assess-1-panel [data-film-sound]").textContent.trim() }));
+async function showFilm(page) {
+  await page.click('#how [role="tab"][data-part-link="Assess"]');
+  await page.locator(FILM).scrollIntoViewIfNeeded();
+}
+
+await test("Assess step 1 film: the standard frame at 16:9 with its title bar, poster, captions and files; a muted loop while on screen", async () => {
+  const { ctx, page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
+  for (const f of ["/films/assess-1.mp4", "/films/assess-1.jpg", "/films/assess-1.vtt"]) {
+    eq((await page.request.get(`${BASE}${f}`)).status(), 200, `${f} is served`);
+  }
+  const vtt = await (await page.request.get(`${BASE}/films/assess-1.vtt`)).text();
+  assert(vtt.startsWith("WEBVTT") && (vtt.match(/CraftArc Agent: /g) || []).length === 3, "captions for the agent's three lines");
+  await showFilm(page);
+  const box = await page.$eval(FILM, (v) => {
+    const r = v.getBoundingClientRect();
+    const fig = v.closest("[data-slot]");
+    return { ratio: r.width / r.height, poster: v.getAttribute("poster"), src: v.querySelector("source").getAttribute("src"), track: v.querySelector('track[kind="captions"]').getAttribute("src"),
+      playsinline: v.hasAttribute("playsinline"), sample: fig.hasAttribute("data-sample"), film: fig.hasAttribute("data-film"), title: fig.querySelector(".ck-step-head b").textContent };
+  });
+  assert(Math.abs(box.ratio - 16 / 9) < 0.01, `the video is 16:9 (${box.ratio.toFixed(3)})`);
+  eq(box.poster, "/films/assess-1.jpg", "poster");
+  eq(box.src, "/films/assess-1.mp4", "video");
+  eq(box.track, "/films/assess-1.vtt", "captions track");
+  assert(box.playsinline && box.sample && box.film, "plays inline, in a data-sample slot marked as a film");
+  eq(box.title, "Self-assessment", "the step's title bar, as on the other step images");
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.8; }, FILM, { timeout: 8000 });
+  const st = await filmState(page);
+  assert(st.muted && st.loop && st.sound === "off", `a muted loop (${JSON.stringify(st)})`);
+  eq(st.button, "Play with sound", "the sound button");
+  // Out of view, it pauses.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction((sel) => document.querySelector(sel).paused, FILM, { timeout: 3000 });
+  assert(errors.length === 0, `no console errors (${errors.join(" | ")})`);
+  await ctx.close();
+});
+
+await test("Assess step 1 film: the sound button starts it from the beginning with the agent's voice, Sound off and the end return to the muted loop", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  await showFilm(page);
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return !v.paused && v.currentTime > 2; }, FILM, { timeout: 10000 });
+  await page.click("#how-assess-1-panel [data-film-sound]");
+  await page.waitForTimeout(400);
+  let st = await filmState(page);
+  assert(!st.muted && !st.loop && !st.paused && st.t < 1.5, `from the start, with sound, played once (${JSON.stringify(st)})`);
+  eq(st.button, "Sound off", "the button turns the sound off");
+  await page.click("#how-assess-1-panel [data-film-sound]");
+  await page.waitForTimeout(300);
+  st = await filmState(page);
+  assert(st.muted && st.loop && !st.paused, `Sound off: back to the muted loop (${JSON.stringify(st)})`);
+  // At the end of a play with sound it goes back to the muted loop.
+  await page.click("#how-assess-1-panel [data-film-sound]");
+  await page.waitForTimeout(300);
+  await page.$eval(FILM, (v) => { v.currentTime = v.duration - 0.4; });
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v.muted && v.loop && !v.paused; }, FILM, { timeout: 5000 });
+  eq((await filmState(page)).button, "Play with sound", "after the end, the button offers sound again");
+  await ctx.close();
+});
+
+await test("Assess step 1 film: with reduced motion it shows the poster and waits for the sound button", async () => {
+  const { ctx, page } = await openPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+  await showFilm(page);
+  await page.waitForTimeout(1500);
+  let st = await filmState(page);
+  assert(st.paused && st.t === 0, `no autoplay (${JSON.stringify(st)})`);
+  await page.click("#how-assess-1-panel [data-film-sound]");
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return !v.paused && !v.muted; }, FILM, { timeout: 5000 });
+  await page.click("#how-assess-1-panel [data-film-sound]");
+  await page.waitForTimeout(300);
+  st = await filmState(page);
+  assert(st.paused && st.muted, `Sound off returns to the poster (${JSON.stringify(st)})`);
+  await ctx.close();
+});
+
+await test("Assess step 1 film on a phone: the frame keeps 520px and scrolls sideways, the sound button is in view", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
+  await showFilm(page);
+  const r = await page.evaluate(() => {
+    const v = document.querySelector("#how-assess-1-panel [data-film-video]").getBoundingClientRect();
+    const b = document.querySelector("#how-assess-1-panel [data-film-sound]").getBoundingClientRect();
+    return { w: v.width, bRight: b.right, vw: innerWidth, sideways: document.documentElement.scrollWidth - innerWidth };
+  });
+  assert(Math.abs(r.w - 520) < 2, `520px wide (${r.w})`);
+  assert(r.bRight <= r.vw, `the sound button is on screen (${r.bRight} of ${r.vw})`);
+  eq(r.sideways, 0, "no sideways page scroll");
   await ctx.close();
 });
 

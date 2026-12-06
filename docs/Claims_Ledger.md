@@ -250,3 +250,9 @@ Candida's demo reactions (she is joining as CEO, so a quote reads as a testimoni
 | S23 | Plan figures we added to the PDF's sample: the points of the gap each lever closed (9, 5, 4, 3, 2, 1 of 24), the FY25 trend points, the Q1 2027 focus-area figures (67%, 27%, 67%) and goals (50%, 20%, 33%). | Plan images 3 and 4 | Made up to fit the PDF's sample (Plan is still in development, Dash) | OK as sample data, flagged to Dash |
 | S24 | The structure of the contributor interview file, the Executive Committee writeup and the note to the person. | Assess images 3, 4 and 5 | Modeled on Dash's samples (25 Nov and 13 Nov 2026), with the client's name, deals, people, rubric, level names and the outcome scale masked | OK, nothing copied |
 | S25 | The Japanese and German self-assessment turns. | Define image 4 | Written by us | Native speaker check before launch |
+
+## Issue 026: the Assess step 1 product film (6 Dec 2026)
+
+| ID | Claim or figure | Where | Source | Status |
+|---|---|---|---|---|
+| S26 | Everything in the Assess step 1 film: the person (Jordan Ellis), the Harbor, Birch and Cedar deals, the colleagues Lena Ortiz, Sam Patel and Ravi Menon, the source chips (Lender thread · Mar, IC notes · Jun, Weekly 1:1s), Outlook mail and calendar, and the CraftArc Agent's spoken lines. | How it works, Assess step 1 (film, poster and captions) | Invented sample data, from the same set as S21. The slot sits in `data-sample` under "Illustrative Sample Data". The voice is a synthetic voice made offline (Kokoro), not a person | OK as sample data. Dash to approve the voice |

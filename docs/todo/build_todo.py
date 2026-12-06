@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "5 December 2026"
+DATE = "6 December 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
@@ -28,6 +28,8 @@ GROUPS = [
         ("Send the calendar link for discovery calls", "Requests with a timeline of 1–3 months, or the role Decide, should get a button to your booking page. Until the link arrives they get the 24-hour reply, and the launch check fails (ledger flag 25).", B),
         ("Choose how requests reach dash@craftarc.ai", "Pick Formspree, Web3Forms, FormSubmit, a Zapier or Make webhook, or a CRM (options in website/README.md). Today the form opens the visitor's email app, so a request is lost if they do not press send (ledger flag 26).", B),
         ("Approve the seven Proof box headers", "Written by us from each box's content, for example \"Less evaluator time\" and \"First cycle under way\" (ledger flag 27). Since 5 Dec the first six name the results on the Proof cycle, and the seventh heads its status note.", P),
+        ("Review the Assess step 1 film (the pilot)", "Since 6 Dec, How it works, Assess step 1 is a 56-second film: the whole app in the standard frame, a camera that zooms in on each feature, and the CraftArc Agent speaking its own lines (issue 026). Approve it, and the other 20 steps follow the same pattern.", P),
+        ("Settle the film's open points", "The first agent turn has no voice, so the voice starts about 10 seconds in. Also: the length, whether the person speaks too, and the voice itself (Kokoro af_heart, made offline).", P),
         ("Confirm the 24-hour reply", "The form promises \"Our team will get back to you within 24 hours.\" Someone has to answer every request within a day (ledger flag 24).", P),
         ("Align the feedback wording", "Professional Services Box 2 and the draft tabs say \"ask for feedback at any time\", How it works says \"request a checkpoint\". The site keeps both as written (ledger flag 22).", P),
         ("Write tab header lines, if wanted", "The final copy has none for the four use-case tabs, so the tabs open straight into their boxes.", A),
@@ -44,8 +46,9 @@ GROUPS = [
         ("Remove noindex and run the launch check", "Delete robots from src/app/layout.tsx and run website/tests/launch_check.py until it prints READY TO LAUNCH.", B),
         ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted and calendar_click events the site already sends.", A),
     ]),
-    ("Design", "The images for the page, on the ARC Visual System, Draft 4 (docs/visual_blend/ARC_Visual_System.html).", [
+    ("Design", "The images and films for the page, on the ARC Visual System, Draft 5 (docs/visual_blend/ARC_Visual_System.html).", [
         ("Confirm the step-image frame from Draft 4", "Draft 4's section 9 drops the app's top bar, doc tabs and header status tag from the website images (issue 024). Keep it, or bring back the full app frame with one setting (SITE_FRAME in AppShell.tsx).", P),
+        ("Turn the other 20 steps into films", "After Dash approves the pilot: one scene and script per step on the standard frame (section 10), the agent's lines voiced offline, rendered to public/films/ and checked on the site.", P),
         ("Decide Mute or Dictate while voice is live", "Draft 4's open point 6, for Jason. The website card shows Mute and End voice, the app shows Dictate and End voice. The site keeps Mute for now.", P),
         ("Settle Draft 4's other open points", "Status casing, \"Lines of enquiry\", \"Due in 7 days\", old header labels and two composer heights in the Figma screens (open points 1 to 5, for Dash and Parth). None changes the website today.", A),
         ("Check the Japanese and German text in Define 4", "The two self-assessment turns in the step image, with native speakers.", P),
@@ -70,8 +73,9 @@ LIVE = [
     "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
     "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
+    "Product film pilot (issue 026, 6 Dec): How it works, Assess step 1 as a 16:9 film in the app's standard frame, with zoom and the CraftArc Agent's voice, a silent loop with a sound button.",
     "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy with its words, links and anchors unchanged.",
-    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 49 browser tests pass.",
+    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 53 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 

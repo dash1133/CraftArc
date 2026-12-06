@@ -8,3 +8,4 @@ kit-gallery/dist/
 tests/e2e-results.json
 tests/copy-lint-results.json
 tests/screenshots/
+.film/

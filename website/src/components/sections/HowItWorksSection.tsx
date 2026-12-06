@@ -5,9 +5,17 @@ import { HOW, type HowPart, type PartName } from "@/content/copy";
 import { stepSlotId, getSlot } from "@/content/imageSlots";
 import ImageSlot from "../visuals/ImageSlot";
 import StepVisual from "../visuals/StepVisual";
+import StepFilm from "../visuals/StepFilm";
 import { PartIcon } from "../visuals/ui";
 
 // The unchanged footer links to these anchors (Review Cycle, Leadership Cockpit, Development Arc).
+/** A step slot's picture: its product film (Assess step 1, the pilot of 6 Dec 2026) or its live product view. */
+function slotVisual(id: ReturnType<typeof stepSlotId>) {
+  const slot = getSlot(id);
+  if (slot.visual === "film" && slot.film && slot.part && slot.step) return <StepFilm part={slot.part} step={slot.step} film={slot.film} label={slot.alt ?? ""} />;
+  return slot.visual ? <StepVisual id={id} label={slot.alt ?? ""} /> : undefined;
+}
+
 const FOOTER_ANCHOR: Partial<Record<PartName, string>> = { Assess: "review-cycle", Plan: "cockpit", Grow: "development-arc" };
 
 /** 5. How it works: the four parts in hero order. Dash, 29 Nov 2026: each part is a two-part panel, its numbered step
@@ -179,7 +187,7 @@ function PartPanel({ part, shown }: { part: HowPart; shown: boolean }) {
               >
                 <figure className="m-0">
                   <div className="how-frame">
-                    <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(24,42,79,0.4)]" visual={getSlot(id).visual ? <StepVisual id={id} label={getSlot(id).alt ?? ""} /> : undefined} />
+                    <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(24,42,79,0.4)]" visual={slotVisual(id)} />
                   </div>
                   <figcaption className="mt-4 text-[15px] leading-[1.65] text-[#45526e] sm:text-[16px]">{s.body}</figcaption>
                 </figure>

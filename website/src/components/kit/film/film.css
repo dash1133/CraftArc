@@ -1,0 +1,44 @@
+/* The standard frame for product films (ARC Visual System, Draft 5, section 10). The app is drawn at its real size,
+   1536 x 864 CSS pixels, the way a 1920 x 1080 screen at 125% shows it. Top bar and task header use the full-size
+   Draft 4 parts (62px bar, 116 x 34 wordmark, 32px back button, title 19/600, agent name 13 slate 500). The
+   conversation reuses the kit's step-image parts, zoomed by 13.5 / 11 back to their Draft 4 size.
+   Loaded only by the film renderer (scripts/film/render.mjs), never by the website, which plays the rendered video. */
+.ck.film-stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #eef2f7; }
+.ck .film-app { position: absolute; left: 0; top: 0; width: 1536px; height: 864px; transform-origin: 0 0; padding: 12px; background: #eef2f7; }
+.ck .film-card { position: relative; height: 100%; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--ck-line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.ck .film-top { height: 62px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 22px 0 20px; border-bottom: 1px solid var(--ck-line); }
+.ck .film-logo { width: 116px; height: 34px; display: block; flex: none; }
+.ck .film-top .ck-vsep { height: 30px; }
+.ck .film-top .ck-iconbtn { width: 32px; height: 32px; }
+.ck .film-top .ck-crumbs { font-size: 14px; color: var(--ck-s600); font-weight: 400; }
+.ck .film-top .ck-crumbs .ck-ico { width: 12px; height: 12px; }
+.ck .film-top .ck-crumbs b { font-weight: 500; color: var(--ck-ink); }
+.ck .film-top .ck-avatar { background: var(--ck-primary); }
+.ck .film-sub { height: 62px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--ck-line); }
+.ck .film-back { width: 32px; height: 32px; border-radius: 6px; background: var(--ck-band); color: var(--ck-ink-2); display: grid; place-items: center; flex: none; }
+.ck .film-ttl { display: grid; line-height: 1.25; }
+.ck .film-ttl b { font-size: 19px; font-weight: 600; color: var(--ck-ink); }
+.ck .film-ttl span { font-size: 13px; color: var(--ck-muted); }
+.ck .film-body { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; }
+
+/* the conversation column: the kit's step-image parts at their Draft 4 size */
+.ck .film-z { zoom: 1.2273; }
+.ck .film-col { position: relative; width: 600px; display: flex; flex-direction: column; }
+.ck .film-feed { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 8px; }
+.ck .film-feed .ck-m-b { font-size: 11px; padding: 7px 9px; }
+.ck .film-feed .ck-m-you { max-width: 88%; }
+.ck .film-dock { position: relative; padding-bottom: 2px; }
+.ck .film-dock .ck-m-comp { margin: 0; padding: 7px 8px 6px 10px; }
+.ck .film-dock .ck-m-ph { font-size: 10.5px; }
+.ck .film-above { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; flex-direction: column; align-items: stretch; }
+.ck .film-orb { display: flex; justify-content: center; padding: 0 0 12px; }
+.ck .film-orb .ck-orb-label { font-size: 10px; }
+.ck .film-above .ck-m-tray { margin: 0 10px -6px; }
+.ck .film-menu { position: absolute; left: 0; bottom: calc(100% + 6px); }
+.ck .film-menu .ck-m-cpop { position: static; }
+.ck .film-toast { position: absolute; z-index: 6; top: 9px; left: 0; right: 0; display: flex; justify-content: center; }
+.ck .film-toast .ck-m-toast { position: static; transform: none; width: 268px; }
+.ck .film-hit { position: relative; }
+/* a tap: a soft ring where the person presses */
+.ck .film-tap { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid var(--ck-secondary); background: rgba(36, 93, 229, .14); pointer-events: none; }
+.ck .film-fade { position: absolute; inset: 0; background: #eef2f7; pointer-events: none; z-index: 20; }
