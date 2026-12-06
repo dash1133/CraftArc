@@ -2,7 +2,7 @@
 // reviewed without Vercel. Same components, copy, styles, fonts and footer as the live site.
 // Run after `npm run build` (it reuses the compiled CSS and fonts in out/):  npm run preview:build
 // Writes preview/dist/CraftArc_Website.html (not committed). Publish that file to the artifact URL in README.md, with
-// the step films it lists as the artifact's own files (films/assess-1.mp4 and its captions, from public/films/).
+// the step films it lists as the artifact's own files (films/assess-1.mp4, from public/films/).
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -48,14 +48,16 @@ let js = result.outputFiles[0].text
   .replaceAll("assets/img/logo-mark.svg", logo)
   .replaceAll("</script", "<\\/script");
 
-// The step films (issue 026): the poster is embedded, so it always shows. The video and its captions are published
-// beside the page as the artifact's own files, at films/<name>, so the page refers to them without the leading slash.
+// The step films (issue 026): the poster and the captions are embedded, so they always load (the artifact host does
+// not serve .vtt files). The video is published beside the page as the artifact's own file, at films/<name>, so the
+// page refers to it without the leading slash.
 const films = [...new Set([...js.matchAll(/"\/films\/([\w-]+\.(?:mp4|vtt|jpg))"/g)].map((m) => m[1]))];
-for (const f of films.filter((f) => f.endsWith(".jpg"))) {
-  js = js.replaceAll(`"/films/${f}"`, `"data:image/jpeg;base64,${readFileSync(join(SITE, "public", "films", f)).toString("base64")}"`);
+const EMBED = { jpg: "image/jpeg", vtt: "text/vtt" };
+for (const f of films.filter((f) => !f.endsWith(".mp4"))) {
+  js = js.replaceAll(`"/films/${f}"`, `"data:${EMBED[f.split(".").pop()]};base64,${readFileSync(join(SITE, "public", "films", f)).toString("base64")}"`);
 }
-js = js.replace(/"\/films\/([\w-]+\.(?:mp4|vtt))"/g, '"films/$1"');
-const filmFiles = films.filter((f) => !f.endsWith(".jpg")).map((f) => `films/${f}`);
+js = js.replace(/"\/films\/([\w-]+\.mp4)"/g, '"films/$1"');
+const filmFiles = films.filter((f) => f.endsWith(".mp4")).map((f) => `films/${f}`);
 
 // Artifact page contract: content only (the host adds the doctype, head and body), a <title> near the top,
 // a sticky header that clears the phone's safe area, and an explicit background.

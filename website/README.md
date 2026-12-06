@@ -154,7 +154,7 @@ A private preview runs on claude.ai: **https://claude.ai/artifact/XpVgmnXx6akA8t
 npm run preview:build
 ```
 
-That writes `preview/dist/CraftArc_Website.html` from the current build (run `npm run build` first). `node tests/preview_check.mjs` checks it the way the artifact host serves it: inside the host's page shell, under its content policy, with all other network requests blocked. `check_all.sh` runs both. To update the preview, republish that file to the same artifact URL (ask Claude: "update the preview"). In the preview, the discovery call form cannot send anything: the artifact host blocks email links and outside requests. The preview embeds each film's poster in the page, and publishes the film and its captions beside the page as the artifact's own files (`films/assess-1.mp4` and `films/assess-1.vtt`). `npm run preview:build` lists them, and every republish must include them.
+That writes `preview/dist/CraftArc_Website.html` from the current build (run `npm run build` first). `node tests/preview_check.mjs` checks it the way the artifact host serves it: inside the host's page shell, under its content policy, with all other network requests blocked. `check_all.sh` runs both. To update the preview, republish that file to the same artifact URL (ask Claude: "update the preview"). In the preview, the discovery call form cannot send anything: the artifact host blocks email links and outside requests. The preview embeds each film's poster and captions in the page (the artifact host does not serve .vtt files), and publishes the film beside the page as the artifact's own file (`films/assess-1.mp4`). `npm run preview:build` lists it, and every republish must include it.
 
 ## Before you go live
 
