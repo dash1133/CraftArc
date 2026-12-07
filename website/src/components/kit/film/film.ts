@@ -1,9 +1,9 @@
 // Product films for How it works (Dash, 6 Dec 2026: "start with the right frame and use zoom to show features", and
 // "Convert GIF to video. We need to be able to use agent voice"). The standard frame is the ARC Visual System's
 // (Draft 5, section 10): the whole app at 1536 x 864 CSS pixels, drawn at 125% into a 1920 x 1080 video, as on a common
-// laptop screen. Each film opens on the whole app, then a camera zooms into the feature the agent is talking about.
-// At each handoff between the agent and the person the camera pulls back to the whole app, then moves in on the new
-// speaker (Dash, 7 Dec 2026: "zoom out occasionally ... especially at point of handoff between agent and user").
+// laptop screen. The conversation plays on the whole app, and the camera zooms in only on features and actions: a menu,
+// a toast, Voice mode, the quick replies (Dash, 7 Dec 2026: "I am not sure if we gain a lot by zooming into
+// conversation - a zoomed out version may be better. zoom in for features of action").
 // A film is a list of beats. The agent's and the person's beats last as long as their voice lines (Dash, 7 Dec 2026:
 // the person speaks too). This file holds the timeline and the camera math, shared by the scenes, the renderer
 // (scripts/film) and the tests.
@@ -21,14 +21,10 @@ export const FPS = 30;
 export const MAX_ZOOM = 2;
 /** How long the camera takes to move to a new feature, in milliseconds. */
 export const CAMERA_MS = 1000;
-/** At a handoff the camera starts to pull back this long before the new speaker's turn, as the last voice ends, */
-export const HANDOFF_OUT_MS = 600;
-/** and starts to move in on the new speaker this long after their turn starts (so it holds the whole app for about a
- *  second while they begin to speak). */
-export const HANDOFF_IN_MS = 1400;
 
 export type Beat =
-  /** The CraftArc Agent's turn appears and it speaks `text`, the same words (`say` only respells a word for the voice). */
+  /** The CraftArc Agent's turn appears and it speaks `text`, the same words (`say` only respells a word for the voice).
+   *  A turn shows the whole app, unless it performs an action and names it in `cam`. */
   | { id: string; kind: "agent"; text: string; say?: string; cam?: string; tail?: number }
   /** The person speaks `text` in their own voice, and it shows as their turn while the orb listens. */
   | { id: string; kind: "you"; text: string; say?: string; cam?: string; tail?: number }
@@ -72,18 +68,16 @@ export function buildTimeline(script: FilmScript, voice: VoiceTiming): Timeline 
   return { beats, shots: buildShots(beats), total: Math.round(t) };
 }
 
-/** The camera moves: each beat's `cam` when it starts, and at each handoff between the agent and the person, a pull
- *  back to the whole app before the new speaker's camera. */
+/** The camera moves, one per beat that changes it. The agent's and the person's turns show the whole app, unless a
+ *  turn performs an action and names it in `cam` (such as answering with a quick reply). Action and hold beats move
+ *  the camera to their `cam`, and a beat with none keeps it where it is. */
 function buildShots(beats: TimedBeat[]): Shot[] {
   const shots: Shot[] = [];
-  let lastTalk: TimedBeat | undefined;
   for (const b of beats) {
-    const handoff = talks(b) && lastTalk && lastTalk.kind !== b.kind;
-    if (handoff) shots.push({ at: b.start - HANDOFF_OUT_MS, cam: "whole" });
-    if (b.cam && !(handoff && b.cam === "whole")) shots.push({ at: handoff ? b.start + HANDOFF_IN_MS : b.start, cam: b.cam });
-    if (talks(b)) lastTalk = b;
+    const cam = b.cam ?? (talks(b) ? "whole" : undefined);
+    if (cam && shots[shots.length - 1]?.cam !== cam) shots.push({ at: b.start, cam });
   }
-  return shots.sort((a, b) => a.at - b.at);
+  return shots;
 }
 
 /** When a beat's voice starts: a short pause after its turn appears. */

@@ -4,20 +4,21 @@
   "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
   "youVoice": { "voice": "am_michael", "speed": 1.0, "lang": "en-us" },
   "beats": [
-    { "id": "open", "kind": "hold", "ms": 1800, "cam": "whole" },
+    { "id": "welcome", "kind": "agent",
+      "text": "Before we start, connect your email and calendar. I’ll pull your year together, so you don’t have to remember everything." },
     { "id": "connect", "kind": "action", "ms": 3600, "cam": "menu+plus" },
     { "id": "connected", "kind": "action", "ms": 2600, "cam": "toast+welcome+done" },
     { "id": "voice", "kind": "action", "ms": 2200, "cam": "orb+voicemode" },
-    { "id": "harbor", "kind": "agent", "cam": "harbor",
+    { "id": "harbor", "kind": "agent",
       "text": "I’ve been through your email and calendar. Two deals shaped your year. On Harbor, the lender cut the debt a week before signing. You rebuilt the model overnight and repriced before the investment committee met." },
-    { "id": "birch", "kind": "agent", "cam": "birch",
+    { "id": "birch", "kind": "agent",
       "text": "On Birch, your churn analysis made the case to walk away. You also coached two associates through their first deals. Is that a fair picture? What would you add?" },
-    { "id": "you1", "kind": "you", "cam": "you1+orb",
+    { "id": "you1", "kind": "you",
       "text": "It’s fair. I’d add the Cedar board packs. Two went out late, and I want to own that." },
-    { "id": "thanks", "kind": "agent", "cam": "thanks+orb",
+    { "id": "thanks", "kind": "agent",
       "text": "Thanks for raising it. I’ve added it as something to work on this year. For feedback, these colleagues saw your deal work first-hand." },
     { "id": "replies", "kind": "action", "ms": 2000, "cam": "tray" },
-    { "id": "you2", "kind": "you", "cam": "whole", "text": "Yes, add all three.", "tail": 500 },
-    { "id": "end", "kind": "hold", "ms": 2200 }
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Yes, add all three.", "tail": 500 },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
   ]
 }

@@ -956,7 +956,7 @@ await test("Assess step 1 film: the standard frame at 16:9 with its title bar, p
     eq((await page.request.get(`${BASE}${f}`)).status(), 200, `${f} is served`);
   }
   const vtt = await (await page.request.get(`${BASE}/films/assess-1.vtt`)).text();
-  assert(vtt.startsWith("WEBVTT") && (vtt.match(/CraftArc Agent: /g) || []).length === 3, "captions for the agent's three lines");
+  assert(vtt.startsWith("WEBVTT") && (vtt.match(/CraftArc Agent: /g) || []).length === 4, "captions for the agent's four lines, from its first (Dash, 7 Dec 2026)");
   eq((vtt.match(/Jordan Ellis: /g) || []).length, 2, "and the person's two lines, named (Dash, 7 Dec 2026: the person speaks too)");
   await showFilm(page);
   const box = await page.$eval(FILM, (v) => {

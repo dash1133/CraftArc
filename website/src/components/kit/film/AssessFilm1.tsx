@@ -1,6 +1,7 @@
 "use client";
 // How it works · Assess step 1 as a product film (Dash, 6 Dec 2026, the pilot for all 21 steps): the self-review in
-// the app's standard frame. The film opens on the whole app. The person opens the connectors menu from "+" and connects
+// the app's standard frame. The film opens on the whole app, and the agent asks, aloud, for email and calendar (Dash,
+// 7 Dec 2026: "the agent's first line should have voice"). The person opens the connectors menu from "+" and connects
 // Outlook mail and calendar, a toast confirms it, then they turn on Voice mode. The CraftArc Agent speaks its own lines:
 // the story of their year from email and calendar, with sources, and a question. The person adds something hard, the
 // agent takes it on board and suggests who to ask for feedback, and the person answers with a quick reply.
@@ -84,7 +85,7 @@ export function AssessFilm1({ t }: { t: number }) {
         <div className="film-z" style={{ height: 716 / 1.2273, display: "flex" }}>
           <div className="film-col">
             <div className="film-feed">
-              <AgentTurn cam="welcome">Before we start, connect your email and calendar. I&rsquo;ll pull your year together, so you don&rsquo;t have to remember everything.</AgentTurn>
+              <AgentTurn cam="welcome">{line("welcome")}</AgentTurn>
               <div className="ck-m-done" data-cam="done" style={appear(t, at("connected", 250))}>
                 <svg className="ck-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                 Outlook mail and calendar connected

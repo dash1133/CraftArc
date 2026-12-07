@@ -113,7 +113,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-
 
 <header class="intro">
   <div>
-    <span class="stamp">Draft 6 · synced to Figma “Latest Update 2” · 4 Dec 2026 · on the website 5 Dec 2026 · product films 6 Dec 2026 · CraftArc logo and the person's voice 7 Dec 2026</span>
+    <span class="stamp">Draft 6 · synced to Figma “Latest Update 2” · 4 Dec 2026 · on the website 5 Dec 2026 · product films 6 Dec 2026 · CraftArc logo, the person's voice and the camera rule 7 Dec 2026</span>
     <h1>The ARC visual system, as it ships today</h1>
     <p class="lede">Draft 3 blended five sources into one look. Since then the live app moved on: a new logo (since Draft 6 the CraftArc logo), the voice orb, quick replies, connectors, turn delete, the five-state journey key, the to-do home and squarer status tags. Every part below is redrawn in code from the latest Figma screens, so the website and any film use exactly what users see.</p>
   </div>
@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-
     <div><b>Source of truth:</b> Figma file ARC, page “Latest Update 2”, PMP2-5824 and later. Colors and type come from its variables.</div>
     <div><b>Sample data:</b> every person, firm and number is invented. Competencies use the masked sample set from Draft 3.</div>
     <div><b>Agent name:</b> always CraftArc Agent, shown under the task name.</div>
-    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9). Draft 5 adds the standard frame for product films (section 10). Draft 6 puts the CraftArc logo top left on every screen, and in films the person speaks too and the camera pulls back at each handoff.</div>
+    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9). Draft 5 adds the standard frame for product films (section 10). Draft 6 puts the CraftArc logo top left on every screen, and in films the person speaks too. While the agent and the person talk, the camera stays on the whole app, and it zooms only on features and actions.</div>
     <div><b>Logo:</b> the CraftArc logo (Dash, 7 Dec 2026) sits top left on every app screen, 38px high in the 62px top bar. Use the file as Dash sent it (<code>docs/brand/CraftArc_Logo.webp</code>): the blue hexagon mark, CRAFT in ink, ARC in orange, and “Agentic leadership development” under them.</div>
   </div>
 </header>
@@ -828,10 +828,10 @@ ul.ppl{margin:0;padding-left:16px}
 @media(max-width:860px){.filmg{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="part" id="films">
-  <div class="sh"><span class="k">10 · Product films</span><h2>The standard frame: the whole app first, then the camera</h2><p>The How it works steps become short films (Dash, 6 Dec 2026). Each film opens on the app exactly as a person sees it on a laptop, then a camera moves in on the feature the CraftArc Agent is talking about, and the agent speaks its own lines.</p></div>
+  <div class="sh"><span class="k">10 · Product films</span><h2>The standard frame: the whole app first, then the camera</h2><p>The How it works steps become short films (Dash, 6 Dec 2026). Each film opens on the app exactly as a person sees it on a laptop, then a camera moves in on each feature or action, and the agent speaks its own lines.</p></div>
   <div class="filmg">
     <figure class="filmfig" style="margin:0">
-      <svg viewBox="0 0 1920 1080" role="img" aria-label="The standard film frame: top bar, task header, a centered conversation column, the orb and the composer, with a dashed camera box zoomed in on one turn">
+      <svg viewBox="0 0 1920 1080" role="img" aria-label="The standard film frame: top bar, task header, a centered conversation column, the orb and the composer, with a dashed camera box zoomed in on Voice mode, the orb and the composer">
         <rect width="1920" height="1080" fill="#eef2f7"/>
         <rect x="15" y="15" width="1890" height="1050" rx="17" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
         <line x1="15" y1="92" x2="1905" y2="92" stroke="#e2e8f0" stroke-width="2"/>
@@ -846,14 +846,14 @@ ul.ppl{margin:0;padding-left:16px}
         <rect x="714" y="500" width="672" height="40" rx="8" fill="#eaf1fd"/><circle cx="1406" cy="520" r="14" fill="#0045d1"/>
         <circle cx="960" cy="876" r="40" fill="#3f6fdc"/><rect x="926" y="924" width="68" height="11" rx="5" fill="#90a1b9"/>
         <rect x="500" y="958" width="920" height="74" rx="11" fill="#fff" stroke="#bfd3fb" stroke-width="2"/>
-        <rect x="473" y="252" width="974" height="548" rx="6" fill="none" stroke="#e17100" stroke-width="5" stroke-dasharray="20 12"/>
-        <g font-family="Inter, sans-serif" font-size="30" font-weight="600" fill="#e17100"><text x="483" y="838">Camera · 1.88x on one turn</text></g>
+        <rect x="478" y="812" width="964" height="236" rx="6" fill="none" stroke="#e17100" stroke-width="5" stroke-dasharray="20 12"/>
+        <g font-family="Inter, sans-serif" font-size="30" font-weight="600" fill="#e17100"><text x="483" y="794">Camera · 2x on Voice mode, the orb and the composer</text></g>
         <g font-family="Inter, sans-serif" font-size="26" fill="#45556c">
           <text x="1460" y="140">Task header 62px</text><text x="1080" y="80">Top bar 62px, logo top left</text>
-          <text x="1440" y="1000">Composer</text><text x="1010" y="884">Orb, 64px</text><text x="40" y="1000">App 1536 × 864 at 125%</text>
+          <text x="1462" y="1000">Composer</text><text x="1010" y="884">Orb, 64px</text><text x="40" y="1000">App 1536 × 864 at 125%</text>
         </g>
       </svg>
-      <figcaption>The frame at 1920 × 1080. Gray page, one white app card, the full top bar and task header. The dashed box is where the camera goes when the agent talks about one turn: zoomed in, with the turns around it still in view.</figcaption>
+      <figcaption>The frame at 1920 × 1080. Gray page, one white app card, the full top bar and task header. The dashed box is where the camera goes for a feature or an action, here Voice mode: zoomed in up to 2x. While the agent and the person talk, the camera stays on the whole app.</figcaption>
     </figure>
     <div style="display:grid;gap:10px">
       <div class="tile"><b>Frame</b><p>1920 × 1080 video of the app at 1536 × 864 CSS pixels, drawn at 125%, as on a common laptop. 12px gray page, white card with 14px corners. Top bar 62px with the CraftArc logo top left, 38px high, then home, breadcrumb, bell and person. Task header 62px: 32px back button, title 19/600, “CraftArc Agent” 13 slate 500. Inter and the app's tokens, never the website's fonts.</p></div>
@@ -861,24 +861,24 @@ ul.ppl{margin:0;padding-left:16px}
     </div>
   </div>
   <div class="tpl">
-    <div class="tile"><b>Camera</b><p>Open on the whole app for about 2 seconds. Each beat names what it shows, and the camera frames it with 48px of room, zoomed 1x to 2x, never past the app's edge. Moves take 1 second, eased, and ease out a little on long moves. At each handoff between the agent and the person the camera pulls back to the whole app as the last voice ends, holds it for about a second while the new speaker starts, then moves in on them (Dash, 7 Dec 2026). Close on the whole app. A 0.3 second fade in and 0.45 second fade out let the loop restart gently.</p></div>
-    <div class="tile"><b>Voice</b><p>The CraftArc Agent and the person both speak (Dash, 7 Dec 2026), with offline voices (Kokoro: “af_heart” for the agent, “am_michael” for the person), and each says exactly the words on screen. The person's words appear as they say them. The orb says Speaking while the agent talks, Listening while the person talks, and Checking sources just before the first answer from their data.</p></div>
+    <div class="tile"><b>Camera</b><p>Open on the whole app. While the agent and the person talk, the camera stays on the whole app, so the conversation reads in one view. It zooms only on features and actions: the connectors menu, the toast, Voice mode and the orb, and the quick replies (Dash, 7 Dec 2026). Each of those beats names what it shows, and the camera frames it with 48px of room, zoomed 1x to 2x, never past the app's edge. Moves take 1 second, eased, and ease out a little on long moves. Close on the whole app. A 0.3 second fade in and 0.45 second fade out let the loop restart gently.</p></div>
+    <div class="tile"><b>Voice</b><p>The CraftArc Agent and the person both speak (Dash, 7 Dec 2026), with offline voices (Kokoro: “af_heart” for the agent, “am_michael” for the person), and each says exactly the words on screen. The agent speaks from its first line, before Voice mode starts. The person's words appear as they say them. The orb says Speaking while the agent talks, Listening while the person talks, and Checking sources just before the first answer from their data.</p></div>
     <div class="tile"><b>On the website</b><p>A muted loop that plays while it is on screen. “Play with sound” starts the film again from the beginning with the agent's voice, then it returns to the loop. The button and the “Illustrative Sample Data” tag sit in the title bar above the film, so nothing covers it. Poster frame and captions for every voice line, named by speaker. With reduced motion, the poster until the visitor presses the button.</p></div>
   </div>
   <div class="tile applied">
-    <b>The pilot: Assess step 1 (website issues 026 and 027, 6 and 7 Dec 2026)</b>
+    <b>The pilot: Assess step 1 (website issues 026 to 028, 6 and 7 Dec 2026)</b>
     <ol class="beats">
-      <li><b>Whole app.</b> The self-review opens with the agent's first turn.</li>
+      <li><b>Whole app.</b> The self-review opens with the agent's first turn, and the agent says it aloud.</li>
       <li><b>Connectors.</b> “+” opens the menu and Outlook mail and calendar switch on.</li>
       <li><b>Toast.</b> “Outlook connected” over the header, and the progress line in the conversation.</li>
       <li><b>Voice mode.</b> The composer swaps to Mute and End voice, and the orb appears.</li>
-      <li><b>The agent speaks.</b> Two deals from the person's year, with sources, and a question.</li>
-      <li><b>The person answers.</b> The camera pulls back at the handoff. They speak, and their words appear while the orb listens.</li>
-      <li><b>Feedback.</b> The agent names three colleagues, the quick replies open, and the person says “Yes, add all three”.</li>
+      <li><b>The agent speaks.</b> On the whole app: two deals from the person's year, with sources, and a question.</li>
+      <li><b>The person answers.</b> Still on the whole app, they speak, and their words appear while the orb listens.</li>
+      <li><b>Feedback.</b> The agent names three colleagues. The camera moves in on the quick replies, and the person says “Yes, add all three”.</li>
       <li><b>Whole app.</b> The full conversation, then the loop restarts.</li>
     </ol>
     <p style="margin-top:10px">Code: <code>website/src/components/kit/film</code> (frame, camera, timeline, scene and script), <code>website/scripts/film</code> (voice and render). Files: <code>website/public/films/assess-1.mp4</code>, <code>.jpg</code> and <code>.vtt</code>.</p>
-    <p style="margin-top:8px"><b>Open for Dash:</b> the first turn has no voice, because “+” for connectors only exists while voice is off (Draft 4), so the voice starts about 10 seconds in. Length about 54 seconds. The two voices.</p>
+    <p style="margin-top:8px"><b>Open for Dash:</b> length about 60 seconds, the two voices, and whether the conversation reads well on the whole app.</p>
   </div>
 </section>
 
