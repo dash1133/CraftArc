@@ -1,6 +1,7 @@
-"""The CraftArc Agent's voice for a product film, made offline with Kokoro (no text leaves the machine).
+"""The voices for a product film, made offline with Kokoro (no text leaves the machine): the CraftArc Agent's
+(the script's "voice") and the person's ("youVoice", Dash, 7 Dec 2026: the person speaks too).
 
-For each agent beat in src/components/kit/film/scripts/<id>.json it writes .film/voice/<id>/<beat>.wav (24 kHz mono,
+For each agent or person beat in src/components/kit/film/scripts/<id>.json it writes .film/voice/<id>/<beat>.wav (24 kHz mono,
 silence trimmed, not committed) and the length of each line, in milliseconds, to
 src/components/kit/film/scripts/<id>.voice.json (committed, so the timeline can be rebuilt without the model).
 A line is only made again when its words change.
@@ -34,13 +35,14 @@ def trim_silence(x, thresh=0.004, pad=0.05):
 
 def main(film_id):
     script = json.loads((SCRIPTS / f"{film_id}.json").read_text())
-    voice = script["voice"]
+    voices = {"agent": script["voice"], "you": script.get("youVoice")}
     out_dir = SITE / ".film" / "voice" / film_id
     out_dir.mkdir(parents=True, exist_ok=True)
     kokoro = None
     timing = {}
     for beat in script["beats"]:
-        if beat["kind"] != "agent":
+        voice = voices.get(beat["kind"])
+        if voice is None:
             continue
         words = beat.get("say", beat["text"]).replace("\u2019", "'")
         key = hashlib.sha1(json.dumps([words, voice], sort_keys=True).encode()).hexdigest()[:12]
@@ -60,7 +62,7 @@ def main(film_id):
         timing[beat["id"]] = round(info.frames / info.samplerate * 1000)
     (SCRIPTS / f"{film_id}.voice.json").write_text(json.dumps(timing, indent=2) + "\n")
     total = sum(timing.values()) / 1000
-    print(f"{film_id}: {len(timing)} agent lines, {total:.1f}s of voice")
+    print(f"{film_id}: {len(timing)} voice lines, {total:.1f}s of voice")
 
 
 if __name__ == "__main__":

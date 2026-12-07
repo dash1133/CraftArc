@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import type { ComponentType } from "react";
 import { AssessFilm1, ASSESS_1 } from "@/components/kit/film/AssessFilm1";
 import { captionsVtt, voiceStart, FPS, type Timeline } from "@/components/kit/film/film";
+import { SUBJECT } from "@/content/sampleProduct";
 
 const FILMS: Record<string, { Scene: ComponentType<{ t: number }>; tl: Timeline }> = {
   "assess-1": { Scene: AssessFilm1, tl: ASSESS_1 },
@@ -31,8 +32,9 @@ window.film = {
   total: tl.total,
   fps: FPS,
   setT,
-  vtt: captionsVtt(tl),
-  cues: tl.beats.filter((b) => b.kind === "agent").map((b) => ({ id: b.id, start: Math.round(voiceStart(b)), ms: b.voiceMs })),
+  vtt: captionsVtt(tl, SUBJECT.name),
+  // every voice line, the agent's and the person's, with when it starts
+  cues: tl.beats.filter((b) => b.voiceMs).map((b) => ({ id: b.id, start: Math.round(voiceStart(b)), ms: b.voiceMs })),
   beats: tl.beats.map((b) => ({ id: b.id, start: Math.round(b.start), end: Math.round(b.end) })),
 };
 setT(0);

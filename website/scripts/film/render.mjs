@@ -46,10 +46,13 @@ const bundle = await build({
   alias: { "@": join(SITE, "src") },
   logLevel: "error",
 });
+// Brand images (the CraftArc logo) are embedded, because the page is opened from a file.
+const js = bundle.outputFiles[0].text.replace(/"\/brand\/([\w.-]+\.webp)"/g, (_, f) =>
+  `"data:image/webp;base64,${readFileSync(join(SITE, "public", "brand", f)).toString("base64")}"`);
 const page = `<!doctype html><html lang="en-US" class="${htmlClass}"><head><meta charset="utf-8">
 <style>${css}\n${filmCss}\nhtml, body { margin: 0; background: #eef2f7; }</style></head>
 <body><div id="film-root"></div><script>window.FILM_ID = ${JSON.stringify(id)};</script>
-<script>${bundle.outputFiles[0].text.replaceAll("</script", "<\\/script")}</script></body></html>`;
+<script>${js.replaceAll("</script", "<\\/script")}</script></body></html>`;
 const pageFile = join(WORK, "page.html");
 writeFileSync(pageFile, page);
 

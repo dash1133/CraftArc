@@ -1,13 +1,14 @@
 "use client";
 // The CraftArc app frame for the step images, drawn from the ARC Visual System, Draft 4 (4 Dec 2026, synced to Figma
 // "Latest Update 2"). Draft 4, section 9: on the website the app's top bar is dropped and the task header shrinks to the
-// title, the agent's name and the person ("compact"). The full app frame ("app": the ARC wordmark, home, breadcrumb,
+// title, the agent's name and the person ("compact"). The full app frame ("app": the CraftArc logo, home, breadcrumb,
 // bell and person, then the back button, the title over "CraftArc Agent", the document tabs and a status tag) stays
 // available, so one constant brings it back. Also the agent pane (bubbles, quick replies, composer), the connectors menu
 // and toast, a table with the app's gray uppercase header, and the five-state journey.
 import { createContext, useContext, type ReactNode, type CSSProperties } from "react";
 import { Home, ChevronRight, Bell, ChevronDown, Undo2, FileText, Mic, Plus, Check, Eye, Pencil, Lock, X, Info, ArrowUpDown, Mail, CalendarDays, Video, Settings, CircleCheck } from "lucide-react";
 import { VoiceOrb, type OrbState } from "../parts";
+import { CRAFTARC_LOGO } from "../brand";
 
 /** How the step images frame the app on the website (Draft 4, section 9). "app" restores the full app frame. */
 export const SITE_FRAME: "compact" | "app" = "compact";
@@ -15,18 +16,11 @@ export const SITE_FRAME: "compact" | "app" = "compact";
 type User = { name: string; role: string; initial: string };
 const UserContext = createContext<User | null>(null);
 
-/** The ARC wordmark from Draft 4 (replaces the CRAFT ARC hex lockup). */
-export function ArcLogo({ className = "ck-m-logo" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 116 34" role="img" aria-label="ARC">
-      <g fill="none" stroke="#1a2238" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 30 15 4l12 26" /><path d="M36 30V6h11.5a6 6 0 0 1 0 12H39M46 18l9 12" /><path d="M90 8.5A12 12 0 1 0 90 25.5" />
-      </g>
-      <path d="M11.4 30 15 23.2l3.6 6.8z" fill="#245de5" />
-      <path d="M78.5 17h18" stroke="#8eb2f5" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="78" cy="17" r="3" fill="#245de5" />
-    </svg>
-  );
+/** Dash's CraftArc logo (7 Dec 2026), top left on every app screen. It replaces Draft 4's ARC wordmark. */
+export function CraftArcLogo({ className = "ck-m-logo" }: { className?: string }) {
+  // A plain image: the step images and films are drawn at fixed sizes, so Next's image optimizer has nothing to do.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className={className} src={CRAFTARC_LOGO} alt="CraftArc" />;
 }
 
 /** The Voice mode icon from Draft 4: six bars of a sound wave. */
@@ -51,7 +45,7 @@ export function AppShell({ crumbs, user, title, sub = "CraftArc Agent", tabs, st
       <div className="ck-m" style={{ gridTemplateRows: `${"auto ".repeat(rows)}minmax(0, 1fr)` }}>
         {app && (
           <div className="ck-m-top">
-            <ArcLogo />
+            <CraftArcLogo />
             <span className="ck-m-sep" />
             <span className="ck-m-home"><Home className="ck-ico" aria-hidden="true" /></span>
             {crumbs.map((c) => <span key={c} className="ck-m-crumb"><ChevronRight className="ck-ico" aria-hidden="true" />{c}</span>)}

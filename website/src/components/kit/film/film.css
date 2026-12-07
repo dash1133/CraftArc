@@ -1,13 +1,13 @@
 /* The standard frame for product films (ARC Visual System, Draft 5, section 10). The app is drawn at its real size,
    1536 x 864 CSS pixels, the way a 1920 x 1080 screen at 125% shows it. Top bar and task header use the full-size
-   Draft 4 parts (62px bar, 116 x 34 wordmark, 32px back button, title 19/600, agent name 13 slate 500). The
+   Draft 4 parts (62px bar, the CraftArc logo 38px high top left, 32px back button, title 19/600, agent name 13 slate 500). The
    conversation reuses the kit's step-image parts, zoomed by 13.5 / 11 back to their Draft 4 size.
    Loaded only by the film renderer (scripts/film/render.mjs), never by the website, which plays the rendered video. */
 .ck.film-stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #eef2f7; }
 .ck .film-app { position: absolute; left: 0; top: 0; width: 1536px; height: 864px; transform-origin: 0 0; padding: 12px; background: #eef2f7; }
 .ck .film-card { position: relative; height: 100%; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--ck-line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
 .ck .film-top { height: 62px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 22px 0 20px; border-bottom: 1px solid var(--ck-line); }
-.ck .film-logo { width: 116px; height: 34px; display: block; flex: none; }
+.ck .film-logo { width: auto; height: 38px; display: block; flex: none; }
 .ck .film-top .ck-vsep { height: 30px; }
 .ck .film-top .ck-iconbtn { width: 32px; height: 32px; }
 .ck .film-top .ck-crumbs { font-size: 14px; color: var(--ck-s600); font-weight: 400; }

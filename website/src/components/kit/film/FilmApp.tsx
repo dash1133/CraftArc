@@ -1,22 +1,13 @@
 "use client";
 // The standard frame for product films (ARC Visual System, Draft 5, section 10), and the camera that moves over it.
-// FilmStage draws the app at 1536 x 864 into a 1920 x 1080 frame and moves the camera from beat to beat: each beat
-// names the `data-cam` targets it shows, and the camera frames them, zoomed in no more than MAX_ZOOM. Everything on
+// FilmStage draws the app at 1536 x 864 into a 1920 x 1080 frame and moves the camera from shot to shot: each beat
+// names the `data-cam` targets it shows, and the camera frames them, zoomed in no more than MAX_ZOOM. At each handoff
+// between the agent and the person it pulls back to the whole app first (film.ts, buildShots). Everything on
 // screen is a function of the film time `t`, so the renderer can draw any frame exactly.
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Home, ChevronRight, Bell, ChevronDown, Undo2, Plus, Mic, X } from "lucide-react";
-import { ArcLogo, WaveIcon } from "../steps/AppShell";
-import { APP_W, CAMERA_MS, WHOLE, camFor, camTargets, camTransform, mixCam, type Box, type Cam, type Timeline } from "./film";
-
-/** Where a beat's camera points. A beat with no `cam` keeps the one before it. */
-function camAt(tl: Timeline, i: number, measure: (names: string[]) => Box | null): Cam {
-  for (let j = i; j >= 0; j--) {
-    const cam = tl.beats[j].cam;
-    if (!cam) continue;
-    return cam === "whole" ? WHOLE : camFor(measure(camTargets(cam)));
-  }
-  return WHOLE;
-}
+import { CraftArcLogo, WaveIcon } from "../steps/AppShell";
+import { APP_W, WHOLE, camFor, camTargets, camTransform, cameraAt, type Box, type Timeline } from "./film";
 
 export function FilmStage({ tl, t, children }: { tl: Timeline; t: number; children: ReactNode }) {
   const app = useRef<HTMLDivElement>(null);
@@ -35,11 +26,7 @@ export function FilmStage({ tl, t, children }: { tl: Timeline; t: number; childr
       const y1 = Math.max(...rects.map((b) => b.bottom));
       return { x: (x0 - r.left) / k, y: (y0 - r.top) / k, w: (x1 - x0) / k, h: (y1 - y0) / k };
     };
-    const i = Math.max(0, tl.beats.findIndex((b) => t < b.end));
-    const idx = t >= tl.total ? tl.beats.length - 1 : i;
-    const cur = camAt(tl, idx, measure);
-    const prev = idx > 0 ? camAt(tl, idx - 1, measure) : cur;
-    const cam = mixCam(prev, cur, (t - tl.beats[idx].start) / CAMERA_MS);
+    const cam = cameraAt(tl, t, (c) => (c === "whole" ? WHOLE : camFor(measure(camTargets(c)))));
     root.style.transform = camTransform(cam);
     // The film fades in from the page color and out again at the end, so the loop restarts gently.
     if (fade.current) fade.current.style.opacity = String(Math.max(0, 1 - t / 300, (t - (tl.total - 450)) / 450));
@@ -53,7 +40,7 @@ export function FilmStage({ tl, t, children }: { tl: Timeline; t: number; childr
 }
 
 type User = { name: string; role: string; initial: string };
-/** The app at full size: the 62px top bar (wordmark, home, breadcrumb, bell, person) and the task header (back,
+/** The app at full size: the 62px top bar (the CraftArc logo top left, home, breadcrumb, bell, person) and the task header (back,
  *  title over "CraftArc Agent"). `overlay` is drawn over the whole card, such as a toast over the header. */
 export function FilmFrame({ crumbs, user, title, sub = "CraftArc Agent", overlay, children }: {
   crumbs: string[]; user: User; title: string; sub?: string; overlay?: ReactNode; children: ReactNode;
@@ -61,7 +48,7 @@ export function FilmFrame({ crumbs, user, title, sub = "CraftArc Agent", overlay
   return (
     <div className="film-card">
       <div className="film-top">
-        <ArcLogo className="film-logo" />
+        <CraftArcLogo className="film-logo" />
         <span className="ck-vsep" />
         <span className="ck-iconbtn"><Home className="ck-ico" aria-hidden="true" /></span>
         <span className="ck-crumbs">

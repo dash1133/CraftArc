@@ -2,6 +2,7 @@
   "id": "assess-1",
   "title": "Assess step 1: the self-assessment",
   "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "am_michael", "speed": 1.0, "lang": "en-us" },
   "beats": [
     { "id": "open", "kind": "hold", "ms": 1800, "cam": "whole" },
     { "id": "connect", "kind": "action", "ms": 3600, "cam": "menu+plus" },
@@ -15,8 +16,8 @@
       "text": "It’s fair. I’d add the Cedar board packs. Two went out late, and I want to own that." },
     { "id": "thanks", "kind": "agent", "cam": "thanks+orb",
       "text": "Thanks for raising it. I’ve added it as something to work on this year. For feedback, these colleagues saw your deal work first-hand." },
-    { "id": "replies", "kind": "action", "ms": 2400, "cam": "tray" },
-    { "id": "you2", "kind": "you", "cam": "whole", "text": "Yes, add all three.", "tail": 400 },
+    { "id": "replies", "kind": "action", "ms": 2000, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "whole", "text": "Yes, add all three.", "tail": 500 },
     { "id": "end", "kind": "hold", "ms": 2200 }
   ]
 }

@@ -460,7 +460,7 @@
 .ck .ck-m { position: relative; height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: #fff; border: 1px solid var(--ck-line); border-radius: 10px; overflow: hidden; box-shadow: var(--ck-drop); font-size: 11px; }
 /* the full app frame (Draft 4: 62px top bar with the ARC wordmark, breadcrumb, bell and person) */
 .ck .ck-m-top { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-bottom: 1px solid var(--ck-line); min-width: 0; }
-.ck .ck-m-logo { width: 46px; height: 14px; flex: none; display: block; }
+.ck .ck-m-logo { width: auto; height: 15px; flex: none; display: block; }
 .ck .ck-m-sep { width: 1px; height: 14px; background: var(--ck-line); margin: 0 2px; }
 .ck .ck-m-home { width: 18px; height: 18px; border-radius: 4px; background: var(--ck-band); display: grid; place-items: center; color: var(--ck-ink-2); flex: none; }
 .ck .ck-m-home .ck-ico, .ck .ck-m-bell .ck-ico { width: 10px; height: 10px; }

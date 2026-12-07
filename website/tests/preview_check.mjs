@@ -152,7 +152,7 @@ await test("the Assess step 1 film: embedded poster, plays muted from the page's
     for (let i = 0; i < 20 && !tt.cues?.length; i++) await new Promise((r) => setTimeout(r, 100));
     return tt.cues?.length ?? 0;
   });
-  assert(cues === 3, `the embedded captions load (${cues} of 3 agent cues)`);
+  assert(cues === 5, `the embedded captions load (${cues} of 5 cues: the agent's 3 and the person's 2)`);
   assert(!v.paused && v.muted && v.t > 0.5, `it plays muted while on screen (${JSON.stringify(v)})`);
   await p.click("#how-assess-1-panel [data-film-sound]");
   await p.waitForTimeout(600);
