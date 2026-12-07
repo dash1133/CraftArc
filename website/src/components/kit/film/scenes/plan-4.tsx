@@ -5,7 +5,8 @@
 // moved since the FY26 review. The focus areas fill in with their trend. The evaluator asks why, and the agent answers
 // from the evidence. Then it drafts the Q1 update for the board, with the flat area first under what needs attention,
 // and the camera moves in on its focus areas. The evaluator approves it with a quick reply, to go after Thursday's
-// leadership meeting, and the update is scheduled for the board. A person approves the board update.
+// leadership meeting, and the update is scheduled for the board. The agent will keep checking at every checkpoint and
+// keep the leadership team and the board updated. A person approves the board update.
 // The camera moves in on the focus areas as they fill, the board update's focus areas, the quick replies and the
 // approval (ARC Visual System, section 10). Sample figures (a made-up 45-person firm, as in the step image). The words
 // on screen are the words spoken.

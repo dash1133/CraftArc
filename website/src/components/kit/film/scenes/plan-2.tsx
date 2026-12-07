@@ -81,7 +81,6 @@ export default function Scene({ t }: { t: number }) {
       {shown(t, at("options")) && <AgentTurn style={appear(t, at("options"))}>{line("options")}</AgentTurn>}
       {shown(t, at("view")) && <AgentTurn style={appear(t, at("view"))}>{line("view")} <SourceChip>FY24 to FY26</SourceChip></AgentTurn>}
       {shown(t, at("you2", 200)) && <YouTurn cam="you2" initial={EVALUATOR.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
-      {shown(t, at("agreed", 500)) && <Done t={t} at={at("agreed", 500)}>Focus area recorded for the leadership team</Done>}
       {shown(t, at("done")) && <AgentTurn style={appear(t, at("done"))}>{line("done")}</AgentTurn>}
     </>
   );

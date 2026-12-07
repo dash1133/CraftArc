@@ -9,7 +9,7 @@
       "text": "Your firm chose to speed up first-time managers. I read the research on what helps them grow, and three cycles of your own results." },
     { "id": "worked", "kind": "action", "ms": 3800, "cam": "worked" },
     { "id": "finding", "kind": "agent",
-      "text": "In your firm, practice on the job did better than the classroom. I wove the top three into a path, in the order they worked best." },
+      "text": "In your firm, practice on the job did better than the classroom. I wove the top three into a path." },
     { "id": "path", "kind": "action", "ms": 3400, "cam": "subtabs+path" },
     { "id": "you1", "kind": "you", "text": "Good. How would it look for Mia Chen?" },
     { "id": "mia", "kind": "action", "ms": 3600, "cam": "subtabs+mia" },

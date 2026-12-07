@@ -117,7 +117,7 @@ export default function Scene({ t }: { t: number }) {
             )}
             {tab === 1 && (
               <div className="f-grow-4-pane" data-cam="path">
-                <span className="f-grow-4-q">Woven from what worked in your firm, in the order it worked best</span>
+                <span className="f-grow-4-q">Woven from what worked in your firm</span>
                 {PATH.map((r, i) => (
                   <div key={r.what} className="ck-m-match f-grow-4-step" style={dimmed(appear(t, at("path", 500 + i * 320)), i === 3)}>
                     <span className="f-grow-4-when">{r.when}</span>

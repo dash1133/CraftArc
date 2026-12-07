@@ -344,6 +344,11 @@ def film_lines(scripts=None):
     return out
 
 
+def forbidden_in(word, low):
+    """True if a forbidden word stands on its own in the lowercased text ("candida" is not in "candidates")."""
+    return re.search(r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])", low) is not None
+
+
 def film_errors(lines):
     """The writing rules, forbidden words and prices for the films' spoken lines."""
     errs = []
@@ -352,7 +357,7 @@ def film_errors(lines):
         for msg in style_findings(t.replace("\u2019", "'"), "sample", False):
             errs.append(f"[{msg}] {where}: {t[:90]}")
         for w in FORBIDDEN:
-            if w in t.lower():
+            if forbidden_in(w, t.lower()):
                 errs.append(f"[forbidden '{w}'] {where}: {t[:90]}")
         if PRICE.search(t):
             errs.append(f"[a price or money figure] {where}: {t[:90]}")
@@ -397,7 +402,7 @@ def check(items, ap, source=None):
             warnings.append(f"[placeholder, blocked by launch_check.py] {t[:90]}")
         # 4. never on any page
         for w in FORBIDDEN:
-            if re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", low):
+            if forbidden_in(w, low):
                 errors.append(f"[forbidden '{w}'] {where}: {t[:90]}")
         if not approved and PRICE.search(t):
             errors.append(f"[a price or money figure that is not in the approved copy] {where}: {t[:90]}")
