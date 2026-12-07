@@ -26,7 +26,6 @@ const FIRST = SUBJECT.name.split(" ")[0];
 const SPLIT = at("split", 700);
 const NOTE_AT = at("split", 2000);
 /** The height the quick replies take above the composer, in the kit's step-image pixels (as in the pilot). */
-const TRAY_H = 44;
 
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 /** A document that scrolls itself by film time: from each stop's time it moves to the element marked
@@ -86,10 +85,8 @@ export default function Scene({ t }: { t: number }) {
   const split = t >= SPLIT;
   const approved = t >= at("approved", 400);
   const marks = t >= at("marks", 2500) ? [1, 2] : t >= at("marks", 600) ? [1] : [];
-  // The quick replies stay open while Morgan answers, and "Approve both" lights up as she says it. The orb rises to
-  // make room while they are open, as in the pilot.
+  // The quick replies stay open while Morgan answers, and "Approve both" lights up as she says it.
   const repliesUntil = vEnd("you3") + 300;
-  const lift = Math.min(1, Math.max(0, (t - at("replies")) / 380), Math.max(0, (repliesUntil + 260 - t) / 260));
   const turns = (
     <>
       <AgentTurn style={appear(t, 0)}>{line("open")}</AgentTurn>
@@ -118,7 +115,6 @@ export default function Scene({ t }: { t: number }) {
             placeholder="Ask anything…"
             live
             orb={orbAt(tl, t, [[SPLIT, NOTE_AT]])}
-            orbStyle={{ paddingBottom: 12 + TRAY_H * lift }}
             replies={{ options: ["Approve both", "Edit first"], picked: t >= vStart("you3") + 300 ? 0 : undefined, style: appear(t, at("replies"), repliesUntil) }}
           >
             {turns}

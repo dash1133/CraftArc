@@ -23,7 +23,6 @@ import voice from "../scripts/grow-1.voice.json";
 export const tl = buildTimeline(script as unknown as FilmScript, voice);
 const { beat, at, line, vStart, vEnd } = cues(tl);
 /** The height the quick replies take above the composer, in the kit's step-image pixels. */
-const TRAY_H = 44;
 
 /** What the next role asks, in behaviors the evaluator can observe (the step image's wording and ratings). */
 const NEEDS: { c: string; r: Level; b: string }[] = [
@@ -71,10 +70,8 @@ export default function Scene({ t }: { t: number }) {
   const needsOn = shown(t, at("needs"), at("routes", 1400));
   const routesOn = shown(t, at("routes"), at("plan", 1400));
   const planOn = t >= at("plan");
-  // The quick replies stay open while Jordan answers, and "Managing Director" lights up as he says it. The orb rises to
-  // make room while they are open, and settles again after.
+  // The quick replies stay open while Jordan answers, and "Managing Director" lights up as he says it.
   const trayUntil = vEnd("you2") + 250;
-  const trayLift = Math.min(1, Math.max(0, (t - at("replies")) / 380), Math.max(0, (trayUntil + 260 - t) / 260));
   const picked = t >= vStart("you2") + (beat("you2").voiceMs ?? 0) * 0.55 ? 0 : undefined;
   const chosen = t >= at("agreed", 250);
   // "Your evaluator agreed both are open": the agreement shows as the agent says it.
@@ -90,29 +87,25 @@ export default function Scene({ t }: { t: number }) {
         tabs={[{ label: "Development plan", on: true }, { label: "Tracking" }, { label: "Review suggestions" }]}
       >
         <FilmBody>
-          {/* The conversation keeps clear of the orb and the quick replies (see grow-1.css). */}
-          <div className="f-grow-1-col" style={{ "--f-grow-1-lift": `${TRAY_H * trayLift}px` } as CSSProperties}>
-            <AgentColumn
-              t={t}
-              width={split ? 400 : 600}
-              side={split}
-              placeholder="Ask anything…"
-              live
-              orb={orbAt(tl, t)}
-              orbStyle={{ paddingBottom: 12 + TRAY_H * trayLift }}
-              replies={{ options: ["Managing Director", "Portfolio Operations"], picked, style: appear(t, at("replies"), trayUntil) }}
-            >
-              <AgentTurn style={appear(t, 0)}>{line("welcome")}</AgentTurn>
-              {shown(t, at("you1")) && <YouTurn initial={SUBJECT.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}
-              {shown(t, at("two")) && <AgentTurn style={appear(t, at("two"))}>{line("two")} <SourceChip>Leadership model</SourceChip></AgentTurn>}
-              {shown(t, at("open")) && <AgentTurn style={appear(t, at("open"))}>{line("open")}</AgentTurn>}
-              {shown(t, at("you2")) && <YouTurn cam="you2" initial={SUBJECT.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
-              {shown(t, at("agreed", 300)) && (
-                <div className="ck-m-done" style={appear(t, at("agreed", 300))}><Check className="ck-ico" aria-hidden="true" />Route agreed with {EVALUATOR.name}</div>
-              )}
-              {shown(t, at("milestones")) && <AgentTurn style={appear(t, at("milestones"))}>{line("milestones")}</AgentTurn>}
-            </AgentColumn>
-          </div>
+          <AgentColumn
+            t={t}
+            width={split ? 400 : 600}
+            side={split}
+            placeholder="Ask anything…"
+            live
+            orb={orbAt(tl, t)}
+            replies={{ options: ["Managing Director", "Portfolio Operations"], picked, style: appear(t, at("replies"), trayUntil) }}
+          >
+            <AgentTurn style={appear(t, 0)}>{line("welcome")}</AgentTurn>
+            {shown(t, at("you1")) && <YouTurn initial={SUBJECT.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}
+            {shown(t, at("two")) && <AgentTurn style={appear(t, at("two"))}>{line("two")} <SourceChip>Leadership model</SourceChip></AgentTurn>}
+            {shown(t, at("open")) && <AgentTurn style={appear(t, at("open"))}>{line("open")}</AgentTurn>}
+            {shown(t, at("you2")) && <YouTurn cam="you2" initial={SUBJECT.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
+            {shown(t, at("agreed", 300)) && (
+              <div className="ck-m-done" style={appear(t, at("agreed", 300))}><Check className="ck-ico" aria-hidden="true" />Route agreed with {EVALUATOR.name}</div>
+            )}
+            {shown(t, at("milestones")) && <AgentTurn style={appear(t, at("milestones"))}>{line("milestones")}</AgentTurn>}
+          </AgentColumn>
           {split && (
             <div className="film-work f-grow-1-work">
               {needsOn && (

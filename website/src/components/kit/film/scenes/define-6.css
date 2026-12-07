@@ -1,0 +1,26 @@
+/* Define step 6 film: the change to the standard (2025, 2026 and why), and its roll-out in three steps (the approved
+   update, the agent's prompts and instructions, every conversation). */
+.ck .f-define-6-ver { font-size: 10px; font-weight: 500; color: var(--ck-muted); }
+.ck .f-define-6-what { display: grid; gap: 16px; padding: 14px 8px; }
+.ck .f-define-6-evo { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); align-items: stretch; gap: 8px; }
+.ck .f-define-6-evo .ck-evo { min-height: 132px; padding: 14px 16px; gap: 10px; }
+.ck .f-define-6-evo .ck-evo p { font-size: 15px; line-height: 1.5; }
+.ck .f-define-6-evo .ck-evo-y { font-size: 12px; }
+.ck .f-define-6-arrow { display: grid; place-items: center; color: var(--ck-faint); }
+.ck .f-define-6-arrow .ck-ico { width: 18px; height: 18px; }
+.ck .f-define-6-why { padding: 11px 13px; border-radius: 8px; background: var(--ck-wash); border: 1px solid var(--ck-line); font-size: 13.5px; color: var(--ck-ink-2); line-height: 1.55; }
+.ck .f-define-6-why b { color: var(--ck-ink); }
+.ck .f-define-6-flow { display: grid; grid-template-columns: 196px 28px 196px 28px minmax(0, 1fr); align-items: center; padding: 18px 6px; }
+.ck .f-define-6-card { display: grid; gap: 7px; align-content: start; padding: 14px 15px; border: 1px solid var(--ck-line); border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.ck .f-define-6-card > b { font-size: 13.5px; line-height: 1.3; color: var(--ck-ink); }
+.ck .f-define-6-sub { font-size: 11px; color: var(--ck-muted); }
+.ck .f-define-6-card .ck-pill { font-size: 9.5px; padding: 3px 6px; }
+.ck .f-define-6-card .ck-pill .ck-ico { width: 10px; height: 10px; }
+.ck .f-define-6-chk { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ck-ink-2); }
+.ck .f-define-6-chk .ck-ico { width: 12px; height: 12px; color: var(--ck-ink-2); }
+.ck .f-define-6-wide { padding-bottom: 0; }
+.ck .f-define-6-wide .ck-okrow { font-size: 12.5px; padding: 8px 0; }
+.ck .f-define-6-wide .ck-card-t > b { font-size: 13.5px; }
+.ck .f-define-6-zero { margin: 3px -15px 0; padding: 10px 15px !important; background: var(--ck-wash); border-radius: 0 0 10px 10px; }
+.ck .f-define-6-zero .ck-ok { background: #fff; color: var(--ck-ink-2); box-shadow: inset 0 0 0 1px var(--ck-line-2); }
+.ck .f-define-6-zero b { font-size: 15px; }

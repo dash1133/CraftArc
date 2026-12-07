@@ -20,7 +20,6 @@ import voice from "../scripts/grow-2.voice.json";
 export const tl = buildTimeline(script as unknown as FilmScript, voice);
 const { beat, at, line, vStart, vEnd } = cues(tl);
 /** The height the quick replies take above the composer, in the kit's step-image pixels. */
-const TRAY_H = 44;
 
 const MATCHES = [
   { icon: Users, title: "Mentor · Priya Nair, MD", s: "Built an origination channel last year", cam: "mentor" },
@@ -55,7 +54,6 @@ export default function Scene({ t }: { t: number }) {
   const matchOn = shown(t, at("match"), at("later", 1400));
   const updated = t >= at("track", 600);
   const repliesUntil = vEnd("you1") + 250;
-  const trayLift = Math.min(1, Math.max(0, (t - at("replies")) / 380), Math.max(0, (repliesUntil + 260 - t) / 260));
   // "Book it" lights up as Jordan says it.
   const picked = t >= vStart("you1") + (beat("you1").voiceMs ?? 0) * 0.2 ? 0 : undefined;
   const fill = updated ? 50 + 12 * Math.min(1, (t - at("track", 600)) / 800) : 50;
@@ -76,31 +74,27 @@ export default function Scene({ t }: { t: number }) {
         tabs={[{ label: "Development plan", on: !tracking }, { label: "Tracking", on: tracking }, { label: "Review suggestions" }]}
       >
         <FilmBody>
-          {/* The conversation keeps clear of the orb and the quick replies (see grow-2.css). */}
-          <div className="f-grow-2-col" style={{ "--f-grow-2-lift": `${TRAY_H * trayLift}px` } as CSSProperties}>
-            <AgentColumn
-              t={t}
-              width={split ? 400 : 600}
-              side={split}
-              placeholder="Ask anything…"
-              live
-              orb={orbAt(tl, t)}
-              orbStyle={{ paddingBottom: 12 + TRAY_H * trayLift }}
-              replies={{ options: ["Book it", "Find another time"], picked, style: appear(t, at("replies"), repliesUntil) }}
-            >
-              {PROGRESS.map((p) => (
-                <div key={p} className="ck-m-done" style={appear(t, 0)}><Check className="ck-ico" aria-hidden="true" />{p}</div>
-              ))}
-              <AgentTurn style={appear(t, 0)}>{line("found")}</AgentTurn>
-              {shown(t, at("priya")) && <AgentTurn style={appear(t, at("priya"))}>{line("priya")}</AgentTurn>}
-              {shown(t, at("you1")) && <YouTurn cam="you1" initial={SUBJECT.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}
-              {shown(t, at("booked")) && <AgentTurn style={appear(t, at("booked"))}>{line("booked")}</AgentTurn>}
-              {shown(t, at("later", 300)) && <div className="ck-m-sec f-grow-2-later" style={appear(t, at("later", 300))}>Wednesday, a week later</div>}
-              {shown(t, at("follow")) && <AgentTurn style={appear(t, at("follow"))}>{line("follow")}</AgentTurn>}
-              {shown(t, at("you2")) && <YouTurn initial={SUBJECT.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
-              {shown(t, at("logged")) && <AgentTurn style={appear(t, at("logged"))}>{line("logged")}</AgentTurn>}
-            </AgentColumn>
-          </div>
+          <AgentColumn
+            t={t}
+            width={split ? 400 : 600}
+            side={split}
+            placeholder="Ask anything…"
+            live
+            orb={orbAt(tl, t)}
+            replies={{ options: ["Book it", "Find another time"], picked, style: appear(t, at("replies"), repliesUntil) }}
+          >
+            {PROGRESS.map((p) => (
+              <div key={p} className="ck-m-done" style={appear(t, 0)}><Check className="ck-ico" aria-hidden="true" />{p}</div>
+            ))}
+            <AgentTurn style={appear(t, 0)}>{line("found")}</AgentTurn>
+            {shown(t, at("priya")) && <AgentTurn style={appear(t, at("priya"))}>{line("priya")}</AgentTurn>}
+            {shown(t, at("you1")) && <YouTurn cam="you1" initial={SUBJECT.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}
+            {shown(t, at("booked")) && <AgentTurn style={appear(t, at("booked"))}>{line("booked")}</AgentTurn>}
+            {shown(t, at("later", 300)) && <div className="ck-m-sec f-grow-2-later" style={appear(t, at("later", 300))}>Wednesday, a week later</div>}
+            {shown(t, at("follow")) && <AgentTurn style={appear(t, at("follow"))}>{line("follow")}</AgentTurn>}
+            {shown(t, at("you2")) && <YouTurn initial={SUBJECT.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
+            {shown(t, at("logged")) && <AgentTurn style={appear(t, at("logged"))}>{line("logged")}</AgentTurn>}
+          </AgentColumn>
           {split && (
             <div className="film-work f-grow-2-work">
               {matchOn && (

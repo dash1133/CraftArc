@@ -20,7 +20,7 @@ import voice from "../scripts/define-5.voice.json";
 export const tl = buildTimeline(script as unknown as FilmScript, voice);
 const { at, line, vStart, vEnd } = cues(tl);
 
-const READ = [{ n: 46, label: "Contributor interviews" }, { n: 18, label: "Self-reviews" }, { n: 6, label: "Evaluators" }];
+const READ = [{ n: 46, label: "Contributor interviews" }, { n: 18, label: "Self-reviews" }, { n: 6, label: "Evaluator sessions" }];
 const THEMES = [
   { icon: HelpCircle, label: "Points of confusion", n: 12 },
   { icon: Lightbulb, label: "Suggested new competencies", n: 7 },
@@ -56,6 +56,8 @@ export default function Scene({ t }: { t: number }) {
   const opened = t >= at("open", 700);
   const repliesUntil = vEnd("yes") + 300;
   const picked = t >= vStart("yes") + 300 ? 0 : undefined;
+  // "Every transcript is anonymized" shows as the agent says it, at the end of its first line
+  const anonAt = vStart("read") + (vEnd("read") - vStart("read")) * 0.74;
   // the counts run up as the themes appear
   const count = (n: number, i: number) => Math.round(n * Math.min(1, Math.max(0, (t - at("themes", 400 + i * 200)) / 1100)));
   let q = 0;
@@ -86,7 +88,7 @@ export default function Scene({ t }: { t: number }) {
           </AgentColumn>
           <WorkPanel
             title="What people said"
-            right={<span className="f-define-5-anon"><Lock className="ck-ico" aria-hidden="true" />Every transcript is anonymized</span>}
+            right={<span className="f-define-5-anon" style={appear(t, anonAt)}><Lock className="ck-ico" aria-hidden="true" />Every transcript is anonymized</span>}
           >
             <div className="f-define-5-body">
               <div data-cam="stats">

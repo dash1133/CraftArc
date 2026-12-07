@@ -24,9 +24,3 @@
 .ck .f-grow-2-pane .ck-m-act .ck-ico { width: 13px; height: 13px; }
 .ck .f-grow-2-pane .ck-m-act em { font-size: 10px; }
 .ck .f-grow-2-later { text-align: center; padding: 2px 0; }
-/* AgentColumn docks the orb (and the quick replies) over the bottom of the conversation. Once the conversation fills
-   the column its newest turn would sit under them, so the feed keeps their height clear. */
-.ck .f-grow-2-col { display: contents; }
-.ck .f-grow-2-col .film-feed { padding-bottom: calc(84px + var(--f-grow-2-lift, 0px)); }
-/* As in the kit's agent pane, older turns fade out at the top as the conversation scrolls, so none is cut hard. */
-.ck .f-grow-2-col .film-feed { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16px); mask-image: linear-gradient(180deg, transparent 0, #000 16px); }

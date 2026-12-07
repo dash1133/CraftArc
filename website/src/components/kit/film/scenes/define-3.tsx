@@ -87,7 +87,6 @@ export default function Scene({ t }: { t: number }) {
                   {shown(t, vStart("quote2")) && <Quote text={QUOTE2} source="HR policy · Ratings handbook, section 2" style={appear(t, vStart("quote2"))} />}
                 </AgentTurn>
               )}
-              <div className="f-define-3-room" />
             </AgentColumn>
           </div>
         </FilmBody>

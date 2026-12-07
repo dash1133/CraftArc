@@ -194,10 +194,18 @@ export function FilmBody({ children, style }: { children: ReactNode; style?: CSS
   return <div className="film-z film-bodyz" style={style}>{children}</div>;
 }
 
+/** The quick replies' height above the composer, in the kit's pixels. */
+export const TRAY_H = 44;
+/** The orb's height with its label and the room under it, which the conversation keeps clear. */
+export const ORB_H = 84;
+
 /** The CraftArc Agent's column: the conversation (`children`), then, docked at the bottom, the voice orb (while voice is
  *  live), the quick replies, the connectors menu and the composer, as in the pilot. The conversation keeps its newest
  *  turn in view: while the turns fit they sit at the top, and when they no longer fit the older ones move up out of
  *  view. Draw a turn only once it has appeared (`shown`), so turns still to come take no room.
+ *  The orb and the quick replies sit over the end of the conversation, so the conversation keeps their height clear
+ *  (`ORB_H`, plus `TRAY_H` while the replies show), the orb rises above the replies while they show, and an older turn
+ *  cut at the top fades out rather than ending hard.
  *  `width` is in the kit's pixels (600 for a conversation on its own, centered; about 400 beside a work panel). */
 export function AgentColumn({ t, width = 600, placeholder, live = false, orb, orbStyle, replies, menu, plusTap, voiceTap, side, children }: {
   t: number; width?: number; placeholder: string; live?: boolean;
@@ -211,15 +219,18 @@ export function AgentColumn({ t, width = 600, placeholder, live = false, orb, or
   side?: boolean;
   children: ReactNode;
 }) {
+  // How far the quick replies are in (0 to 1): the orb rises by that share of their height, and the conversation
+  // keeps the same room clear.
+  const lift = replies ? Math.min(1, Math.max(0, Number(replies.style?.opacity ?? 1))) : 0;
   return (
     <div className={`film-col ${side ? "film-side" : ""}`} style={{ width }}>
-      <div className="film-feed film-scroll">
+      <div className="film-feed film-scroll" style={{ paddingBottom: (orb ? ORB_H : 8) + TRAY_H * lift }}>
         {children}
         <div className="film-fill" />
       </div>
       <div className="film-dock">
         <div className="film-above">
-          {orb && <div className="film-orb" data-cam="orb" style={orbStyle}><VoiceOrb state={orb} size={52} label /></div>}
+          {orb && <div className="film-orb" data-cam="orb" style={{ paddingBottom: 12 + TRAY_H * lift, ...orbStyle }}><VoiceOrb state={orb} size={52} label /></div>}
           {replies && (
             <div data-cam="tray" style={{ ...replies.style, position: "absolute", left: 0, right: 0, bottom: 0 }}>
               <QuickReplies options={replies.options} picked={replies.picked} />

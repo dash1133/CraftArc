@@ -21,7 +21,6 @@ export const tl = buildTimeline(script as unknown as FilmScript, voice);
 const { at, line, vStart, vEnd } = cues(tl);
 const HALE = EVALUATOR;
 /** The height the quick replies take above the composer, in the kit's step-image pixels. */
-const TRAY_H = 44;
 
 /** Owen's self-assessment and his colleagues' view on a 0 to 2 scale (Developing to Distinctive), as in the step image.
  *  `prev` is Annual review 2025: [self, colleagues]. */
@@ -94,8 +93,6 @@ export default function Scene({ t }: { t: number }) {
   const tab = t >= at("set") ? 2 : t >= at("saw") ? 1 : 0;
   const repliesUntil = vEnd("you2") + 300;
   const picked = t >= vStart("you2") + 500 ? 0 : undefined;
-  // The orb rises while the quick replies are open, so they never cover it, and settles again after.
-  const lift = Math.min(ramp(t, at("replies"), 380), 1 - ramp(t, repliesUntil, 260));
   const orb = orbAt(tl, t, [[vEnd("you1"), at("saw", 600)], [vEnd("you2"), at("set", 600)]]);
   return (
     <FilmStage tl={tl} t={t}>
@@ -113,7 +110,6 @@ export default function Scene({ t }: { t: number }) {
             placeholder="Ask anything…"
             live
             orb={orb}
-            orbStyle={{ paddingBottom: 12 + TRAY_H * lift }}
             replies={{ options: ["Set a checkpoint", "Talk to Owen first"], picked, style: appear(t, at("replies"), repliesUntil) }}
           >
             <div className="ck-m-done" style={appear(t, 0, Infinity, 1)}><Check className="ck-ico" aria-hidden="true" />Compared Owen’s self-assessment with 5 colleagues</div>
@@ -125,8 +121,6 @@ export default function Scene({ t }: { t: number }) {
             {shown(t, at("you2", 200)) && <YouTurn cam="you2" initial={HALE.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
             {shown(t, at("set", 900)) && <div className="ck-m-done" style={appear(t, at("set", 900))}><Check className="ck-ico" aria-hidden="true" />Checkpoint set for Owen · Q1 2027</div>}
             {shown(t, at("done")) && <AgentTurn style={appear(t, at("done"))}>{line("done")}</AgentTurn>}
-            {/* room for the orb (and the quick replies) docked over the end of the conversation */}
-            <div aria-hidden="true" style={{ height: 78 + TRAY_H * lift }} />
           </AgentColumn>
           <WorkPanel
             t={t}

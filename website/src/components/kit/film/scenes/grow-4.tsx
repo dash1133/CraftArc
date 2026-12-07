@@ -20,7 +20,6 @@ export const tl = buildTimeline(script as unknown as FilmScript, voice);
 const { at, line, vStart, vEnd } = cues(tl);
 const HALE = EVALUATOR;
 /** The height the quick replies take above the composer, in the kit's step-image pixels. */
-const TRAY_H = 44;
 
 /** What worked for first-time managers in the firm, as in the step image: the share rated a level higher in People
  *  Leadership at the next cycle. */
@@ -53,8 +52,6 @@ export default function Scene({ t }: { t: number }) {
   const sent = t >= vEnd("you2") + 300;
   const repliesUntil = vEnd("you2") + 300;
   const picked = t >= vStart("you2") + 400 ? 0 : undefined;
-  // The orb rises while the quick replies are open, so they never cover it, and settles again after.
-  const lift = Math.min(ramp(t, at("replies"), 380), 1 - ramp(t, repliesUntil, 260));
   const orb = orbAt(tl, t, [[vEnd("you1"), at("mia", 600)]]);
   return (
     <FilmStage tl={tl} t={t}>
@@ -76,7 +73,6 @@ export default function Scene({ t }: { t: number }) {
             placeholder="Ask anything…"
             live
             orb={orb}
-            orbStyle={{ paddingBottom: 12 + TRAY_H * lift }}
             replies={{ options: ["Send to Mia and her evaluator", "Edit the path first"], picked, style: appear(t, at("replies"), repliesUntil) }}
           >
             <div className="ck-m-done" style={appear(t, 0, Infinity, 1)}><Check className="ck-ico" aria-hidden="true" />Read research on developing first-time managers</div>
@@ -88,8 +84,6 @@ export default function Scene({ t }: { t: number }) {
             {shown(t, at("fit")) && <AgentTurn style={appear(t, at("fit"))}>{line("fit")}</AgentTurn>}
             {shown(t, at("you2", 200)) && <YouTurn cam="you2" initial={HALE.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
             {sent && <div className="ck-m-done" style={appear(t, vEnd("you2") + 300)}><Check className="ck-ico" aria-hidden="true" />Sent to Mia Chen and her evaluator for review</div>}
-            {/* room for the orb (and the quick replies) docked over the end of the conversation */}
-            <div aria-hidden="true" style={{ height: 78 + TRAY_H * lift }} />
           </AgentColumn>
           <WorkPanel
             t={t}

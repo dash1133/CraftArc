@@ -28,7 +28,7 @@ export type Beat =
    *  voice for this line, such as the same question in another language. */
   | { id: string; kind: "agent"; text: string; say?: string; cam?: string; tail?: number; voice?: Voice }
   /** The person speaks `text` in their own voice, and it shows as their turn while the orb listens. */
-  | { id: string; kind: "you"; text: string; say?: string; cam?: string; tail?: number; voice?: Voice }
+  | { id: string; kind: "you"; text: string; say?: string; cam?: string; tail?: number; voice?: Voice; name?: string }
   /** Something happens on screen for `ms` milliseconds (a menu, a toast), or the film holds on the whole app. */
   | { id: string; kind: "action" | "hold"; ms: number; cam?: string };
 
@@ -158,7 +158,8 @@ export function cameraAt(tl: Timeline, t: number, resolve: (cam: string) => Cam)
   return mixCam(from, to, (t - at) / CAMERA_MS);
 }
 
-/** WebVTT captions for the voice lines: the CraftArc Agent's and, where they speak, the person's (`youName`). */
+/** WebVTT captions for the voice lines: the CraftArc Agent's and, where they speak, the person's (`youName`, or the
+ *  line's own `name` when a film has more than one person, as in Define step 4). */
 export function captionsVtt(tl: Timeline, youName = tl.youName ?? "You") {
   const ts = (ms: number) => {
     const d = new Date(Math.max(0, Math.round(ms)));
@@ -167,7 +168,8 @@ export function captionsVtt(tl: Timeline, youName = tl.youName ?? "You") {
   const cues = tl.beats.filter((b) => talks(b) && b.voiceMs).map((b) => {
     const s = voiceStart(b);
     const text = (b as { text: string }).text;
-    return `${ts(s)} --> ${ts(s + (b.voiceMs ?? 0))}\n${b.kind === "agent" ? "CraftArc Agent" : youName}: ${text}`;
+    const who = b.kind === "agent" ? "CraftArc Agent" : (("name" in b && b.name) || youName);
+    return `${ts(s)} --> ${ts(s + (b.voiceMs ?? 0))}\n${who}: ${text}`;
   });
   return `WEBVTT\n\n${cues.join("\n\n")}\n`;
 }

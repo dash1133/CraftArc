@@ -13,10 +13,10 @@
       "text": "Once you approve it, I’ll apply it in every self-assessment, contributor interview and coaching conversation." },
     { "id": "replies", "kind": "action", "ms": 1700, "cam": "tray" },
     { "id": "approve", "kind": "you", "cam": "tray+you", "text": "Approve it, and roll it out today.", "tail": 400 },
-    { "id": "rollout", "kind": "action", "ms": 5200, "cam": "flow" },
+    { "id": "rollout", "kind": "action", "ms": 6000, "cam": "flow" },
     { "id": "done", "kind": "agent",
       "text": "Done. From today, every conversation uses the new standard. Nobody had to rewrite a guide or retrain anyone." },
-    { "id": "zero", "kind": "action", "ms": 2200, "cam": "zero" },
+    { "id": "zero", "kind": "action", "ms": 2400, "cam": "carried" },
     { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
   ]
 }
