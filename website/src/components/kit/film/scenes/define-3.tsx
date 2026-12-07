@@ -55,40 +55,40 @@ export default function Scene({ t }: { t: number }) {
       >
         <FilmBody>
           <div className="f-define-3-wrap">
-          <AgentColumn
-            t={t}
-            placeholder="Tell me about your work this review period…"
-            live
-            orb={orbAt(tl, t, [[vEnd("lookup"), vStart("quote1")]])}
-          >
-            <AgentTurn style={appear(t, 0)}>{line("ask")}</AgentTurn>
-            {shown(t, at("you1", 200)) && <YouTurn initial={PERSON.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}
-            {shown(t, at("bar")) && <AgentTurn style={appear(t, at("bar"))}>{line("bar")}</AgentTurn>}
-            {shown(t, at("you2", 200)) && <YouTurn initial={PERSON.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
-            {shown(t, at("lookup")) && (
-              <AgentTurn cam="lookup" style={appear(t, at("lookup"))}>
-                {line("lookup")}
-                <span className="f-define-3-srcs">
-                  {SOURCES.map(({ icon: Icon, label }, i) => {
-                    const done = t >= at("check", 500 + i * 550);
-                    return (
-                      <span key={label} className={`ck-src f-define-3-src ${done ? "f-define-3-on" : ""}`}>
-                        {done ? <Check className="ck-ico" aria-hidden="true" /> : <Icon className="ck-ico" aria-hidden="true" />}{label}
-                      </span>
-                    );
-                  })}
-                </span>
-              </AgentTurn>
-            )}
-            {shown(t, at("quote1")) && (
-              <AgentTurn style={appear(t, at("quote1"))}>
-                {LEAD.replace(/\.$/, ":")}
-                {shown(t, q1) && <Quote text={QUOTE1} source="Approved leadership discussion · 12 Mar 2026" style={appear(t, q1)} />}
-                {shown(t, vStart("quote2")) && <Quote text={QUOTE2} source="HR policy · Ratings handbook, section 2" style={appear(t, vStart("quote2"))} />}
-              </AgentTurn>
-            )}
-            <div className="f-define-3-room" />
-          </AgentColumn>
+            <AgentColumn
+              t={t}
+              placeholder="Tell me about your work this review period…"
+              live
+              orb={orbAt(tl, t, [[vEnd("lookup"), vStart("quote1")]])}
+            >
+              <AgentTurn style={appear(t, 0)}>{line("ask")}</AgentTurn>
+              {shown(t, at("you1", 200)) && <YouTurn initial={PERSON.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}
+              {shown(t, at("bar")) && <AgentTurn style={appear(t, at("bar"))}>{line("bar")}</AgentTurn>}
+              {shown(t, at("you2", 200)) && <YouTurn initial={PERSON.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>}
+              {shown(t, at("lookup")) && (
+                <AgentTurn cam="lookup" style={appear(t, at("lookup"))}>
+                  {line("lookup")}
+                  <span className="f-define-3-srcs">
+                    {SOURCES.map(({ icon: Icon, label }, i) => {
+                      const done = t >= at("check", 500 + i * 550);
+                      return (
+                        <span key={label} className={`ck-src f-define-3-src ${done ? "f-define-3-on" : ""}`}>
+                          {done ? <Check className="ck-ico" aria-hidden="true" /> : <Icon className="ck-ico" aria-hidden="true" />}{label}
+                        </span>
+                      );
+                    })}
+                  </span>
+                </AgentTurn>
+              )}
+              {shown(t, at("quote1")) && (
+                <AgentTurn style={appear(t, at("quote1"))}>
+                  {LEAD.replace(/\.$/, ":")}
+                  {shown(t, q1) && <Quote text={QUOTE1} source="Approved leadership discussion · 12 Mar 2026" style={appear(t, q1)} />}
+                  {shown(t, vStart("quote2")) && <Quote text={QUOTE2} source="HR policy · Ratings handbook, section 2" style={appear(t, vStart("quote2"))} />}
+                </AgentTurn>
+              )}
+              <div className="f-define-3-room" />
+            </AgentColumn>
           </div>
         </FilmBody>
       </FilmFrame>
