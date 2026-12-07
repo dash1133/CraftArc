@@ -1,0 +1,29 @@
+/* Grow step 4 film: the work panel's content at the size of the whole app (the step image's parts, larger). */
+.ck .f-grow-4-pane { display: grid; align-content: start; gap: 14px; padding: 6px 4px 0; }
+.ck .f-grow-4-q { font-size: 11px; color: var(--ck-muted); }
+.ck .f-grow-4-meta { font-size: 10px; font-weight: 400; color: var(--ck-muted); }
+.ck .f-grow-4-bar { display: grid; gap: 8px; padding: 8px 0; }
+.ck .f-grow-4-bar > div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ck-ink-2); }
+.ck .f-grow-4-bar b { color: var(--ck-ink); font-size: 14px; }
+.ck .f-grow-4-bar .ck-meter { height: 12px; border-radius: 6px; }
+.ck .f-grow-4-bar .ck-meter i { border-radius: 5px; }
+.ck .f-grow-4-step { grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 9px; font-size: 12px; }
+.ck .f-grow-4-step b { font-size: 13px; font-weight: 600; }
+.ck .f-grow-4-when { font-size: 10px; font-weight: 700; color: var(--ck-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ck .f-grow-4-v { font-size: 12px; color: var(--ck-muted); }
+.ck .f-grow-4-who { display: flex; align-items: flex-start; gap: 10px; }
+.ck .f-grow-4-who > span:first-child { display: grid; gap: 2px; font-size: 11px; color: var(--ck-muted); }
+.ck .f-grow-4-who b { font-size: 14px; color: var(--ck-ink); }
+.ck .f-grow-4-pill { margin-left: auto; }
+.ck .f-grow-4-pill .ck-pill { font-size: 10px; padding: 3px 8px; }
+.ck .f-grow-4-beh { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; padding: 8px 0 12px; font-size: 13px; border-bottom: 1px solid var(--ck-line); }
+.ck .f-grow-4-beh b { font-size: 13px; margin-bottom: 4px; }
+.ck .f-grow-4-beh .ck-rs-marks { height: 14px; }
+.ck .f-grow-4-beh .ck-rs-marks svg { width: 12px; height: 12px; }
+.ck .f-grow-4-beh .ck-rs-track > span { height: 7px; }
+.ck .f-grow-4-key { display: flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 10px; color: var(--ck-muted); }
+.ck .f-grow-4-key svg + svg, .ck .f-grow-4-key svg:nth-of-type(2) { margin-left: 8px; }
+.ck .f-grow-4-act { gap: 10px; padding: 9px 0; font-size: 13px; }
+.ck .f-grow-4-act .ck-ico { width: 15px; height: 15px; color: var(--ck-ink-2); }
+.ck .f-grow-4-act b { font-weight: 600; }
+.ck .f-grow-4-act span span { color: var(--ck-ink-2); }

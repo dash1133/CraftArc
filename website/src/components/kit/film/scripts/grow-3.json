@@ -1,0 +1,24 @@
+{
+  "id": "grow-3",
+  "title": "Grow step 3: spot who is drifting off track, early",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "flag", "kind": "agent",
+      "text": "I’m flagging Owen Brooks to you, as his evaluator. I compared his self-assessment with how five colleagues see him, and one gap is widening." },
+    { "id": "chart", "kind": "action", "ms": 3400, "cam": "chart+flagpill" },
+    { "id": "read", "kind": "agent",
+      "text": "In Investment Judgment, Owen now rates himself Distinctive. His colleagues see it as Developing, down from Proficient last year." },
+    { "id": "you1", "kind": "you", "text": "What did his colleagues see?" },
+    { "id": "saw", "kind": "action", "ms": 3400, "cam": "subtabs+quotes" },
+    { "id": "early", "kind": "agent",
+      "text": "All three accounts are first-hand, and his results have not moved yet. I suggest a checkpoint now, while it’s still easy to correct. You decide." },
+    { "id": "replies", "kind": "action", "ms": 1800, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Set a checkpoint for the first quarter.", "tail": 400 },
+    { "id": "set", "kind": "action", "ms": 3000, "cam": "subtabs+checkpoint" },
+    { "id": "done", "kind": "agent",
+      "text": "Done. At the checkpoint, I’ll run the same comparison and show you whether the gap is closing." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

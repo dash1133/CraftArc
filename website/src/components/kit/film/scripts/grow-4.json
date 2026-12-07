@@ -1,0 +1,22 @@
+{
+  "id": "grow-4",
+  "title": "Grow step 4: development paths grounded in evidence",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "open", "kind": "agent",
+      "text": "Your firm chose to speed up first-time managers. I read the research on what helps them grow, and three cycles of your own results." },
+    { "id": "worked", "kind": "action", "ms": 3800, "cam": "worked" },
+    { "id": "finding", "kind": "agent",
+      "text": "In your firm, practice on the job did better than the classroom. I wove the top three into a path, in the order they worked best." },
+    { "id": "path", "kind": "action", "ms": 3400, "cam": "subtabs+path" },
+    { "id": "you1", "kind": "you", "text": "Good. How would it look for Mia Chen?" },
+    { "id": "mia", "kind": "action", "ms": 3600, "cam": "subtabs+mia" },
+    { "id": "fit", "kind": "agent",
+      "text": "This version starts from where Mia is and where she wants to go. She has run a team before, so she skips the basics course." },
+    { "id": "replies", "kind": "action", "ms": 1800, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Send it to Mia and her evaluator.", "tail": 500 },
+    { "id": "end", "kind": "hold", "ms": 2600, "cam": "whole" }
+  ]
+}

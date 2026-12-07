@@ -20,7 +20,7 @@ const ROSTER: { n: string; r: string; v: string; s: string; k: PillKind }[] = [
   { n: "Lena Ortiz", r: "Principal", v: "Harbor deal team", s: "Accepted", k: "done" },
   { n: "Sam Patel", r: "MD", v: "Harbor, first 100 days", s: "Accepted", k: "done" },
   { n: "Tom Reyes", r: "VP Finance", v: "Saw only the closing", s: "Not accepted", k: "cancelled" },
-  { n: "Mia Chen", r: "Vice President", v: "Jordan's team on Birch", s: "Accepted", k: "done" },
+  { n: "Mia Chen", r: "Principal", v: "Jordan's team on Birch", s: "Accepted", k: "done" },
 ];
 type Cov = { c: string; who: string; s: string; k: PillKind; note?: string };
 const BEFORE: Cov[] = [

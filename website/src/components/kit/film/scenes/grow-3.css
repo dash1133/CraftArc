@@ -1,0 +1,11 @@
+/* Grow step 3 film: the work panel's content at the size of the whole app (the step image's parts, larger). */
+.ck .f-grow-3-pane { display: grid; align-content: start; gap: 12px; padding: 6px 4px 0; }
+.ck .f-grow-3-q { font-size: 11px; color: var(--ck-muted); }
+.ck .f-grow-3-legend { font-size: 11px; gap: 16px; padding-top: 2px; }
+.ck .f-grow-3-pill .ck-pill { font-size: 9.5px; padding: 3px 7px; }
+.ck .f-grow-3-quote { font-size: 13px; line-height: 1.5; gap: 5px; padding: 3px 0 3px 12px; border-left-width: 3px; }
+.ck .f-grow-3-quote span { font-size: 11px; }
+.ck .f-grow-3-quote .ck-ev-sm .ck-ev { font-size: 10px; padding: 2px 6px; }
+.ck .f-grow-3-sec { font-size: 10px; }
+.ck .f-grow-3-cp { zoom: 1.5; display: grid; gap: 6px; }
+.ck .f-grow-3-by { font-size: 8.5px; color: var(--ck-muted); }
