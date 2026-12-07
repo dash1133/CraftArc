@@ -75,7 +75,7 @@ LIVE = [
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
     "Product films (issues 026 to 029, 6 and 7 Dec): all 21 How it works steps as 16:9 films in the app's standard frame with the CraftArc logo, zoom only on features and actions, and the voices of the CraftArc Agent and the people, each a silent loop with a sound button.",
     "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy with its words, links and anchors unchanged.",
-    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 53 browser tests pass.",
+    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 55 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 

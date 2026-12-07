@@ -1,7 +1,8 @@
 "use client";
-// A How it works step as a product film (Dash, 6 Dec 2026; the pilot is Assess step 1). The film shows the app in its
-// standard frame, with a camera that moves in on each feature, and the CraftArc Agent speaking its own lines
-// (ARC Visual System, Draft 5, section 10). On the page it plays as a silent loop while it is on screen. The sound
+// A How it works step as a product film (Dash, 6 Dec 2026. Assess step 1 was the pilot, and since issue 029 every
+// step is a film). The film shows the app in its standard frame, with a camera that moves in on each feature, and the
+// CraftArc Agent and the person speaking their own lines (ARC Visual System, section 10). On the page it plays as a
+// silent loop while it is on screen and its step is the active one. The sound
 // button in the title bar (so it never covers the film) starts it again from the beginning with the agent's voice,
 // and when it ends it goes back to the silent loop.
 // With reduced motion it shows the poster until the visitor presses the button. Like the other step images it carries
@@ -24,13 +25,23 @@ export default function StepFilm({ part, step, film, label }: Props) {
     if (!v) return;
     v.muted = true;
     reduce.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const io = new IntersectionObserver(([e]) => {
-      inView.current = e.isIntersecting;
-      if (!e.isIntersecting) v.pause();
-      else if (!reduce.current && v.muted) v.play().catch(() => {});
-    }, { threshold: 0.35 });
+    // On desktop the inactive steps of a part stay laid out (hidden, to fade between steps), so being on screen is
+    // not enough: the film plays only while its step is the active one. Leaving the step also ends the sound.
+    const panel = v.closest<HTMLElement>("[data-step-panel]");
+    let onScreen = false;
+    const update = () => {
+      const on = onScreen && panel?.dataset.active !== "false";
+      inView.current = on;
+      if (!on) {
+        v.pause();
+        if (!v.muted) { v.muted = true; v.loop = true; setSound(false); }
+      } else if (!reduce.current && v.muted) v.play().catch(() => {});
+    };
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update(); }, { threshold: 0.35 });
     io.observe(v);
-    return () => io.disconnect();
+    const mo = new MutationObserver(update);
+    if (panel) mo.observe(panel, { attributes: true, attributeFilter: ["data-active"] });
+    return () => { io.disconnect(); mo.disconnect(); };
   }, []);
 
   /** Back to the silent loop, or to the poster with reduced motion. */
@@ -59,7 +70,7 @@ export default function StepFilm({ part, step, film, label }: Props) {
   return (
     <div className="ck flex h-full flex-col bg-white">
       <div className="ck-step-head">
-        <b>{stepHeading(part, step).title}</b>
+        <b className="max-sm:max-w-[140px]">{stepHeading(part, step).title}</b>
         <button
           type="button"
           onClick={toggle}
@@ -79,7 +90,7 @@ export default function StepFilm({ part, step, film, label }: Props) {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-label={label}
           data-film-video=""
           data-sound={sound ? "on" : "off"}

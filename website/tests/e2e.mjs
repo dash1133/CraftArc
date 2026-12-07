@@ -954,7 +954,7 @@ await test("every step film: its video, poster and captions are served, the capt
     eq(f.src, `/films/${id}.mp4`, `${f.id}: its video`);
     eq(f.poster, `/films/${id}.jpg`, `${f.id}: its poster`);
     eq(f.track, `/films/${id}.vtt`, `${f.id}: its captions`);
-    eq(f.preload, "metadata", `${f.id}: only its metadata loads until it plays`);
+    eq(f.preload, "none", `${f.id}: nothing loads until it plays (the poster shows), so 21 films never hold up the page`);
     for (const u of [f.src, f.poster]) eq((await page.request.head(`${BASE}${u}`)).status(), 200, `${u} is served`);
     const vtt = await (await page.request.get(`${BASE}${f.track}`)).text();
     const cues = vtt.split(/\n\n/).slice(1).filter((c) => c.trim());
@@ -995,7 +995,7 @@ await test("Assess step 1 film: the standard frame at 16:9 with its title bar, p
   eq(box.track, "/films/assess-1.vtt", "captions track");
   assert(box.playsinline && box.sample && box.film, "plays inline, in a data-sample slot marked as a film");
   eq(box.title, "Self-assessment", "the step's title bar, as on the other step images");
-  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.8; }, FILM, { timeout: 8000 });
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.8; }, FILM, { timeout: 15000 }); // it loads only when it plays
   const st = await filmState(page);
   assert(st.muted && st.loop && st.sound === "off", `a muted loop (${JSON.stringify(st)})`);
   eq(st.button, "Play with sound", "the sound button");
@@ -1029,6 +1029,22 @@ await test("Assess step 1 film: the sound button starts it from the beginning wi
   await ctx.close();
 });
 
+await test("step films: changing the step stops the last film and its sound, and the new step's film plays muted", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  await showFilm(page);
+  await page.waitForFunction((sel) => !document.querySelector(sel).paused, FILM, { timeout: 10000 });
+  await page.click("#how-assess-1-panel [data-film-sound]");
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return !v.paused && !v.muted; }, FILM, { timeout: 5000 });
+  await page.click("#how-assess-2-title");
+  const next = "#how-assess-2-panel [data-film-video]";
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return !v.paused && v.muted; }, next, { timeout: 10000 });
+  const st = await filmState(page);
+  assert(st.paused && st.muted && st.button === "Play with sound", `the last film is paused and silent (${JSON.stringify(st)})`);
+  const playing = await page.$$eval("[data-film-video]", (vs) => vs.filter((v) => !v.paused).map((v) => v.closest("[data-step-panel]").dataset.stepPanel));
+  eq(JSON.stringify(playing), JSON.stringify(["how-assess-2"]), "only the new step's film plays");
+  await ctx.close();
+});
+
 await test("Assess step 1 film: with reduced motion it shows the poster and waits for the sound button", async () => {
   const { ctx, page } = await openPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   await showFilm(page);
@@ -1044,7 +1060,7 @@ await test("Assess step 1 film: with reduced motion it shows the poster and wait
   await ctx.close();
 });
 
-await test("Assess step 1 film on a phone: the frame keeps 520px and scrolls sideways, the sound button is in view", async () => {
+await test("step films on a phone: the frame keeps 520px and scrolls sideways, and every film's sound button is in view", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
   await showFilm(page);
   const r = await page.evaluate(() => {
@@ -1055,6 +1071,20 @@ await test("Assess step 1 film on a phone: the frame keeps 520px and scrolls sid
   assert(Math.abs(r.w - 520) < 2, `520px wide (${r.w})`);
   assert(r.bRight <= r.vw, `the sound button is on screen (${r.bRight} of ${r.vw})`);
   eq(r.sideways, 0, "no sideways page scroll");
+  // Every film, long titles too: the sound button starts inside the visible part of its frame.
+  for (const part of ["define", "assess", "plan", "grow"]) {
+    await page.click(`#tab-how-${part}`);
+    const n = await page.locator(`[data-part] [data-step-panel^="how-${part}-"]`).count();
+    for (let i = 1; i <= n; i++) {
+      await page.click(`#how-${part}-${i}-title`);
+      const f = await page.evaluate((id) => {
+        const frame = document.querySelector(`#${id}-panel .how-frame`).getBoundingClientRect();
+        const b = document.querySelector(`#${id}-panel [data-film-sound]`).getBoundingClientRect();
+        return { bRight: Math.round(b.right), fRight: Math.round(frame.right) };
+      }, `how-${part}-${i}`);
+      assert(f.bRight <= f.fRight, `how-${part}-${i}: the sound button is in view in its frame (${f.bRight} of ${f.fRight})`);
+    }
+  }
   await ctx.close();
 });
 
