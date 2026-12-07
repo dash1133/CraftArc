@@ -1,4 +1,5 @@
-/* Define step 1 film: the knowledge base frame, the framework grid and its skills, at the work panel's size. */
+/* Define step 1 film: on the concept frame, the mini framework (competencies by the three levels, the cells drawn as
+   bars); in the app, the framework grid and its skills, at the work panel's size. */
 .ck .f-define-1-head { display: inline-flex; align-items: baseline; gap: 8px; font-weight: 400; color: var(--ck-muted); font-size: 10.5px; }
 .ck .f-define-1-head b { font-size: 11.5px; font-weight: 600; color: var(--ck-ink); }
 .ck .f-define-1-view { height: 100%; display: grid; align-content: center; justify-items: center; }
@@ -13,14 +14,9 @@
 .ck .f-define-1-grid .ck-fgrid-g { padding: 3px 10px; font-size: 9.5px; }
 .ck .f-define-1-grid .ck-fgrid-n, .ck .f-define-1-grid .ck-fgrid-c { height: 32px; padding: 0 10px; }
 .ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-n, .ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-c { height: auto; padding: 12px 10px; line-height: 1.45; }
-.ck .f-define-1-kb { width: 700px; padding: 22px 22px 20px; border-radius: 14px; border: 1.5px solid var(--ck-blue-line); background: linear-gradient(180deg, #ffffff, var(--ck-blue-50)); box-shadow: 0 16px 34px -18px rgba(15, 23, 42, .3); display: grid; gap: 18px; }
-.ck .f-define-1-kbhead { display: flex; align-items: center; gap: 12px; line-height: 1.3; }
-.ck .f-define-1-kbhead b { display: block; font-size: 16px; color: var(--ck-ink); }
-.ck .f-define-1-kbhead span span { display: block; font-size: 12.5px; color: var(--ck-ink-2); }
-.ck .f-define-1-srcs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.ck .f-define-1-src.ck-card { padding: 16px; display: grid; gap: 8px; }
-.ck .f-define-1-src b { font-size: 14px; color: var(--ck-ink); }
-.ck .f-define-1-src > span:last-child { font-size: 12.5px; color: var(--ck-muted); line-height: 1.4; }
-.ck .f-define-1-kbbar { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 10px; background: #fff; border: 1px dashed var(--ck-blue-line); font-size: 13px; color: var(--ck-ink-2); }
-.ck .f-define-1-kbbar .ck-ico { width: 16px; height: 16px; color: var(--ck-blue); flex: none; }
-.ck .f-define-1-kbbar b { color: var(--ck-ink); }
+.ck .f-define-1-mini { display: grid; grid-template-columns: 228px repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 0; align-items: center; }
+.ck .f-define-1-mh { font-size: 14px; font-weight: 600; color: #55617a; padding-bottom: 8px; }
+.ck .f-define-1-mg { grid-column: 1 / -1; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a97ad; padding: 10px 0 2px; border-top: 1px solid #e4e9f2; }
+.ck .f-define-1-mn { font-size: 16.5px; font-weight: 500; color: #182a4f; height: 38px; display: flex; align-items: center; white-space: nowrap; }
+.ck .f-define-1-mc { height: 38px; display: flex; align-items: center; }
+.ck .f-define-1-mc i { display: block; height: 10px; border-radius: 5px; background: #dfe7f5; }

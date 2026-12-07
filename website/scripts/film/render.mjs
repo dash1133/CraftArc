@@ -7,7 +7,8 @@
 //   node scripts/film/render.mjs assess-1              the video, poster and captions in public/films/
 //   node scripts/film/render.mjs assess-1 --still 0,5000,12000   review frames in .film/<id>/
 //   node scripts/film/render.mjs assess-1 --sheet 9    a contact sheet of 9 frames in .film/<id>/sheet.jpg
-// The scene is src/components/kit/film/scenes/<id>.tsx (default export, and its timeline as `tl`), and an optional
+// The scene is src/components/kit/film/scenes/<id>.tsx (default export, its timeline as `tl`, and optionally `poster`, the
+// film time of its poster), and an optional
 // scenes/<id>.css holds styles only that scene needs.
 import { build } from "esbuild";
 import { spawn } from "node:child_process";
@@ -55,7 +56,7 @@ const filmCss = readFileSync(join(SITE, "src", "components", "kit", "film", "fil
 
 const bundle = await build({
   stdin: {
-    contents: `import Scene, { tl } from "@/components/kit/film/scenes/${id}";\nimport { mountFilm } from "./mount";\nmountFilm(Scene, tl);\n`,
+    contents: `import * as film from "@/components/kit/film/scenes/${id}";\nimport { mountFilm } from "./mount";\nmountFilm(film.default, film.tl, film.poster);\n`,
     resolveDir: join(SITE, "scripts", "film"), sourcefile: `film-${id}.tsx`, loader: "tsx",
   },
   bundle: true, write: false, format: "iife", target: "es2020", jsx: "automatic",
@@ -82,7 +83,7 @@ await tab.goto(pathToFileURL(pageFile).href);
 await tab.evaluate(() => document.fonts.ready);
 await tab.waitForTimeout(300);
 if (errors.length) { console.error(errors.join("\n")); await browser.close(); process.exit(1); }
-const info = await tab.evaluate(() => ({ total: window.film.total, fps: window.film.fps, vtt: window.film.vtt, cues: window.film.cues, beats: window.film.beats }));
+const info = await tab.evaluate(() => ({ total: window.film.total, fps: window.film.fps, poster: window.film.poster, vtt: window.film.vtt, cues: window.film.cues, beats: window.film.beats }));
 writeFileSync(join(WORK, "timeline.json"), JSON.stringify(info, null, 2));
 
 const frameAt = async (t, file, quality = 95) => {
@@ -128,7 +129,8 @@ for (let n = 0; n < frames; n++) {
   const t = (n * 1000) / info.fps;
   const jpg = await frameAt(t, undefined);
   if (!enc.stdin.write(jpg)) await new Promise((r) => enc.stdin.once("drain", r));
-  if (n === Math.round(1000 / info.fps)) await frameAt(t, join(PUBLIC, `${id}.jpg`), 85);
+  // the poster: 1 second in, or the time the scene names (a concept film's finished diagram)
+  if (n === Math.round((info.poster / 1000) * info.fps)) await frameAt(t, join(PUBLIC, `${id}.jpg`), 85);
   if (n % 150 === 0) console.log(`frame ${n}/${frames} (${((Date.now() - started) / 1000).toFixed(0)}s)`);
 }
 enc.stdin.end();

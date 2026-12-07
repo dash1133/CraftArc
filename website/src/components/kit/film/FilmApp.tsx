@@ -6,7 +6,8 @@
 // buildShots). Everything on screen is a function of the film time `t`, so the renderer can draw any frame exactly.
 // The shared parts for every scene are here: the frame (FilmFrame, with the task header's tabs and status), the body
 // (FilmBody), the agent's column (AgentColumn: the conversation, the orb, quick replies and the composer), the
-// person's words in step with their voice (Spoken), and the timeline helpers (cues).
+// person's words in step with their voice (Spoken), and the timeline helpers (cues). A film that explains an idea
+// starts on the concept frame instead (ConceptFrame, and ConceptThenApp to move from it into the app).
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Home, ChevronRight, Bell, ChevronDown, Undo2, Plus, Mic, X, FileText } from "lucide-react";
 import { VoiceOrb, type OrbState } from "../parts";
@@ -244,6 +245,78 @@ export function AgentColumn({ t, width = 600, placeholder, live = false, orb, or
         <div className="ck-m-note">AI-generated · you own the final wording</div>
       </div>
     </div>
+  );
+}
+
+/* ---------------- the concept frame ---------------- */
+
+/** The concept frame (ARC Visual System, section 10). Dash, 7 Dec 2026: a film that explains an idea, rather than what a
+ *  person does in the app, must not start in the app frame. It has no app chrome. It shows a light canvas with the
+ *  site's dot grid, the CraftArc logo top left where the app's top bar has it, and the CraftArc Agent top right. The
+ *  agent's orb shows that the agent is the voice that explains. The diagram uses the site's look (Space Grotesk titles,
+ *  navy, the brand blue), at a size that reads without zooming. */
+export function ConceptFrame({ tl, t, children }: { tl: Timeline; t: number; children: ReactNode }) {
+  const state = orbAt(tl, t);
+  return (
+    <div className="film-concept">
+      <div className="film-concept-top">
+        <CraftArcLogo className="film-logo" />
+        <span className="film-concept-agent">
+          <VoiceOrb state={state} size={30} />
+          <span><b>CraftArc Agent</b><span>{state === "speaking" ? "Speaking" : "Listening"}</span></span>
+        </span>
+      </div>
+      <div className="film-concept-body">{children}</div>
+    </div>
+  );
+}
+
+/** A film that starts on the concept frame and then shows what the person sees in the app. From `from`, the concept
+ *  fades out and the app fades in over `ms`, while the camera stays on the whole frame. The logo stays where it is. */
+export function ConceptThenApp({ t, from, ms = 800, concept, app }: { t: number; from: number; ms?: number; concept: ReactNode; app: ReactNode }) {
+  const k = Math.min(1, Math.max(0, (t - from) / ms));
+  return (
+    <>
+      {k < 1 && <div className="film-layer" style={{ opacity: 1 - k }}>{concept}</div>}
+      {k > 0 && <div className="film-layer" style={{ opacity: k }}>{app}</div>}
+    </>
+  );
+}
+
+type Pt = [number, number];
+/** The control points of a connector from `a` to `b` in a concept diagram: it leaves and arrives level, or upright
+ *  when `down` (from a box above to a box below). */
+function controls(a: Pt, b: Pt, down = false): Pt[] {
+  if (down) {
+    const my = (a[1] + b[1]) / 2;
+    return [a, [a[0], my], [b[0], my], b];
+  }
+  const mx = (a[0] + b[0]) / 2;
+  return [a, [mx, a[1]], [mx, b[1]], b];
+}
+/** A point on that connector, at `u` from 0 to 1. */
+export function curvePoint(a: Pt, b: Pt, u: number, down = false): Pt {
+  const p = controls(a, b, down);
+  const v = 1 - u;
+  const w = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+  return [w.reduce((s, k, i) => s + k * p[i][0], 0), w.reduce((s, k, i) => s + k * p[i][1], 0)];
+}
+/** The SVG path of that connector. */
+export const curvePath = (a: Pt, b: Pt, down = false) => {
+  const [, c1, c2] = controls(a, b, down);
+  return `M${a[0]} ${a[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${b[0]} ${b[1]}`;
+};
+/** Small dots that travel along a connector between `from` and `until` (film time), showing what flows where. */
+export function Flowing({ t, a, b, from, until, every = 1100, n = 3, down }: { t: number; a: Pt; b: Pt; from: number; until: number; every?: number; n?: number; down?: boolean }) {
+  if (t < from || t >= until) return null;
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        const u = ((t - from) / every + i / n) % 1;
+        const [x, y] = curvePoint(a, b, u, down);
+        return <circle key={i} cx={x} cy={y} r={5} className="cf-token" style={{ opacity: Math.min(1, u * 6, (1 - u) * 6) }} />;
+      })}
+    </>
   );
 }
 

@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-
     <div><b>Source of truth:</b> Figma file ARC, page “Latest Update 2”, PMP2-5824 and later. Colors and type come from its variables.</div>
     <div><b>Sample data:</b> every person, firm and number is invented. Competencies use the masked sample set from Draft 3.</div>
     <div><b>Agent name:</b> always CraftArc Agent, shown under the task name.</div>
-    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9). Draft 5 adds the standard frame for product films (section 10). Draft 6 puts the CraftArc logo top left on every screen, and in films the person speaks too. While the agent and the person talk, the camera stays on the whole app, and it zooms only on features and actions. Since website issue 029 all 21 How it works steps are films made to section 10.</div>
+    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9). Draft 5 adds the standard frame for product films (section 10). Draft 6 puts the CraftArc logo top left on every screen, and in films the person speaks too. While the agent and the person talk, the camera stays on the whole app, and it zooms only on features and actions. Since website issue 029 all 21 How it works steps are films made to section 10. Issue 030 adds the concept frame, for a film that explains an idea rather than what a person does in the app.</div>
     <div><b>Logo:</b> the CraftArc logo (Dash, 7 Dec 2026) sits top left on every app screen, 38px high in the 62px top bar. Use the file as Dash sent it (<code>docs/brand/CraftArc_Logo.webp</code>): the blue hexagon mark, CRAFT in ink, ARC in orange, and “Agentic leadership development” under them.</div>
   </div>
 </header>
@@ -828,7 +828,7 @@ ul.ppl{margin:0;padding-left:16px}
 @media(max-width:860px){.filmg{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="part" id="films">
-  <div class="sh"><span class="k">10 · Product films</span><h2>The standard frame: the whole app first, then the camera</h2><p>The How it works steps become short films (Dash, 6 Dec 2026). Each film opens on the app exactly as a person sees it on a laptop, then a camera moves in on each feature or action, and the agent speaks its own lines.</p></div>
+  <div class="sh"><span class="k">10 · Product films</span><h2>The standard frame: the whole app first, then the camera</h2><p>The How it works steps become short films (Dash, 6 Dec 2026). Each film opens on the app exactly as a person sees it on a laptop, then a camera moves in on each feature or action, and the agent speaks its own lines. A film that explains an idea opens on the concept frame instead (below).</p></div>
   <div class="filmg">
     <figure class="filmfig" style="margin:0">
       <svg viewBox="0 0 1920 1080" role="img" aria-label="The standard film frame: top bar, task header, a centered conversation column, the orb and the composer, with a dashed camera box zoomed in on Voice mode, the orb and the composer">
@@ -865,6 +865,31 @@ ul.ppl{margin:0;padding-left:16px}
     <div class="tile"><b>Voice</b><p>The CraftArc Agent and the person both speak (Dash, 7 Dec 2026), with offline voices (Kokoro: “af_heart” for the agent, and one voice for each person in every film: “am_michael” for Jordan Ellis, “bf_emma” for Morgan Hale, “af_bella” for Lena Ortiz and “am_adam” for Alex Kim), and each says exactly the words on screen. A film in other languages uses voices for those languages (Define step 4: English, French and Spanish). The agent speaks from its first line, before Voice mode starts. The person's words appear as they say them. The orb says Speaking while the agent talks, Listening while the person talks, and Checking sources just before the first answer from their data.</p></div>
     <div class="tile"><b>On the website</b><p>A muted loop that plays while it is on screen. “Play with sound” starts the film again from the beginning with the agent's voice, then it returns to the loop. The button and the “Illustrative Sample Data” tag sit in the title bar above the film, so nothing covers it. Poster frame and captions for every voice line, named by speaker. With reduced motion, the poster until the visitor presses the button.</p></div>
   </div>
+  <div class="filmg">
+    <figure class="filmfig" style="margin:0">
+      <svg viewBox="0 0 1920 1080" role="img" aria-label="The concept frame: the same white card with a dot grid, the CraftArc logo top left, the CraftArc Agent and its orb top right, and a diagram of three boxes joined left to right, with no top bar, task header or composer">
+        <defs><pattern id="cfdots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#dfe5f0"/></pattern></defs>
+        <rect width="1920" height="1080" fill="#eef2f7"/>
+        <rect x="15" y="15" width="1890" height="1050" rx="17" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+        <rect x="16" y="16" width="1888" height="1048" rx="16" fill="url(#cfdots)"/>
+        <rect x="40" y="30" width="48" height="48" rx="12" fill="#245de5"/><path d="M64 40l11 6.5v13L64 66l-11-6.5v-13z" fill="none" stroke="#fff" stroke-width="3"/><rect x="100" y="36" width="92" height="17" rx="4" fill="#1d293d"/><rect x="200" y="36" width="62" height="17" rx="4" fill="#f58220"/><rect x="100" y="61" width="190" height="8" rx="3" fill="#90a1b9"/>
+        <circle cx="1718" cy="54" r="19" fill="#3f6fdc"/><rect x="1750" y="40" width="130" height="14" rx="5" fill="#1d293d"/><rect x="1750" y="62" width="80" height="11" rx="5" fill="#90a1b9"/>
+        <path d="M520 420 C 580 420, 580 540, 640 540" fill="none" stroke="#245de5" stroke-width="4"/><path d="M520 660 C 580 660, 580 540, 640 540" fill="none" stroke="#245de5" stroke-width="4"/>
+        <path d="M1150 540 L 1262 540" fill="none" stroke="#245de5" stroke-width="4"/><path d="M1262 530 l14 10 l-14 10z" fill="#245de5"/>
+        <rect x="80" y="340" width="440" height="160" rx="22" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><rect x="110" y="370" width="60" height="60" rx="14" fill="#eef3fd"/><rect x="110" y="446" width="260" height="22" rx="6" fill="#182a4f"/>
+        <rect x="80" y="580" width="440" height="160" rx="22" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><rect x="110" y="610" width="60" height="60" rx="14" fill="#eef3fd"/><rect x="110" y="686" width="230" height="22" rx="6" fill="#182a4f"/>
+        <rect x="640" y="420" width="510" height="240" rx="22" fill="#f4f7ff" stroke="#245de5" stroke-width="3"/><circle cx="700" cy="480" r="28" fill="#3f6fdc"/><rect x="745" y="462" width="250" height="24" rx="6" fill="#182a4f"/><rect x="680" y="540" width="330" height="16" rx="6" fill="#90a1b9"/><rect x="680" y="580" width="290" height="16" rx="6" fill="#90a1b9"/>
+        <rect x="1280" y="300" width="580" height="480" rx="22" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><rect x="1310" y="330" width="60" height="60" rx="14" fill="#eef3fd"/><rect x="1390" y="340" width="330" height="24" rx="6" fill="#182a4f"/>
+        <g fill="#dfe7f5"><rect x="1310" y="440" width="520" height="14" rx="7"/><rect x="1310" y="490" width="480" height="14" rx="7"/><rect x="1310" y="540" width="500" height="14" rx="7"/><rect x="1310" y="590" width="440" height="14" rx="7"/><rect x="1310" y="640" width="510" height="14" rx="7"/></g>
+        <g font-family="Inter, sans-serif" font-size="26" fill="#45556c"><text x="330" y="54">Same card, logo in the same place</text><text x="1270" y="102">The CraftArc Agent, the voice</text><text x="80" y="900">No top bar, task header or composer. Space Grotesk titles, navy and the brand blue.</text></g>
+      </svg>
+      <figcaption>The concept frame at 1920 × 1080: the same card as the app frame, with the CraftArc logo in the same place, the site's dot grid, and the CraftArc Agent top right. A diagram fills the rest.</figcaption>
+    </figure>
+    <div style="display:grid;gap:10px">
+      <div class="tile"><b>Concept frame</b><p>For a film that explains an idea rather than what a person does in the app (Dash, 7 Dec 2026: such films must not start in the app frame). Same 1920 × 1080 frame, same white card, the CraftArc logo in the same place. No top bar, task header or composer. The site's dot grid and type: Space Grotesk titles, navy ink, the brand blue for the agent and what flows. The CraftArc Agent sits top right with its orb and says Speaking or Listening, because it is the voice that explains. Titles 26px and text 18px in app pixels, so the diagram reads without zooming. The camera stays on the whole frame.</p></div>
+      <div class="tile"><b>When to use it</b><p>Use it for how CraftArc works behind the screen: where the framework comes from (Define step 1), how a team's inputs become one framework (Define step 2), and one knowledge base in every language (Define step 4). Never draw an idea as an app screen. A film that goes on to show what a person sees moves into the app frame with a 0.8 second crossfade, and the logo stays where it is. The other 18 steps keep the app frame. A concept film's poster shows its finished diagram.</p></div>
+    </div>
+  </div>
   <div class="tile applied">
     <b>The pilot: Assess step 1 (website issues 026 to 028, 6 and 7 Dec 2026), applied to all 21 steps (issue 029)</b>
     <ol class="beats">
@@ -879,7 +904,7 @@ ul.ppl{margin:0;padding-left:16px}
     </ol>
     <p style="margin-top:10px">Dash approved the pilot on 7 Dec 2026 (“yes - please proceed”). The other 20 steps follow the same beats: the whole app while the agent and the person talk, a zoom on each feature or action, and the whole app at the end. Each film is 40 to 60 seconds. Where the step image had a work panel, the film opens it beside the conversation when the agent first needs it.</p>
     <p style="margin-top:8px">Code: <code>website/src/components/kit/film</code> (frame, camera, timeline and shared parts, one scene per film in <code>scenes/</code> and its script in <code>scripts/</code>), <code>website/scripts/film</code> (voice and render). Files: <code>website/public/films/&lt;id&gt;.mp4</code>, <code>.jpg</code> and <code>.vtt</code>, one set for each step.</p>
-    <p style="margin-top:8px"><b>Open for Dash:</b> each film's story and wording, the people's voices (the French voice in Define step 4 is borrowed from Kokoro's Italian set), and the length.</p>
+    <p style="margin-top:8px"><b>Open for Dash:</b> each film's story and wording, the people's voices (the French voice in Define step 4 is borrowed from Kokoro's Italian set), the length, and which films explain an idea (today Define steps 1, 2 and 4 use the concept frame).</p>
   </div>
 </section>
 

@@ -5,22 +5,20 @@
   "youVoice": { "voice": "am_adam", "speed": 1.0, "lang": "en-us" },
   "youName": "Managing Director",
   "beats": [
+    { "id": "intro", "kind": "agent",
+      "text": "I carry the standard, the relevant policies and the approved leadership discussions into every language." },
     { "id": "ask-en", "kind": "agent",
       "text": "In the Cedar deal, could you highlight your role in underwriting?" },
-    { "id": "you-en", "kind": "you", "name": "Alex Kim",
+    { "id": "you-en", "kind": "you", "name": "Alex Kim", "tail": 900,
       "text": "I stress-tested customer churn, and we walked away from the auction." },
-    { "id": "follow-en", "kind": "agent",
-      "text": "Which assumptions did you test, and what made you walk away?" },
-    { "id": "to-fr", "kind": "action", "ms": 2800, "cam": "who+lang+kb1" },
     { "id": "ask-fr", "kind": "agent", "voice": { "voice": "ff_siwis", "speed": 1.0, "lang": "fr-fr" },
-      "text": "Sur l’opération Olive, pouvez-vous décrire votre rôle dans l’analyse d’investissement\u00a0?" },
-    { "id": "you-fr", "kind": "you", "name": "Julien Moreau", "voice": { "voice": "im_nicola", "speed": 1.0, "lang": "fr-fr" },
+      "text": "Sur l’opération Olive, pouvez-vous décrire votre rôle dans l’analyse d’investissement ?" },
+    { "id": "you-fr", "kind": "you", "name": "Julien Moreau", "tail": 900, "voice": { "voice": "im_nicola", "speed": 1.0, "lang": "fr-fr" },
       "text": "J’ai jugé les prévisions de demande trop optimistes, et nous avons baissé notre offre." },
-    { "id": "to-es", "kind": "action", "ms": 2800, "cam": "who+lang+kb1" },
     { "id": "ask-es", "kind": "agent", "voice": { "voice": "ef_dora", "speed": 1.0, "lang": "es" },
       "text": "En la operación Linden, ¿podría describir su papel en el análisis de la inversión?" },
     { "id": "you-es", "kind": "you", "name": "Diego Navarro", "voice": { "voice": "em_alex", "speed": 1.0, "lang": "es" },
       "text": "Reduje a la mitad las sinergias del plan de negocio y bajamos nuestra oferta." },
-    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+    { "id": "end", "kind": "hold", "ms": 3200, "cam": "whole" }
   ]
 }

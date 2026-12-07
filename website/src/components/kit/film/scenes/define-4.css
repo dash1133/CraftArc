@@ -1,16 +1,21 @@
-/* Define step 4 film: the language tag in the task header, the white cover that crosses the person's name over when
-   the screen passes to the next person (also the camera's target for the person), and the knowledge base panel. */
-.ck .f-define-4-lang { display: inline-flex; align-items: center; gap: 4px; }
-.ck .f-define-4-lang .ck-ico { width: 11px; height: 11px; }
-.ck .f-define-4-who { position: absolute; z-index: 5; top: 1px; right: 1px; width: 300px; height: 60px; background: #fff; pointer-events: none; }
-.ck .f-define-4-same { font-size: 10px; font-weight: 500; color: var(--ck-muted); }
-.ck .f-define-4-kb { display: grid; gap: 12px; padding: 6px 4px; }
-.ck .f-define-4-src { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; border: 1px solid var(--ck-line); border-radius: 10px; padding: 14px 16px; background: #fff; }
-.ck .f-define-4-lit { border-color: var(--ck-blue); box-shadow: 0 0 0 3px var(--ck-blue-50); }
-.ck .f-define-4-srcb { display: grid; gap: 3px; min-width: 0; }
-.ck .f-define-4-srcb > b { font-size: 13.5px; color: var(--ck-ink); }
-.ck .f-define-4-meta { font-size: 11px; color: var(--ck-muted); }
-.ck .f-define-4-srcb p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ck-ink-2); }
-.ck .f-define-4-srcb p b { color: var(--ck-ink); font-weight: 600; }
-.ck .f-define-4-src .ck-quote { margin-top: 6px; background: var(--ck-wash); padding: 8px 12px; }
-.ck .f-define-4-src .ck-quote q { font-size: 12.5px; }
+/* Define step 4 film, on the concept frame: the knowledge base and its three sources, and the three people below, each
+   with their language, the agent's question and their answer. */
+.ck .f-define-4-kb { padding: 22px 26px; }
+.ck .f-define-4-srcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ck .f-define-4-src { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #e4e9f2; background: #f8fafd; font-size: 17px; font-weight: 500; color: #182a4f; white-space: nowrap; }
+.ck .f-define-4-src .ck-ico { width: 20px; height: 20px; color: #245de5; flex: none; }
+.ck .f-define-4-lit { border-color: #245de5; background: #eef3fd; box-shadow: 0 0 0 3px rgba(36, 93, 229, .12); }
+.ck .f-define-4-card { gap: 14px; }
+.ck .f-define-4-who { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.ck .f-define-4-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #182a4f; color: #fff; font-weight: 600; font-size: 18px; }
+.ck .f-define-4-nm { display: grid; line-height: 1.25; min-width: 0; }
+.ck .f-define-4-nm b { font-family: var(--font-grotesk), var(--ck-font); font-size: 21px; font-weight: 600; color: #182a4f; }
+.ck .f-define-4-nm span { font-size: 15px; color: #55617a; }
+.ck .f-define-4-lang { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid #e4e9f2; font-size: 15px; font-weight: 600; color: #55617a; }
+.ck .f-define-4-lang .ck-ico { width: 15px; height: 15px; }
+.ck .f-define-4-lang-on { border-color: #245de5; background: #eef3fd; color: #245de5; }
+.ck .f-define-4-ask { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; border-radius: 14px; background: #f1f5f9; font-size: 18px; line-height: 1.4; color: #182a4f; }
+.ck .f-define-4-ask .ck-orb { --d: 24px; margin-top: 1px; }
+.ck .f-define-4-you { display: flex; justify-content: flex-end; align-items: flex-end; gap: 10px; }
+.ck .f-define-4-you > span { max-width: 340px; padding: 12px 14px; border-radius: 14px; background: #eaf1fd; font-size: 18px; line-height: 1.4; color: #182a4f; }
+.ck .f-define-4-you > i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #245de5; color: #fff; font-style: normal; font-size: 13px; font-weight: 600; }

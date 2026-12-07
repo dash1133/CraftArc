@@ -57,3 +57,42 @@
 .ck .film-scroll > .film-fill { flex: 1 1 0; min-height: 0; }
 .ck .film-work { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
 .ck .film-work > .ck-m-panel { flex: 1; min-height: 0; }
+
+/* The concept frame (section 10, Dash, 7 Dec 2026): for what happens behind the screen, so a film that explains an idea
+   does not start in the app. It is the same card at the same size as the app frame, with the CraftArc logo in the same
+   place. It has no top bar, task header or composer. It shows the site's dot grid and type: Space Grotesk titles, navy
+   ink and the brand blue. The CraftArc Agent sits top right as the voice. The diagram's parts (cf-) read at the whole
+   frame, so the camera stays on the whole frame. */
+.ck .film-layer { position: absolute; inset: 12px; }
+.ck .film-concept { position: relative; height: 100%; display: flex; flex-direction: column; border: 1px solid var(--ck-line); border-radius: 14px; overflow: hidden;
+  background: #fff radial-gradient(#dfe5f0 1.3px, transparent 1.5px) 0 0 / 26px 26px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); color: #182a4f; }
+.ck .film-concept-top { height: 62px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px 0 20px; }
+.ck .film-concept-agent { display: inline-flex; align-items: center; gap: 10px; }
+.ck .film-concept-agent > span:last-child { display: grid; line-height: 1.25; }
+.ck .film-concept-agent b { font-size: 14px; font-weight: 600; color: var(--ck-ink); }
+.ck .film-concept-agent span span { font-size: 12px; color: var(--ck-muted); }
+.ck .film-concept-body { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; padding-bottom: 20px; }
+.ck .cf-stage { position: relative; }
+.ck .cf-stage > svg { position: absolute; inset: 0; overflow: visible; }
+.ck .cf-node { position: absolute; display: grid; gap: 16px; align-content: start; padding: 22px 24px; background: #fff; border: 1.5px solid #e4e9f2; border-radius: 18px;
+  box-shadow: 0 18px 40px -26px rgba(24, 42, 79, .4); }
+.ck .cf-node.cf-agent { border: 2px solid #245de5; background: linear-gradient(180deg, #fff, #f4f7ff); }
+.ck .cf-node.cf-on { border-color: #245de5; box-shadow: 0 0 0 4px rgba(36, 93, 229, .12), 0 18px 40px -26px rgba(24, 42, 79, .4); }
+.ck .cf-head { display: flex; align-items: center; gap: 16px; }
+.ck .cf-head.cf-stack { flex-direction: column; align-items: flex-start; gap: 14px; }
+.ck .cf-ic { width: 50px; height: 50px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #eef3fd; color: #245de5; }
+.ck .cf-ic .ck-ico { width: 25px; height: 25px; }
+.ck .cf-t { display: grid; gap: 4px; min-width: 0; }
+.ck .cf-t b { font-family: var(--font-grotesk), var(--ck-font); font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; color: #182a4f; }
+.ck .cf-t span { font-size: 18px; line-height: 1.35; color: #55617a; }
+.ck .cf-line { fill: none; stroke: #a9b8d3; stroke-width: 2; stroke-dasharray: 6 7; }
+.ck .cf-line.cf-lit { stroke: #245de5; stroke-dasharray: none; stroke-width: 2.5; }
+.ck .cf-arrow { fill: #a9b8d3; }
+.ck .cf-arrow.cf-lit { fill: #245de5; }
+.ck .cf-token { fill: #245de5; }
+.ck .cf-checks { display: grid; gap: 14px; }
+.ck .cf-check { display: flex; align-items: center; gap: 12px; font-size: 18px; color: #182a4f; }
+.ck .cf-check-ic { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid #c9d6f2; display: grid; place-items: center; background: #fff; }
+.ck .cf-check-ic .ck-ico { width: 15px; height: 15px; }
+.ck .cf-check-ic.cf-busy { border-color: #245de5; border-top-color: #e4e9f2; animation: ck-spin .9s linear infinite; }
+.ck .cf-check-ic.cf-done { border-color: #245de5; background: #245de5; color: #fff; }

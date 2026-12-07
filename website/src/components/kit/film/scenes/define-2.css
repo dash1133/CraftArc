@@ -1,19 +1,8 @@
-/* Define step 2 film: the inputs flowing into the agent and its checks, then the firm's leadership model, at the work
-   panel's size. */
+/* Define step 2 film: on the concept frame, the inputs and the model's rows; in the app, the firm's leadership model at
+   the work panel's size. */
 .ck .f-define-2-head { display: inline-flex; align-items: baseline; gap: 8px; font-weight: 400; color: var(--ck-muted); font-size: 10.5px; }
 .ck .f-define-2-head b { font-size: 11.5px; font-weight: 600; color: var(--ck-ink); }
 .ck .f-define-2-view { height: 100%; display: grid; place-items: center; }
-.ck .f-define-2-flow { position: relative; width: 760px; height: 420px; }
-.ck .f-define-2-flow > svg { position: absolute; inset: 0; }
-.ck .f-define-2-flow .ck-input { width: 280px; height: 54px; font-size: 13.5px; gap: 12px; padding: 0 16px 0 8px; transition: none; }
-.ck .f-define-2-flow .ck-input-ic { width: 38px; height: 38px; }
-.ck .f-define-2-flow .ck-input-ic .ck-ico { width: 17px; height: 17px; }
-.ck .f-define-2-flow .ck-agentbox { left: 470px; width: 290px; padding: 20px 20px 18px; gap: 5px; transform: translateY(-50%); transition: none; }
-.ck .f-define-2-flow .ck-agentbox > b { font-size: 18px; }
-.ck .f-define-2-flow .ck-agentbox > span { font-size: 13px; }
-.ck .f-define-2-flow .ck-checks { margin-top: 14px; gap: 12px; transition: none; }
-.ck .f-define-2-flow .ck-check { font-size: 13.5px; gap: 10px; transition: none; }
-.ck .f-define-2-flow .ck-check-ic { width: 22px; height: 22px; }
 .ck .f-define-2-model { width: 760px; display: grid; }
 .ck .f-define-2-row { padding: 12px 0; border-bottom: 1px solid var(--ck-line); display: grid; gap: 10px; }
 .ck .f-define-2-row:last-child { border-bottom: 0; }
@@ -27,3 +16,9 @@
 .ck .f-define-2-row .ck-fgrid { font-size: 12px; grid-template-columns: 200px repeat(3, minmax(0, 1fr)); }
 .ck .f-define-2-row .ck-fgrid .ck-fgrid-h { padding: 6px 10px; font-size: 10px; }
 .ck .f-define-2-row .ck-fgrid .ck-fgrid-n, .ck .f-define-2-row .ck-fgrid .ck-fgrid-c { height: 32px; padding: 0 10px; }
+.ck .f-define-2-in { align-content: center; padding: 18px 22px; }
+.ck .f-define-2-in .cf-t b { font-size: 23px; }
+.ck .f-define-2-crow { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 16px; align-items: center; padding-top: 14px; border-top: 1px solid #e4e9f2; }
+.ck .f-define-2-crt { display: grid; gap: 3px; }
+.ck .f-define-2-crt b { font-size: 20px; font-weight: 600; color: #182a4f; }
+.ck .f-define-2-crt > span { font-size: 17px; color: #55617a; }

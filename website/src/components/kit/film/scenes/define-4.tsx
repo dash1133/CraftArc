@@ -1,130 +1,98 @@
 "use client";
-// How it works · Define step 4 as a product film: the same message, in every language. Three Managing Directors in
-// three offices start their self-review by voice, each in their own language, and the CraftArc Agent asks each the
-// same question about their role in underwriting a deal. Alex Kim answers in English, and the agent asks for the
-// specifics. Then the screen passes to Julien Moreau in Paris, in French, and to Diego Navarro in Madrid, in Spanish:
-// the same question, a different deal and answer. Beside the conversation, the knowledge base the agent carries into
-// each one stays the same in every language: the leadership framework, HR policies and the approved leadership
-// discussions (with the references from Define step 3), and its sources light up as the agent asks. The camera moves
-// in on the person, the language and the knowledge base as the screen changes.
-// The step image (DefineStep4Anim) shows English, Japanese and German. The offline voices here cannot speak Japanese or
-// German, so the film uses French and Spanish (each line in that language's voice). Sample people, deals and wording.
-// The words on screen are the words spoken.
-import { Globe, BookOpen, FileText } from "lucide-react";
-import { FilmStage, FilmFrame, FilmBody, AgentColumn, WorkPanel, AgentTurn, YouTurn, Spoken, appear, shown, cues, orbAt } from "../FilmApp";
+// How it works · Define step 4 as a film: the same message, in every language. That the agent carries one standard
+// into every language is an idea, not a screen anyone uses, so the whole film plays on the concept frame (ARC Visual
+// System, section 10; Dash, 7 Dec 2026). The knowledge base sits at the top: the leadership framework, the HR policies
+// and the approved leadership discussions. The CraftArc Agent says, aloud, that it carries them into every language,
+// and each source lights as it is named. Three Managing Directors in three offices appear below, each joined to the
+// same knowledge base. The agent asks each the same question about their role in underwriting a deal, in their own
+// language, and each answers in their own voice: Alex Kim in English, Julien Moreau in French and Diego Navarro in
+// Spanish. While the agent asks, the sources light one by one and flow down to that person. The camera stays on the
+// whole frame. The step image (DefineStep4Anim) shows English, Japanese and German. The offline voices here cannot
+// speak Japanese or German, so the film uses French and Spanish (each line in that language's voice). Sample people,
+// deals and wording. The words on screen are the words spoken.
+import type { CSSProperties } from "react";
+import { Globe, BookOpen, FileText, MessagesSquare } from "lucide-react";
+import { ConceptFrame, FilmStage, Flowing, Spoken, appear, cues, curvePath, shown } from "../FilmApp";
 import { buildTimeline, type FilmScript } from "../film";
 import script from "../scripts/define-4.json";
 import voice from "../scripts/define-4.voice.json";
 
 export const tl = buildTimeline(script as unknown as FilmScript, voice);
-const { at, end, line } = cues(tl);
+const { at, end, line, beat, vStart } = cues(tl);
+/** The poster: all three conversations, joined to the same knowledge base. */
+export const poster = at("end", 1400);
 
-type Session = {
-  lang: string;
-  user: { name: string; role: string; initial: string };
-  placeholder: string;
-  turns: { id: string; you?: boolean }[];
-};
-const SESSIONS: Session[] = [
-  {
-    lang: "English",
-    user: { name: "Alex Kim", role: "Managing Director, New York", initial: "A" },
-    placeholder: "Tell me about your work this review period…",
-    turns: [{ id: "ask-en" }, { id: "you-en", you: true }, { id: "follow-en" }],
-  },
-  {
-    lang: "Français",
-    user: { name: "Julien Moreau", role: "Managing Director, Paris", initial: "J" },
-    placeholder: "Parlez-moi de votre travail sur cette période d’évaluation…",
-    turns: [{ id: "ask-fr" }, { id: "you-fr", you: true }],
-  },
-  {
-    lang: "Español",
-    user: { name: "Diego Navarro", role: "Managing Director, Madrid", initial: "D" },
-    placeholder: "Hábleme de su trabajo en este periodo de evaluación…",
-    turns: [{ id: "ask-es" }, { id: "you-es", you: true }],
-  },
-];
-/** Each screen hands over to the next while the camera is on the person and the language: its turns fade out as the
- *  switch begins, and the next person, language and composer take over at SWAP. */
-const SWITCHES = ["to-fr", "to-es"];
-const SWAP = [0, ...SWITCHES.map((id) => at(id, 1300))];
-const FADE_OUT = [...SWITCHES.map((id) => at(id)), Infinity];
-/** The agent's questions: while it asks, the sources it draws on light up one by one. */
-const ASKS = ["ask-en", "ask-fr", "ask-es"];
-
-/** The knowledge base: the same three sources in every language (the references are Define step 3's). */
 const SOURCES = [
-  {
-    icon: BookOpen, name: "Leadership framework", meta: "Version 2 · Investment Judgment · Underwriting Discipline",
-    lead: "Distinctive, the target for Managing Directors.",
-    text: "Holds every deal to its downside case. Colleagues bring their cases to test.",
-  },
-  {
-    icon: FileText, name: "HR policies", meta: "Ratings handbook, section 2",
-    quote: "Distinctive means colleagues have seen the person change a price, a structure or a decision because of their own downside analysis.",
-  },
-  {
-    icon: BookOpen, name: "Approved leadership discussions", meta: "Leadership offsite · 12 Mar 2026",
-    quote: "If the price only works on the base case, we have not underwritten it. The deal has to hold if the plan slips a year.",
-  },
+  { icon: BookOpen, name: "Leadership framework" },
+  { icon: FileText, name: "HR policies" },
+  { icon: MessagesSquare, name: "Approved leadership discussions" },
+];
+const PEOPLE = [
+  { lang: "English", name: "Alex Kim", place: "New York", initial: "A", ask: "ask-en", you: "you-en" },
+  { lang: "Français", name: "Julien Moreau", place: "Paris", initial: "J", ask: "ask-fr", you: "you-fr" },
+  { lang: "Español", name: "Diego Navarro", place: "Madrid", initial: "D", ask: "ask-es", you: "you-es" },
 ];
 
-/** A quick dip to white over what changes at each swap (0 to 1), so the name and the language cross over gently. */
-function dip(t: number) {
-  return Math.max(0, ...SWAP.slice(1).map((s) => 1 - Math.abs(t - s) / 320));
-}
+/** The diagram, in the concept frame's pixels: the knowledge base on top, the three people below, each joined to it. */
+const ST = { w: 1440, h: 604 };
+const KB_BOX = { x: 160, y: 0, w: 1120, h: 168 };
+const CARD = { y: 262, w: 450, h: 342, gap: 45 };
+const cardX = (i: number) => i * (CARD.w + CARD.gap);
+const KB_OUT: [number, number][] = [0, 1, 2].map((i) => [KB_BOX.x + KB_BOX.w * (0.3 + i * 0.2), KB_BOX.y + KB_BOX.h]);
+const CARD_IN: [number, number][] = [0, 1, 2].map((i) => [cardX(i) + CARD.w / 2, CARD.y - 8]);
+const place = (b: { x: number; y: number; w: number; h: number }): CSSProperties => ({ left: b.x, top: b.y, width: b.w, minHeight: b.h });
 
 export default function Scene({ t }: { t: number }) {
-  const s = SWAP.reduce((n, from, i) => (t >= from ? i : n), 0);
-  const ses = SESSIONS[s];
-  const d = dip(t);
+  const intro = beat("intro");
+  const iv = intro.voiceMs ?? 0;
+  // the sources light as the agent names them, and the people appear at "into every language"
+  const named = [0.2, 0.42, 0.68].map((f) => vStart("intro") + iv * f);
+  const peopleAt = vStart("intro") + iv * 0.84;
+  const active = PEOPLE.findIndex((p) => t >= at(p.ask) && t < end(p.you));
+  const asking = PEOPLE.findIndex((p) => t >= at(p.ask) && t < end(p.ask));
+  const lit = (i: number) =>
+    (t >= named[i] && t < end("intro")) || (asking >= 0 && t >= at(PEOPLE[asking].ask, 500 + i * 450));
   return (
     <FilmStage tl={tl} t={t}>
-      <FilmFrame
-        t={t}
-        crumbs={["My Reviews", "Self-review"]}
-        user={ses.user}
-        title="Self-review"
-        status={
-          <span className="ck-lang ck-lang-on f-define-4-lang" data-cam="lang" style={{ opacity: 1 - d }}>
-            <Globe className="ck-ico" aria-hidden="true" />{ses.lang}
-          </span>
-        }
-        overlay={<div className="f-define-4-who" data-cam="who" style={{ opacity: d }} aria-hidden="true" />}
-      >
-        <FilmBody>
-          <AgentColumn t={t} width={560} side placeholder={ses.placeholder} live orb={orbAt(tl, t)}>
-            {ses.turns.map(({ id, you }) => {
-              const from = at(id, you ? 200 : 0);
-              if (!shown(t, from)) return null;
-              const st = appear(t, from, FADE_OUT[s]);
-              return you
-                ? <YouTurn key={id} initial={ses.user.initial} style={st}><Spoken tl={tl} t={t} id={id} /></YouTurn>
-                : <AgentTurn key={id} style={st}>{line(id)}</AgentTurn>;
-            })}
-          </AgentColumn>
-          <WorkPanel title="Knowledge base" right={<span className="f-define-4-same">Same sources in every language</span>}>
-            <div className="f-define-4-kb" data-cam="kb">
-              {SOURCES.map((x, i) => {
-                const lit = ASKS.some((id) => t >= at(id, 500 + i * 450) && t < end(id));
-                return (
-                  <div key={x.name} className={`f-define-4-src ${lit ? "f-define-4-lit" : ""}`} data-cam={i === 0 ? "kb1" : undefined}>
-                    <span className="ck-theme-ic"><x.icon className="ck-ico" aria-hidden="true" /></span>
-                    <div className="f-define-4-srcb">
-                      <b>{x.name}</b>
-                      <span className="f-define-4-meta">{x.meta}</span>
-                      {x.quote
-                        ? <div className="ck-quote"><q>{x.quote}</q></div>
-                        : <p><b>{x.lead}</b> {x.text}</p>}
-                    </div>
-                  </div>
-                );
-              })}
+      <ConceptFrame tl={tl} t={t}>
+        <div className="cf-stage" style={{ width: ST.w, height: ST.h }}>
+          <svg width={ST.w} height={ST.h} aria-hidden="true">
+            {PEOPLE.map((p, i) => (
+              <g key={p.lang}>
+                <path className={`cf-line ${t >= at(p.ask) ? "cf-lit" : ""}`} d={curvePath(KB_OUT[i], CARD_IN[i], true)} style={appear(t, peopleAt + i * 250)} />
+                <polygon className={`cf-arrow ${t >= at(p.ask) ? "cf-lit" : ""}`} points={`${CARD_IN[i][0] - 7},${CARD_IN[i][1]} ${CARD_IN[i][0]},${CARD_IN[i][1] + 9} ${CARD_IN[i][0] + 7},${CARD_IN[i][1]}`} style={appear(t, peopleAt + i * 250)} />
+                <Flowing t={t} a={KB_OUT[i]} b={CARD_IN[i]} from={at(p.ask, 300)} until={end(p.ask)} down />
+              </g>
+            ))}
+          </svg>
+          <div className="cf-node f-define-4-kb" style={{ ...place(KB_BOX), ...appear(t, 200) }}>
+            <div className="cf-head">
+              <span className="cf-ic"><BookOpen className="ck-ico" aria-hidden="true" /></span>
+              <span className="cf-t"><b>Knowledge base</b><span>The same sources in every language</span></span>
             </div>
-          </WorkPanel>
-        </FilmBody>
-      </FilmFrame>
+            <div className="f-define-4-srcs">
+              {SOURCES.map(({ icon: Icon, name }, i) => (
+                <span key={name} className={`f-define-4-src ${lit(i) ? "f-define-4-lit" : ""}`}><Icon className="ck-ico" aria-hidden="true" />{name}</span>
+              ))}
+            </div>
+          </div>
+          {PEOPLE.map((p, i) => (
+            <div key={p.lang} className={`cf-node f-define-4-card ${active === i ? "cf-on" : ""}`} style={{ ...place({ x: cardX(i), y: CARD.y, w: CARD.w, h: CARD.h }), ...appear(t, peopleAt + i * 250) }}>
+              <div className="f-define-4-who">
+                <span className="f-define-4-av">{p.initial}</span>
+                <span className="f-define-4-nm"><b>{p.name}</b><span>Managing Director · {p.place}</span></span>
+                <span className={`f-define-4-lang ${active === i ? "f-define-4-lang-on" : ""}`}><Globe className="ck-ico" aria-hidden="true" />{p.lang}</span>
+              </div>
+              {shown(t, at(p.ask)) && (
+                <div className="f-define-4-ask" style={appear(t, at(p.ask))}><span className="ck-orb" aria-hidden="true" />{line(p.ask)}</div>
+              )}
+              {shown(t, at(p.you, 200)) && (
+                <div className="f-define-4-you" style={appear(t, at(p.you, 200))}><span><Spoken tl={tl} t={t} id={p.you} /></span><i aria-hidden="true">{p.initial}</i></div>
+              )}
+            </div>
+          ))}
+        </div>
+      </ConceptFrame>
     </FilmStage>
   );
 }
