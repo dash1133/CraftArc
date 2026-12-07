@@ -6,10 +6,10 @@
   "youName": "Morgan Hale",
   "beats": [
     { "id": "ready", "kind": "agent",
-      "text": "Five contributor interviews are in for Jordan. I’ll read them with his self-review, last year’s feedback and the leadership model. Then I’ll draft the Executive Committee writeup in your voice." },
+      "text": "Five contributor interviews are in for Jordan. I’ll read them with his self-assessment, last year’s feedback and the leadership model. Then I’ll draft the Executive Committee writeup in your voice." },
     { "id": "you1", "kind": "you", "text": "Yes, go ahead." },
     { "id": "read", "kind": "action", "ms": 5400, "cam": "check" },
-    { "id": "draft", "kind": "action", "ms": 3000, "cam": "sec-top" },
+    { "id": "draft", "kind": "action", "ms": 3000, "cam": "pagetop" },
     { "id": "you2", "kind": "you", "text": "Where do the interviews agree, and where do they differ?" },
     { "id": "agree", "kind": "agent",
       "text": "Three colleagues saw Jordan’s Harbor calls first-hand, and their accounts agree. On People Leadership, three of five accounts are opinion, so the draft gives them little weight." },

@@ -117,20 +117,20 @@ export default function Scene({ t }: { t: number }) {
             side
             placeholder="Ask anything…"
             live
-            orb={orbAt(tl, t)}
+            orb={orbAt(tl, t, [[SPLIT, NOTE_AT]])}
             orbStyle={{ paddingBottom: 12 + TRAY_H * lift }}
             replies={{ options: ["Approve both", "Edit first"], picked: t >= vStart("you3") + 300 ? 0 : undefined, style: appear(t, at("replies"), repliesUntil) }}
           >
             {turns}
           </AgentColumn>
-          <div className="film-work">
+          <div className="film-work" data-cam="docs">
             {!split ? (
               <div className="ck-m-panel" style={{ gridTemplateRows: "auto minmax(0,1fr)" }}>
                 <div className="ck-m-twohead f-assess-5-head"><span><b>Executive Committee writeup</b></span></div>
                 <FilmDoc t={t} cam="ec" glow={[["dev", at("you1", 900), SPLIT]]}><EcWriteup /></FilmDoc>
               </div>
             ) : (
-              <div className="ck-m-panel f-assess-5-two" data-cam="docs" style={{ gridTemplateRows: "auto minmax(0,1fr)", ...appear(t, SPLIT, Infinity, 300) }}>
+              <div className="ck-m-panel f-assess-5-two" style={{ gridTemplateRows: "auto minmax(0,1fr)", ...appear(t, SPLIT, Infinity, 300) }}>
                 <div className="ck-m-tonebar f-assess-5-tone"><i aria-hidden="true" />The same points, two tones: frank for the Executive Committee, written for {FIRST}, with the substance kept.</div>
                 <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gridTemplateRows: "minmax(0,1fr)", minHeight: 0 }}>
                   <div style={{ display: "grid", gridTemplateRows: "auto minmax(0,1fr)", minHeight: 0, borderRight: "1px solid var(--ck-line)" }}>

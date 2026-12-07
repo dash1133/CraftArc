@@ -124,7 +124,9 @@ export default function Scene({ t }: { t: number }) {
             {shown(t, at("agree")) && <AgentTurn style={appear(t, at("agree"))}>{line("agree")}</AgentTurn>}
           </AgentColumn>
           <div className="film-work">
-            <div className="ck-m-panel" style={{ gridTemplateRows: "auto minmax(0,1fr)" }}>
+            <div className="ck-m-panel" style={{ gridTemplateRows: "auto minmax(0,1fr)", position: "relative" }}>
+              {/* the top of the page, where the draft appears: a camera target that is there before the draft is */}
+              <div data-cam="pagetop" aria-hidden="true" style={{ position: "absolute", top: 28, left: "50%", width: 640, height: 300, transform: "translateX(-50%)", pointerEvents: "none" }} />
               <div className="ck-m-dochd-bar">Executive Committee writeup<span><FileText className="ck-ico" aria-hidden="true" /><Download className="ck-ico" aria-hidden="true" /><X className="ck-ico" aria-hidden="true" /></span></div>
               {t < at("read") ? (
                 <div className="ck-m-loader f-assess-4-empty"><FileText className="ck-ico" aria-hidden="true" /><span className="sub">No draft yet</span></div>
