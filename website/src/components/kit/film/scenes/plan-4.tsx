@@ -4,12 +4,12 @@
 // areas the leadership team agreed, by level and by competency: two are closing, and first-time managers have not
 // moved since the FY26 review. The focus areas fill in with their trend. The evaluator asks why, and the agent answers
 // from the evidence. Then it drafts the Q1 update for the board, with the flat area first under what needs attention,
-// and the document scrolls to the focus areas. The evaluator approves it with a quick reply, to go after Thursday's
+// and the camera moves in on its focus areas. The evaluator approves it with a quick reply, to go after Thursday's
 // leadership meeting, and the update is scheduled for the board. A person approves the board update.
 // The camera moves in on the focus areas as they fill, the board update's focus areas, the quick replies and the
 // approval (ARC Visual System, section 10). Sample figures (a made-up 45-person firm, as in the step image). The words
 // on screen are the words spoken.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Sparkles, ArrowRight, Check } from "lucide-react";
 import { EVALUATOR } from "@/content/sampleProduct";
 import { StatusPill } from "../../primitives";
@@ -51,38 +51,6 @@ function Spark({ pts, g }: { pts: number[]; g: number }) {
       <polyline points={pts.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke="#245de5" strokeWidth="1.8" strokeDasharray={len} strokeDashoffset={len * (1 - g)} />
       <circle cx={X(2)} cy={Y(pts[2])} r="2.8" fill="#245de5" opacity={g >= 1 ? 1 : 0} />
     </svg>
-  );
-}
-
-/** The board update, scrolled by film time: it holds each stop (`top`, or an element marked data-stop) from its time,
- *  moving there over 900ms. Offsets are measured once, in the document's own pixels. */
-function DocScroll({ t, stops, children }: { t: number; stops: [number, string][]; children: ReactNode }) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const [offsets, setOffsets] = useState<Record<string, number>>({ top: 0 });
-  useLayoutEffect(() => {
-    const vp = viewport.current, el = inner.current;
-    if (!vp || !el) return;
-    const max = Math.max(0, el.offsetHeight - vp.clientHeight + 16);
-    const next: Record<string, number> = { top: 0, end: max };
-    el.querySelectorAll<HTMLElement>("[data-stop]").forEach((m) => { next[m.dataset.stop!] = Math.min(max, Math.max(0, m.offsetTop - 6)); });
-    setOffsets(next);
-  }, []);
-  let y = 0;
-  let prev = 0;
-  for (const [from, key] of stops) {
-    if (t < from) break;
-    const to = offsets[key] ?? 0;
-    const p = Math.min(1, Math.max(0, (t - from) / 900));
-    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    y = prev + (to - prev) * e;
-    prev = to;
-  }
-  const mask = y > 0 ? { WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 12px)", maskImage: "linear-gradient(to bottom, transparent 0, #000 12px)" } : undefined;
-  return (
-    <div className="ck-m-docview" ref={viewport} style={mask}>
-      <div ref={inner} style={{ position: "relative", transform: `translateY(${-y}px)` }}>{children}</div>
-    </div>
   );
 }
 
@@ -174,19 +142,19 @@ export default function Scene({ t }: { t: number }) {
                 </div>
               </Insight>
             ) : (
-              <div className="ck-m-panel" style={{ ...appear(t, at("draft", 300)), gridTemplateRows: "auto minmax(0,1fr)" }}>
-                <div className="ck-m-dochd-bar">
+              <div className="ck-m-panel f-plan-4-doc" style={{ ...appear(t, at("draft", 300)), gridTemplateRows: "auto minmax(0,1fr)" }}>
+                <div className="ck-m-dochd-bar" data-cam="stamp">
                   Board update · Q1 2027
-                  <span className="ck-m-approved" data-cam="stamp" style={{ ...appear(t, approved), fontSize: 9.5 }}><Check className="ck-ico" aria-hidden="true" />Approved by {EVALUATOR.name}</span>
+                  <span className="ck-m-approved" style={{ ...appear(t, approved), fontSize: 9.5 }}><Check className="ck-ico" aria-hidden="true" />Approved by {EVALUATOR.name}</span>
                 </div>
-                <DocScroll t={t} stops={[[0, "top"], [at("doc", 300), "focus"]]}>
+                <div className="ck-m-docview">
                   <div className="ck-m-dochead"><span>CraftArc</span><span>Board update</span><span>April 2027</span></div>
                   <b className="ck-m-doctitle">Leadership Bench Update · Q1 2027</b>
                   <span className="ck-m-docsub">For the board · from the leadership team</span>
                   <div className="ck-m-callout-n"><b>Two of three focus areas are closing. First-time managers need attention.</b>This update draws on the FY26 reviews of 45 people and the Q1 2027 checkpoints. Each figure is the share of people below the target for their level.</div>
                   <span className="ck-m-dochd">Where we stand</span>
                   <p className="ck-m-docp">At the FY26 review, 20% of leaders were below target, down from 44% when targets were raised in FY24. Partners carry the largest share, at 56%, and the gap sits in the emerging competencies.</p>
-                  <div data-cam="docfocus" data-stop="focus">
+                  <div data-cam="docfocus">
                     <span className="ck-m-dochd">Focus areas</span>
                     <ul className="ck-m-docbul">
                       <li><b>AI &amp; Data Fluency, Partners.</b> From 89% to 67% below target, against a goal of 50% by the FY27 review. Closing.</li>
@@ -199,7 +167,7 @@ export default function Scene({ t }: { t: number }) {
                     <p className="ck-m-docp">First-time managers. The leadership team will review a development path for them at its next meeting.</p>
                   </div>
                   <div className="ck-m-docfoot">Confidential · Board of directors</div>
-                </DocScroll>
+                </div>
               </div>
             )}
           </div></div>

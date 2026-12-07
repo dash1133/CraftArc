@@ -25,9 +25,10 @@ const FIRST = SUBJECT.name.split(" ")[0];
 const CONTRIBUTOR = { name: "Lena Ortiz", role: "Principal, New York", initial: "L" };
 const C_FIRST = CONTRIBUTOR.name.split(" ")[0];
 
-/** The move from Lena's interview to Morgan's screen: the camera is back on the whole app, then Morgan's screen fades
- *  in over Lena's. */
-const CUT_FROM = at("file", 1100);
+/** The move from Lena's interview to Morgan's screen: once the camera is back on the whole app, Lena's screen fades
+ *  out to the page color and Morgan's fades in. */
+const CUT_FROM = at("file", 1050);
+const CUT_MID = at("file", 1300);
 const CUT_TO = at("file", 1600);
 
 type Kind = "seen" | "heard" | "opinion";
@@ -79,9 +80,8 @@ function Interview({ t }: { t: number }) {
               <span>Each fact is tagged by its source</span>
               <Tag kind="seen" /><Tag kind="heard" /><Tag kind="opinion" />
             </div>
-            <Fact label="Deal Execution" tag="seen" style={appear(t, at("tag1", 500))}>Ran the Harbor lender process.</Fact>
-            <Fact label="Investment Judgment" tag="seen" style={appear(t, at("tag1", 900))}>Rebuilt the Harbor model overnight when the lender cut the debt.</Fact>
-            <Fact label="Portfolio Value Creation" tag={retagged ? "heard" : "opinion"} style={{ ...appear(t, at("tag1", 1300)), ...glow(t, at("retag", 500)) }}>
+            <Fact label="Investment Judgment" tag="seen" style={appear(t, at("tag1", 600))}>Rebuilt the Harbor model overnight when the lender cut the debt.</Fact>
+            <Fact label="Portfolio Value Creation" tag={retagged ? "heard" : "opinion"} style={{ ...appear(t, at("tag1", 1200)), ...glow(t, at("retag", 500)) }}>
               {retagged ? <>Cedar Q3 board pack went out the night before the meeting. <em>From Sam Patel.</em></> : <>&ldquo;Board updates are often late.&rdquo;</>}
             </Fact>
           </div>
@@ -202,12 +202,13 @@ function FileScreen({ t }: { t: number }) {
 }
 
 export default function Scene({ t }: { t: number }) {
-  const fade = Math.min(1, Math.max(0, (t - CUT_FROM) / (CUT_TO - CUT_FROM)));
+  const out = Math.min(1, Math.max(0, (t - CUT_FROM) / (CUT_MID - CUT_FROM)));
+  const into = Math.min(1, Math.max(0, (t - CUT_MID) / (CUT_TO - CUT_MID)));
   const layer: CSSProperties = { position: "absolute", inset: 12 };
   return (
     <FilmStage tl={tl} t={t}>
-      {t < CUT_TO && <div style={layer}><Interview t={t} /></div>}
-      {t >= CUT_FROM && <div style={{ ...layer, opacity: fade }}><FileScreen t={t} /></div>}
+      {t < CUT_MID && <div style={{ ...layer, opacity: 1 - out }}><Interview t={t} /></div>}
+      {t >= CUT_MID && <div style={{ ...layer, opacity: into }}><FileScreen t={t} /></div>}
     </FilmStage>
   );
 }

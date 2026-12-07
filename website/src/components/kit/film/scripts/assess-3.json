@@ -8,7 +8,7 @@
     { "id": "welcome", "kind": "agent",
       "text": "Thanks for joining, Lena. This is about Jordan Ellis, and the final writeup won’t name you. What did you see Jordan do on the Harbor deal?" },
     { "id": "you1", "kind": "you",
-      "text": "He ran the lender process. When the lender cut the debt, he rebuilt the model overnight. His board updates are often late, though." },
+      "text": "When the lender cut the debt on Harbor, he rebuilt the model overnight. His board updates are often late, though." },
     { "id": "tag1", "kind": "action", "ms": 2800, "cam": "evidence" },
     { "id": "probe", "kind": "agent",
       "text": "Tell me about the last time a board update was late. Were you there, or did you hear about it?" },

@@ -1,0 +1,11 @@
+/* Assess step 5 film (scenes/assess-5.tsx): the two versions side by side, their headers and approvals. */
+.ck .f-assess-5-head { padding: 6px 14px; font-size: 10px; }
+.ck .f-assess-5-head b { font-size: 11px; }
+.ck .f-assess-5-head .ck-m-approved { font-size: 10px; white-space: nowrap; }
+.ck .f-assess-5-tone { padding: 6px 14px; font-size: 10.5px; }
+.ck .f-assess-5-tone i { width: 22px; height: 10px; }
+.ck .f-assess-5-two .ck-m-docview { padding: 10px 16px; }
+.ck .f-assess-5-loader b { font-size: 12px; }
+.ck .f-assess-5-loader { padding: 0 40px; }
+/* a part of a version, softly lit while it is talked about (behind the text) */
+.ck .f-assess-5-sec { position: absolute; left: -10px; right: -10px; z-index: -1; pointer-events: none; border-radius: 6px; background: rgba(36, 93, 229, .06); box-shadow: inset 3px 0 0 var(--ck-blue); }

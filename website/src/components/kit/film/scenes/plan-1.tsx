@@ -21,8 +21,8 @@ import voice from "../scripts/plan-1.voice.json";
 
 export const tl = buildTimeline(script as unknown as FilmScript, voice);
 const { at, line, vStart, vEnd } = cues(tl);
-/** The answer cards are the step image's, enlarged to fill the work area beside the agent. */
-const CARD_ZOOM = 1.45;
+/** The answer cards are the step image's, enlarged to fill the work area beside the agent (1.4, as in the other Plan films). */
+const CARD_ZOOM = 1.4;
 const TABS = ["Overview", "Gap to target", "Trajectory", "Focus", "Levers"];
 
 // Emerging competencies first, then the traditional ones with any gap. The two at 0% everywhere go in a note.
@@ -35,7 +35,7 @@ const TREND = { years: ["FY24", "FY25", "FY26"], lines: [
   { label: "Principal", v: [27, 22, 18], color: "#90a1b9", w: 1.5 },
   { label: "MD", v: [21, 7, 0], color: "#cad5e2", w: 1.5 },
 ] };
-const LABEL_DY: Record<string, number> = { All: -5, Principal: 5, MD: 9, Partner: 0 };
+const LABEL_DY: Record<string, number> = { All: -6, Principal: 2.5, MD: 2, Partner: 0 };
 
 /** The answer card: the question, the agent's read with its next action, the evidence, and a follow-up. */
 function Insight({ title, q, yr, read, action, foot, style, children }: {
@@ -121,7 +121,7 @@ function Trend({ t, from }: { t: number; from: number }) {
 }
 
 export default function Scene({ t }: { t: number }) {
-  const split = t >= at("open", 500);
+  const split = t >= at("open");
   const tab = t >= at("a3", 200) ? "Trajectory" : t >= at("open", 400) ? "Gap to target" : "";
   const card1 = at("a1", 500);
   const card2 = at("a2", 500);
@@ -147,7 +147,7 @@ export default function Scene({ t }: { t: number }) {
             {shown(t, at("a3")) && <AgentTurn style={appear(t, at("a3"))}>{line("a3")}</AgentTurn>}
           </AgentColumn>
           {split && (
-            <div className="film-work" style={appear(t, at("open", 500))}>
+            <div className="film-work" style={appear(t, at("open", 200))}>
               <div style={{ zoom: CARD_ZOOM }}>
                 {t < card1 && (
                   <div className="ck-m-loader" data-cam="loader" style={{ height: 240 }}><span className="ck-spin" /><span className="sub">Reading the FY26 reviews…</span></div>

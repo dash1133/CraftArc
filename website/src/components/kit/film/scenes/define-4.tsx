@@ -5,8 +5,8 @@
 // specifics. Then the screen passes to Julien Moreau in Paris, in French, and to Diego Navarro in Madrid, in Spanish:
 // the same question, a different deal and answer. Beside the conversation, the knowledge base the agent carries into
 // each one stays the same in every language: the leadership framework, HR policies and the approved leadership
-// discussions (with the references from Define step 3). The camera moves in on the person and the language as the
-// screen changes, and on the knowledge base at the end.
+// discussions (with the references from Define step 3), and its sources light up as the agent asks. The camera moves
+// in on the person, the language and the knowledge base as the screen changes.
 // The step image (DefineStep4Anim) shows English, Japanese and German. The offline voices here cannot speak Japanese or
 // German, so the film uses French and Spanish (each line in that language's voice). Sample people, deals and wording.
 // The words on screen are the words spoken.
@@ -17,7 +17,7 @@ import script from "../scripts/define-4.json";
 import voice from "../scripts/define-4.voice.json";
 
 export const tl = buildTimeline(script as unknown as FilmScript, voice);
-const { at, line } = cues(tl);
+const { at, end, line } = cues(tl);
 
 type Session = {
   lang: string;
@@ -50,6 +50,8 @@ const SESSIONS: Session[] = [
 const SWITCHES = ["to-fr", "to-es"];
 const SWAP = [0, ...SWITCHES.map((id) => at(id, 1300))];
 const FADE_OUT = [...SWITCHES.map((id) => at(id)), Infinity];
+/** The agent's questions: while it asks, the sources it draws on light up one by one. */
+const ASKS = ["ask-en", "ask-fr", "ask-es"];
 
 /** The knowledge base: the same three sources in every language (the references are Define step 3's). */
 const SOURCES = [
@@ -92,7 +94,7 @@ export default function Scene({ t }: { t: number }) {
         overlay={<div className="f-define-4-who" data-cam="who" style={{ opacity: d }} aria-hidden="true" />}
       >
         <FilmBody>
-          <AgentColumn t={t} width={430} side placeholder={ses.placeholder} live orb={orbAt(tl, t)}>
+          <AgentColumn t={t} width={560} side placeholder={ses.placeholder} live orb={orbAt(tl, t)}>
             {ses.turns.map(({ id, you }) => {
               const from = at(id, you ? 200 : 0);
               if (!shown(t, from)) return null;
@@ -105,9 +107,9 @@ export default function Scene({ t }: { t: number }) {
           <WorkPanel title="Knowledge base" right={<span className="f-define-4-same">Same sources in every language</span>}>
             <div className="f-define-4-kb" data-cam="kb">
               {SOURCES.map((x, i) => {
-                const lit = t >= at("kb", 400 + i * 350) && t < at("end", 400);
+                const lit = ASKS.some((id) => t >= at(id, 500 + i * 450) && t < end(id));
                 return (
-                  <div key={x.name} className={`f-define-4-src ${lit ? "f-define-4-lit" : ""}`}>
+                  <div key={x.name} className={`f-define-4-src ${lit ? "f-define-4-lit" : ""}`} data-cam={i === 0 ? "kb1" : undefined}>
                     <span className="ck-theme-ic"><x.icon className="ck-ico" aria-hidden="true" /></span>
                     <div className="f-define-4-srcb">
                       <b>{x.name}</b>

@@ -1,5 +1,6 @@
 /* Plan step 4 film: the step image's insight card and board update, zoomed to a little above the conversation's size
-   beside them, with taller rows and larger trend lines, so the work fills the panel. */
+   beside them, with taller rows and larger trend lines, so the work fills the panel. The board update is a little
+   smaller (1.2 in all), so the whole document fits without scrolling. */
 .ck .f-plan-4-zoom { zoom: 1.4; height: 100%; }
 .ck .f-plan-4-ev { min-height: 0; overflow: hidden; display: grid; align-content: start; padding-top: 4px; }
 .ck .f-plan-4-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 86px 56px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--ck-line); font-size: 10px; }
@@ -9,3 +10,4 @@
 .ck .f-plan-4-move { color: var(--ck-ink-2); }
 .ck .f-plan-4-move b { color: var(--ck-ink); }
 .ck .f-plan-4-pill { justify-self: end; }
+.ck .f-plan-4-doc { zoom: 0.857; }

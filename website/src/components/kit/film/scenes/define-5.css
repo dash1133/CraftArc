@@ -1,0 +1,25 @@
+/* Define step 5 film: the learning loop's work panel (the conversations read, the three themes with their counts, and
+   Points of confusion by process, theme and anonymized quote, with the drafted changes). */
+.ck .f-define-5-anon { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--ck-ink-2); }
+.ck .f-define-5-anon .ck-ico { width: 11px; height: 11px; }
+.ck .f-define-5-body { display: grid; gap: 12px; padding: 4px 4px 0; }
+.ck .f-define-5-caps { display: block; font-size: 9.5px; margin-bottom: 5px; }
+.ck .f-define-5-read { display: flex; gap: 8px; }
+.ck .f-define-5-read > span { display: inline-flex; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--ck-ink-2); border: 1px solid var(--ck-line); border-radius: 8px; padding: 6px 10px; background: var(--ck-wash); }
+.ck .f-define-5-read b { font-size: 15px; color: var(--ck-ink); }
+.ck .f-define-5-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ck .f-define-5-theme { display: grid; gap: 6px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--ck-line); background: #fff; }
+.ck .f-define-5-theme b { font-size: 17px; color: var(--ck-ink); }
+.ck .f-define-5-tl { font-size: 11.5px; font-weight: 600; color: var(--ck-ink-2); }
+.ck .f-define-5-on { border-color: var(--ck-blue); background: var(--ck-blue-50); }
+.ck .f-define-5-on .f-define-5-tl { color: var(--ck-brand); }
+.ck .f-define-5-list { display: grid; gap: 10px; }
+.ck .f-define-5-box { border: 1px solid var(--ck-line); border-radius: 10px; padding: 9px 12px; display: grid; gap: 7px; background: #fff; }
+.ck .f-define-5-q { font-size: 12.5px; color: var(--ck-ink); }
+.ck .f-define-5-n { font-size: 11px; color: var(--ck-muted); white-space: nowrap; }
+.ck .f-define-5-quote { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 7px; }
+.ck .f-define-5-quote .ck-ico { width: 13px; height: 13px; color: var(--ck-muted); margin-top: 2px; }
+.ck .f-define-5-quote > span { display: grid; gap: 1px; font-size: 11.5px; color: var(--ck-ink-2); line-height: 1.35; }
+.ck .f-define-5-quote i { font-style: normal; font-size: 10px; color: var(--ck-muted); }
+.ck .f-define-5-draft { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--ck-line); margin: 0 -12px -9px; padding: 8px 12px; border-radius: 0 0 10px 10px; font-size: 11.5px; color: var(--ck-ink); }
+.ck .f-define-5-draft .ck-pill { font-size: 9px; padding: 3px 6px; flex: none; }

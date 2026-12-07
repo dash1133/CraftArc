@@ -35,7 +35,7 @@ const CHECKPOINT: ReviewRow = {
 };
 
 export default function Scene({ t }: { t: number }) {
-  const pressed = at("request", 800);
+  const pressed = at("request", 1000);
   const added = at("added", 650);
   const rows = t >= added ? [CHECKPOINT, ...ROWS] : ROWS;
   const repliesUntil = vEnd("you2") + 250;

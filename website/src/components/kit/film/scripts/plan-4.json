@@ -15,7 +15,7 @@
     { "id": "replies", "kind": "action", "ms": 1700, "cam": "tray" },
     { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Looks right. Send it after Thursday’s leadership meeting.", "tail": 400 },
     { "id": "approved", "kind": "action", "ms": 2600, "cam": "stamp" },
-    { "id": "done", "kind": "agent", "text": "Scheduled for the board on 22 April, after your leadership meeting." },
+    { "id": "done", "kind": "agent", "text": "It’s scheduled for the board on 22 April, after your leadership meeting." },
     { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
   ]
 }
