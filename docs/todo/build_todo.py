@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "7 December 2026"
+DATE = "5 December 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
@@ -45,8 +45,7 @@ GROUPS = [
         ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted and calendar_click events the site already sends.", A),
     ]),
     ("Design", "The images for the page, on the ARC Visual System, Draft 4 (docs/visual_blend/ARC_Visual_System.html).", [
-        ("Confirm the step-image frame from Draft 4", "Draft 4's section 9 drops the app's top bar, doc tabs and header status tag from the website images (issue 024). Keep it, or bring back the full app frame with one setting (SITE_FRAME in AppShell.tsx). That frame still draws the old ARC wordmark, so the Craft ARC lockup goes in first.", P),
-        ("Decide where the Craft ARC lockup goes on the site", "Since 7 Dec the visual system uses the supplied lockup (blue tile, hexagon mark, CRAFT in ink, ARC in orange, \"Agentic leadership development\"), never redrawn. The site's header, footer and favicon draw their own mark and wordmark, which differ from it. The footer only changes if Dash says so.", P),
+        ("Confirm the step-image frame from Draft 4", "Draft 4's section 9 drops the app's top bar, doc tabs and header status tag from the website images (issue 024). Keep it, or bring back the full app frame with one setting (SITE_FRAME in AppShell.tsx).", P),
         ("Decide Mute or Dictate while voice is live", "Draft 4's open point 6, for Jason. The website card shows Mute and End voice, the app shows Dictate and End voice. The site keeps Mute for now.", P),
         ("Settle Draft 4's other open points", "Status casing, \"Lines of enquiry\", \"Due in 7 days\", old header labels and two composer heights in the Figma screens (open points 1 to 5, for Dash and Parth). None changes the website today.", A),
         ("Check the Japanese and German text in Define 4", "The two self-assessment turns in the step image, with native speakers.", P),
