@@ -1,0 +1,22 @@
+{
+  "id": "define-6",
+  "title": "Define step 6: roll out every change with far less effort",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "change", "kind": "agent",
+      "text": "At the March offsite, leadership agreed to raise the bar on AI & Data Fluency for Managing Directors. Here is the new standard.",
+      "say": "At the March offsite, leadership agreed to raise the bar on AI and Data Fluency for Managing Directors. Here is the new standard." },
+    { "id": "compare", "kind": "action", "ms": 3400, "cam": "evo" },
+    { "id": "apply", "kind": "agent",
+      "text": "Once you approve it, I’ll apply it in every self-assessment, contributor interview and coaching conversation." },
+    { "id": "replies", "kind": "action", "ms": 1700, "cam": "tray" },
+    { "id": "approve", "kind": "you", "cam": "tray+you", "text": "Approve it, and roll it out today.", "tail": 400 },
+    { "id": "rollout", "kind": "action", "ms": 5200, "cam": "flow" },
+    { "id": "done", "kind": "agent",
+      "text": "Done. From today, every conversation uses the new standard. Nobody had to rewrite a guide or retrain anyone." },
+    { "id": "zero", "kind": "action", "ms": 2200, "cam": "zero" },
+    { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
+  ]
+}

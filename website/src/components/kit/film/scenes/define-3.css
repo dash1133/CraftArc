@@ -1,0 +1,9 @@
+/* Define step 3 film: the knowledge base sources the agent checks, the quotes, and room for the orb under the newest turn. */
+.ck .f-define-3-srcs { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 1px; }
+.ck .f-define-3-src.ck-src { margin-left: 0; }
+.ck .f-define-3-src.f-define-3-on { background: #dbe7fd; box-shadow: inset 0 0 0 1px var(--ck-blue-line); }
+.ck .f-define-3-quote.ck-quote { margin-top: 6px; }
+.ck .f-define-3-room { height: 78px; }
+/* As in the step image's voice session, the conversation sits on the orb: newest turn last, just above it. */
+.ck .f-define-3-wrap { display: flex; height: 100%; }
+.ck .f-define-3-wrap .film-fill { display: none; }

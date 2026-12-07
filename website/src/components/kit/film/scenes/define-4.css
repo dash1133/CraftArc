@@ -1,0 +1,16 @@
+/* Define step 4 film: the language tag in the task header, the white cover that crosses the person's name over when
+   the screen passes to the next person (also the camera's target for the person), and the knowledge base panel. */
+.ck .f-define-4-lang { display: inline-flex; align-items: center; gap: 4px; }
+.ck .f-define-4-lang .ck-ico { width: 11px; height: 11px; }
+.ck .f-define-4-who { position: absolute; z-index: 5; top: 1px; right: 1px; width: 300px; height: 60px; background: #fff; pointer-events: none; }
+.ck .f-define-4-same { font-size: 10px; font-weight: 500; color: var(--ck-muted); }
+.ck .f-define-4-kb { display: grid; gap: 12px; padding: 6px 4px; }
+.ck .f-define-4-src { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; border: 1px solid var(--ck-line); border-radius: 10px; padding: 14px 16px; background: #fff; }
+.ck .f-define-4-lit { border-color: var(--ck-blue); box-shadow: 0 0 0 3px var(--ck-blue-50); }
+.ck .f-define-4-srcb { display: grid; gap: 3px; min-width: 0; }
+.ck .f-define-4-srcb > b { font-size: 13.5px; color: var(--ck-ink); }
+.ck .f-define-4-meta { font-size: 11px; color: var(--ck-muted); }
+.ck .f-define-4-srcb p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ck-ink-2); }
+.ck .f-define-4-srcb p b { color: var(--ck-ink); font-weight: 600; }
+.ck .f-define-4-src .ck-quote { margin-top: 6px; background: var(--ck-wash); padding: 8px 12px; }
+.ck .f-define-4-src .ck-quote q { font-size: 12.5px; }

@@ -1,0 +1,24 @@
+{
+  "id": "define-1",
+  "title": "Define step 1: start from a proven leadership framework",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "welcome", "kind": "agent",
+      "text": "Welcome, Morgan. Let’s set your firm’s standard. You start from a proven leadership framework, built by CraftArc’s leadership development experts.",
+      "say": "Welcome, Morgan. Let’s set your firm’s standard. You start from a proven leadership framework, built by Craft Arc’s leadership development experts." },
+    { "id": "open", "kind": "action", "ms": 1800, "cam": "tabs" },
+    { "id": "kb", "kind": "action", "ms": 3000, "cam": "kb" },
+    { "id": "sources", "kind": "agent", "text": "Its core attributes come from industry leaders and global institutions." },
+    { "id": "you1", "kind": "you", "text": "Good. Show me the framework." },
+    { "id": "grid", "kind": "action", "ms": 3400, "cam": "grid" },
+    { "id": "levels", "kind": "agent",
+      "text": "It covers seven competencies, five traditional and two emerging. Each one is described at three levels, from Developing to Distinctive." },
+    { "id": "you2", "kind": "you", "text": "Open Investment Judgment." },
+    { "id": "skills", "kind": "action", "ms": 3200, "cam": "grid" },
+    { "id": "ready", "kind": "agent",
+      "text": "Investment Judgment has three skills. Each level describes behavior colleagues can see. This is your starting point, ready to make your own." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

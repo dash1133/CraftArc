@@ -1,0 +1,22 @@
+{
+  "id": "assess-7",
+  "title": "Assess step 7: set checkpoints where performance is in doubt",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "brief", "kind": "agent",
+      "text": "Here are your checkpoints for the first quarter. Each one runs the same five steps as an annual review." },
+    { "id": "table", "kind": "action", "ms": 2600, "cam": "table" },
+    { "id": "alex", "kind": "agent",
+      "text": "Alex has had two checkpoints, and the feedback now puts Deal Execution at target. Close Alex’s checkpoints as resolved?" },
+    { "id": "replies", "kind": "action", "ms": 1800, "cam": "tray" },
+    { "id": "you1", "kind": "you", "cam": "tray+you1", "text": "Yes, close them as resolved.", "tail": 400 },
+    { "id": "resolve", "kind": "action", "ms": 2600, "cam": "alex" },
+    { "id": "priya", "kind": "agent", "text": "Done. Priya’s second checkpoint is ready for your feedback." },
+    { "id": "you2", "kind": "you", "text": "Thanks. Set a checkpoint for Owen Brooks too. I’m not sure about his Investment Judgment." },
+    { "id": "owen", "kind": "action", "ms": 2800, "cam": "head+table" },
+    { "id": "set", "kind": "agent", "text": "Set. Owen’s first checkpoint reviews January to March, and he starts with his self-assessment." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

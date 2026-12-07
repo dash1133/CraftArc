@@ -1,0 +1,24 @@
+{
+  "id": "define-5",
+  "title": "Define step 5: close the learning loop",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "read", "kind": "agent",
+      "text": "I read every conversation from the 2026 review cycle, and grouped what people said into three themes. Every transcript is anonymized." },
+    { "id": "themes", "kind": "action", "ms": 2600, "cam": "themes" },
+    { "id": "ask", "kind": "you", "text": "What confused people most?" },
+    { "id": "open", "kind": "action", "ms": 3400, "cam": "list" },
+    { "id": "most", "kind": "agent",
+      "text": "Five people asked which deals count as evidence in their self-assessment. Four contributors were unsure which level to compare against." },
+    { "id": "suggest", "kind": "agent",
+      "text": "I suggest clarifying both points in the leadership framework before the next cycle. Shall I draft the changes?" },
+    { "id": "replies", "kind": "action", "ms": 1800, "cam": "tray" },
+    { "id": "yes", "kind": "you", "cam": "tray+you2", "text": "Yes, draft them for the leadership team.", "tail": 400 },
+    { "id": "drafted", "kind": "action", "ms": 3000, "cam": "list" },
+    { "id": "done", "kind": "agent",
+      "text": "I drafted both changes. They go to the leadership team for approval before the next cycle." },
+    { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
+  ]
+}

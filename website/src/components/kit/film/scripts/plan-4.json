@@ -1,0 +1,21 @@
+{
+  "id": "plan-4",
+  "title": "Plan step 4: track whether the gap is closing",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "check", "kind": "agent",
+      "text": "I checked the Q1 2027 checkpoints against your three focus areas, by level and by competency. Two are closing. First-time managers haven’t moved since the FY26 review." },
+    { "id": "track", "kind": "action", "ms": 3000, "cam": "focus" },
+    { "id": "you1", "kind": "you", "text": "Why are first-time managers flat?" },
+    { "id": "why", "kind": "agent", "text": "Two of the four below target have no development plan yet." },
+    { "id": "draft", "kind": "agent", "text": "I drafted the Q1 update for the board. The flat area comes first under what needs attention." },
+    { "id": "doc", "kind": "action", "ms": 4200, "cam": "docfocus" },
+    { "id": "replies", "kind": "action", "ms": 1700, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Looks right. Send it after Thursday’s leadership meeting.", "tail": 400 },
+    { "id": "approved", "kind": "action", "ms": 2600, "cam": "stamp" },
+    { "id": "done", "kind": "agent", "text": "Scheduled for the board on 22 April, after your leadership meeting." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

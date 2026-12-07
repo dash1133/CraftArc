@@ -1,0 +1,16 @@
+/* Plan step 3 film: the step image's insight card, zoomed to a little above the conversation's size beside it, with
+   taller levers and a taller chart, so the work fills the panel. */
+.ck .f-plan-3-zoom { zoom: 1.4; height: 100%; }
+.ck .f-plan-3-ev { min-height: 0; overflow: hidden; display: grid; align-content: start; padding-top: 6px; }
+.ck .f-plan-3-levers { display: grid; gap: 11px; }
+.ck .f-plan-3-lever { display: grid; grid-template-columns: 74px minmax(0, 1fr) 16px 96px; gap: 9px; align-items: center; font-size: 10px; line-height: 1.2; }
+.ck .f-plan-3-lever b { color: var(--ck-ink); font-weight: 600; }
+.ck .f-plan-3-lever .ck-meter { height: 10px; border-radius: 4px; }
+.ck .f-plan-3-lever .ck-meter i { border-radius: 4px; }
+.ck .f-plan-3-lever .ck-tnum { text-align: right; font-weight: 600; color: var(--ck-ink); }
+.ck .f-plan-3-lever .ck-m-chip { font-size: 8px; padding: 1px 6px; justify-self: start; }
+.ck .f-plan-3-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; height: 168px; padding: 4px 30px 0; }
+.ck .f-plan-3-cols > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.ck .f-plan-3-cols b { font-size: 10.5px; color: var(--ck-ink); }
+.ck .f-plan-3-cols span { width: 62%; border-radius: 4px 4px 0 0; display: block; }
+.ck .f-plan-3-cols em { font-style: normal; font-size: 9px; color: var(--ck-ink-2); padding: 3px 0 4px; }

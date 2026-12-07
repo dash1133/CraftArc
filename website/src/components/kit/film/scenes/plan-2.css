@@ -1,0 +1,13 @@
+/* Plan step 2 film: the step image's insight card, zoomed to a little above the conversation's size beside it, with
+   more room in its rows, so the work fills the panel. */
+.ck .f-plan-2-zoom { zoom: 1.4; height: 100%; }
+.ck .f-plan-2-ev { min-height: 0; overflow: hidden; display: grid; align-content: start; gap: 5px; padding-top: 6px; }
+.ck .f-plan-2-list { display: grid; gap: 7px; }
+.ck .f-plan-2-zoom .ck-m-row-sel { padding: 8px 10px; gap: 2px; }
+.ck .f-plan-2-zoom .ck-m-opt { padding: 7px 9px; font-size: 9.5px; line-height: 1.4; }
+.ck .f-plan-2-opt { grid-template-columns: 14px minmax(0, 1fr) auto; }
+.ck .f-plan-2-e { display: block; margin-top: 2px; }
+.ck .f-plan-2-view { display: inline-flex; align-items: center; gap: 3px; font-size: 8.5px; font-weight: 600; color: var(--ck-blue); white-space: nowrap; align-self: start; margin-top: 1px; }
+.ck .f-plan-2-view .ck-ico { width: 9px; height: 9px; }
+.ck .f-plan-2-agreed { display: grid; gap: 12px; justify-items: start; padding-top: 2px; }
+.ck .f-plan-2-zoom .ck-m-kv { gap: 5px 14px; font-size: 10px; }

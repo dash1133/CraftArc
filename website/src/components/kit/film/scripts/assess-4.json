@@ -1,0 +1,20 @@
+{
+  "id": "assess-4",
+  "title": "Assess step 4: the agent does the heavy lifting of synthesis",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "ready", "kind": "agent",
+      "text": "Five contributor interviews are in for Jordan. I’ll read them with his self-review, last year’s feedback and the leadership model. Then I’ll draft the Executive Committee writeup in your voice." },
+    { "id": "you1", "kind": "you", "text": "Yes, go ahead." },
+    { "id": "read", "kind": "action", "ms": 5400, "cam": "check" },
+    { "id": "draft", "kind": "action", "ms": 3000, "cam": "sec-top" },
+    { "id": "you2", "kind": "you", "text": "Where do the interviews agree, and where do they differ?" },
+    { "id": "agree", "kind": "agent",
+      "text": "Three colleagues saw Jordan’s Harbor calls first-hand, and their accounts agree. On People Leadership, three of five accounts are opinion, so the draft gives them little weight." },
+    { "id": "harbor", "kind": "action", "ms": 2600, "cam": "sec-ij" },
+    { "id": "people", "kind": "action", "ms": 2800, "cam": "sec-pl" },
+    { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
+  ]
+}

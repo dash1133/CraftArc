@@ -911,7 +911,8 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
   eq(await page.locator('#video [data-slot="hero-video"][data-sample] .ck-canvas[role="img"]').count(), 1, "the hero poster is a labelled sample view");
   // Issue 021: each step slot shows its product view from the visual kit, marked as sample data, with a label for
   // screen readers (the registry's alt) and the "Illustrative Sample Data" badge in its title bar.
-  // Issue 026: Assess step 1 is a product film instead, labelled on the video ("Sample film: ").
+  // Issue 026: Assess step 1 became a product film, labelled on the video ("Sample film: "). Since issue 029 all 21 steps
+  // are films (Dash approved the pilot on 7 Dec 2026: "yes - please proceed").
   const steps = await page.$$eval('#how [data-slot^="how-"]', (els) => els.map((e) => {
     const canvas = e.querySelector(".ck-canvas");
     const video = e.querySelector("video[data-film-video]");
@@ -920,7 +921,7 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
       label: labelled ? labelled.getAttribute("aria-label") : "", badge: (e.querySelector(".ck-step-sample") || {}).textContent || "", title: (e.querySelector(".ck-step-head b") || {}).textContent || "" };
   }));
   eq(steps.length, 21, "21 step slots");
-  eq(steps.filter((s) => s.film).map((s) => s.id).join(","), "how-assess-1", "one step is a film: the Assess step 1 pilot");
+  eq(steps.filter((s) => s.film).length, 21, "every step is a product film");
   for (const s of steps) {
     assert(s.sample && !s.placeholder, `${s.id}: a sample-data view, not a placeholder`);
     if (s.film) assert(s.label.startsWith("Sample film: "), `${s.id}: the film is labelled for screen readers (${s.label})`);
@@ -929,15 +930,38 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
     assert(s.title.length > 3, `${s.id}: the step's title bar`);
     assert(REGISTRY.includes(s.label), `${s.id}: its label is the registry's alt`);
   }
-  // The shown view is scaled to the slot's width, and the badge is visible.
+  // The film fills the slot's width, and the badge is visible.
   const fit = await page.evaluate(() => {
     const slot = document.querySelector('#how-define-1-panel [data-slot="how-define-1"]');
-    const inner = slot.querySelector(".ck-canvas-in");
+    const inner = slot.querySelector("video[data-film-video]");
     const badge = slot.querySelector(".ck-step-sample").getBoundingClientRect();
     return { slotW: slot.getBoundingClientRect().width, innerW: inner.getBoundingClientRect().width, badgeW: badge.width };
   });
-  assert(Math.abs(fit.slotW - fit.innerW) < 2, `the view fills the slot's width (${fit.innerW} of ${fit.slotW})`);
+  assert(Math.abs(fit.slotW - fit.innerW) < 2, `the film fills the slot's width (${fit.innerW} of ${fit.slotW})`);
   assert(fit.badgeW > 20, "the badge shows");
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------- the step films (issue 026 pilot, all 21 since issue 029)
+await test("every step film: its video, poster and captions are served, the captions open with the CraftArc Agent's first line and name every speaker", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
+  const films = await page.$$eval('#how [data-slot^="how-"] video[data-film-video]', (vs) => vs.map((v) => ({
+    id: v.closest("[data-slot]").dataset.slot, src: v.querySelector("source").getAttribute("src"), poster: v.getAttribute("poster"),
+    track: v.querySelector('track[kind="captions"]').getAttribute("src"), preload: v.getAttribute("preload") })));
+  eq(films.length, 21, "21 step films");
+  for (const f of films) {
+    const id = f.id.replace(/^how-/, "");
+    eq(f.src, `/films/${id}.mp4`, `${f.id}: its video`);
+    eq(f.poster, `/films/${id}.jpg`, `${f.id}: its poster`);
+    eq(f.track, `/films/${id}.vtt`, `${f.id}: its captions`);
+    eq(f.preload, "metadata", `${f.id}: only its metadata loads until it plays`);
+    for (const u of [f.src, f.poster]) eq((await page.request.head(`${BASE}${u}`)).status(), 200, `${u} is served`);
+    const vtt = await (await page.request.get(`${BASE}${f.track}`)).text();
+    const cues = vtt.split(/\n\n/).slice(1).filter((c) => c.trim());
+    assert(vtt.startsWith("WEBVTT") && cues.length >= 3, `${f.id}: captions with at least three voice lines (${cues.length})`);
+    assert(cues[0].split("\n")[1].startsWith("CraftArc Agent: "), `${f.id}: the film opens with the agent's first line, spoken (Dash, 7 Dec 2026)`);
+    for (const c of cues) assert(/^[A-Z][\w ]+: \S/.test(c.split("\n")[1] || ""), `${f.id}: every caption names its speaker (${c.slice(0, 60)})`);
+  }
   await ctx.close();
 });
 
@@ -975,6 +999,7 @@ await test("Assess step 1 film: the standard frame at 16:9 with its title bar, p
   const st = await filmState(page);
   assert(st.muted && st.loop && st.sound === "off", `a muted loop (${JSON.stringify(st)})`);
   eq(st.button, "Play with sound", "the sound button");
+  eq(await page.$$eval("video[data-film-video]", (vs) => vs.filter((v) => !v.paused).length), 1, "only the film in view plays, of the 21");
   // Out of view, it pauses.
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForFunction((sel) => document.querySelector(sel).paused, FILM, { timeout: 3000 });

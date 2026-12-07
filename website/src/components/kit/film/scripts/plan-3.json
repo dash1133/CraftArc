@@ -1,0 +1,20 @@
+{
+  "id": "plan-3",
+  "title": "Plan step 3: see which levers are working",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "read", "kind": "agent",
+      "text": "I went through development plans and promotions here, hires from your recruiting system, and exits from your HR system. Here’s what each lever closed since FY24." },
+    { "id": "levers", "kind": "action", "ms": 3600, "cam": "levers" },
+    { "id": "you1", "kind": "you", "text": "Which ones are yielding?" },
+    { "id": "yield", "kind": "agent", "text": "Development and hiring closed the most. Borrowing closed 1 point." },
+    { "id": "most", "kind": "action", "ms": 2400, "cam": "read+lv-dev+lv-hire" },
+    { "id": "you2", "kind": "you", "text": "Is development spend going to the right levers?" },
+    { "id": "combined", "kind": "action", "ms": 3000, "cam": "combined" },
+    { "id": "partly", "kind": "agent",
+      "text": "Partly. People who combine several kinds of development gain the most. Treat that as correlation, and test it before you move budget." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

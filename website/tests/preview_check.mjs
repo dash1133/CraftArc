@@ -135,7 +135,7 @@ await test("everything works: video lightbox, use-case tabs and their slider, Ho
   await ctx.close();
 });
 
-await test("the Assess step 1 film: embedded poster, plays muted from the page's own files, sound button", async () => {
+await test("the step films: Assess step 1 has an embedded poster and captions, plays muted from the page's own files, sound button, and all 21 are wired the same way", async () => {
   const { ctx, p, errors } = await open();
   await p.click('#how [role="tab"][data-part-link="Assess"]');
   await p.waitForTimeout(300);
@@ -158,6 +158,12 @@ await test("the Assess step 1 film: embedded poster, plays muted from the page's
   await p.waitForTimeout(600);
   const s = await p.evaluate(() => { const el = document.querySelector("#how-assess-1-panel [data-film-video]"); return { muted: el.muted, loop: el.loop, paused: el.paused }; });
   assert(!s.muted && !s.loop && !s.paused, `the sound button plays it with sound (${JSON.stringify(s)})`);
+  // All 21 step films (issue 029): each poster and caption track embedded, each video the page's own file.
+  const all = await p.$$eval("#how video[data-film-video]", (vs) => vs.map((el) => ({ poster: el.getAttribute("poster").slice(0, 22),
+    track: el.querySelector("track").getAttribute("src").slice(0, 21), src: el.querySelector("source").getAttribute("src") })));
+  assert(all.length === 21, `21 step films on the page (${all.length})`);
+  assert(all.every((f) => f.poster === "data:image/jpeg;base64" && f.track === "data:text/vtt;base64," && /^films\/[a-z]+-\d\.mp4$/.test(f.src)),
+    `every film embeds its poster and captions and plays its own file (${JSON.stringify(all.find((f) => f.poster !== "data:image/jpeg;base64" || !/^films\//.test(f.src)))})`);
   assert(errors.length === 0, `console errors: ${errors.join(" | ")}`);
   await ctx.close();
 });

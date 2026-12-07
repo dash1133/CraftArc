@@ -1,0 +1,22 @@
+{
+  "id": "plan-1",
+  "title": "Plan step 1: know where your leadership bench stands",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "brief", "kind": "agent",
+      "text": "I’ve read 45 people’s reviews across five cycles. Partners carry the shortfall, and the gap sits in the emerging competencies." },
+    { "id": "q1", "kind": "you", "text": "How many leaders are below target, at each level?" },
+    { "id": "open", "kind": "action", "ms": 1600, "cam": "tabs+loader" },
+    { "id": "a1", "kind": "agent", "text": "Here is FY26 by level. Partners stand out." },
+    { "id": "lvl", "kind": "action", "ms": 3200, "cam": "card" },
+    { "id": "q2", "kind": "you", "text": "Which competencies fall short, and where?" },
+    { "id": "a2", "kind": "agent", "text": "One hot spot, and it is an emerging competency." },
+    { "id": "comp", "kind": "action", "ms": 3200, "cam": "card" },
+    { "id": "q3", "kind": "you", "text": "Is the gap closing?" },
+    { "id": "a3", "kind": "agent", "text": "Yes. Since targets were raised in FY24, the share below target has more than halved." },
+    { "id": "trend", "kind": "action", "ms": 3400, "cam": "card" },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

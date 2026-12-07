@@ -1,0 +1,23 @@
+{
+  "id": "plan-2",
+  "title": "Plan step 2: decide where to focus",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "rank", "kind": "agent",
+      "text": "You could focus on a competency, an emerging skill or a group. Pick one, and I’ll set out your options." },
+    { "id": "pick", "kind": "action", "ms": 1900, "cam": "cands" },
+    { "id": "you1", "kind": "you", "text": "AI & Data Fluency for Partners. What would you do?" },
+    { "id": "options", "kind": "agent",
+      "text": "For this shortfall, you could accept it, accelerate development, widen the pool of candidates, or rethink the role." },
+    { "id": "view", "kind": "agent",
+      "text": "I’d pair two of them. Development alone moved this gap slowly, from all nine Partners below target to eight in two cycles. And 13 of 14 MDs already meet the Partner standard here." },
+    { "id": "views", "kind": "action", "ms": 2200, "cam": "opts" },
+    { "id": "replies", "kind": "action", "ms": 1700, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "We agree. Go with both.", "tail": 400 },
+    { "id": "agreed", "kind": "action", "ms": 2800, "cam": "agreed" },
+    { "id": "done", "kind": "agent", "text": "Recorded as the leadership team’s focus area. I’ll track it at every checkpoint." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

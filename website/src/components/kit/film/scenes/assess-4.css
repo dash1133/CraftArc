@@ -1,0 +1,13 @@
+/* Assess step 4 film (scenes/assess-4.tsx): the reading list in the agent's column, and the writeup's panel. */
+.ck .f-assess-4-check { padding: 8px 10px; gap: 3px; }
+.ck .f-assess-4-check .ck-m-check-h { font-size: 9px; margin-bottom: 2px; }
+.ck .f-assess-4-check .ck-m-check-row { font-size: 11px; gap: 7px; }
+.ck .f-assess-4-check .ck-m-check-row .ck-ico { width: 12px; height: 12px; }
+.ck .f-assess-4-check .ck-spin-sm { width: 11px; height: 11px; }
+.ck .f-assess-4-loader { padding: 0 90px; }
+.ck .f-assess-4-loader b { font-size: 13px; }
+.ck .f-assess-4-loader span.sub { font-size: 11px; }
+.ck .f-assess-4-empty { color: var(--ck-faint); }
+.ck .f-assess-4-empty .ck-ico { width: 22px; height: 22px; }
+/* a part of the writeup, softly lit while the camera is on it (behind the text) */
+.ck .f-assess-4-sec { position: absolute; left: -10px; right: -10px; z-index: -1; pointer-events: none; border-radius: 6px; background: rgba(36, 93, 229, .06); box-shadow: inset 3px 0 0 var(--ck-blue); }

@@ -1,0 +1,21 @@
+{
+  "id": "assess-6",
+  "title": "Assess step 6: request your own checkpoint",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "am_michael", "speed": 1.0, "lang": "en-us" },
+  "youName": "Jordan Ellis",
+  "beats": [
+    { "id": "welcome", "kind": "agent",
+      "text": "Your 2026 annual review is complete. If you want feedback before the next one, you can request a checkpoint at any time.",
+      "say": "Your twenty twenty-six annual review is complete. If you want feedback before the next one, you can request a checkpoint at any time." },
+    { "id": "request", "kind": "action", "ms": 2400, "cam": "request" },
+    { "id": "focus", "kind": "agent", "text": "What would you like feedback on this time?" },
+    { "id": "you1", "kind": "you", "text": "The Cedar board packs. I want to know if they go out on time now." },
+    { "id": "draft", "kind": "agent", "text": "Here is your request. A Q1 checkpoint reviews January to March, and runs in April." },
+    { "id": "replies", "kind": "action", "ms": 2000, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Yes, request it.", "tail": 400 },
+    { "id": "added", "kind": "action", "ms": 3200, "cam": "table" },
+    { "id": "done", "kind": "agent", "text": "Done. Your checkpoint is in My Reviews, and it starts with your self-assessment." },
+    { "id": "end", "kind": "hold", "ms": 2600, "cam": "whole" }
+  ]
+}

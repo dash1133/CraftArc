@@ -1,0 +1,25 @@
+{
+  "id": "assess-3",
+  "title": "Assess step 3: the agent gathers the evidence, on the evaluator's behalf",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "af_bella", "speed": 1.0, "lang": "en-us" },
+  "youName": "Lena Ortiz",
+  "beats": [
+    { "id": "welcome", "kind": "agent",
+      "text": "Thanks for joining, Lena. This is about Jordan Ellis, and the final writeup won’t name you. What did you see Jordan do on the Harbor deal?" },
+    { "id": "you1", "kind": "you",
+      "text": "He ran the lender process. When the lender cut the debt, he rebuilt the model overnight. His board updates are often late, though." },
+    { "id": "tag1", "kind": "action", "ms": 2800, "cam": "evidence" },
+    { "id": "probe", "kind": "agent",
+      "text": "Tell me about the last time a board update was late. Were you there, or did you hear about it?" },
+    { "id": "you2", "kind": "you",
+      "text": "The Cedar Q3 pack went out the night before the board meeting. I heard it from Sam Patel.",
+      "say": "The Cedar Q three pack went out the night before the board meeting. I heard it from Sam Patel." },
+    { "id": "retag", "kind": "action", "ms": 2800, "cam": "evidence" },
+    { "id": "file", "kind": "action", "ms": 3200, "cam": "whole" },
+    { "id": "summary", "kind": "agent",
+      "text": "Lena saw the Harbor deal first-hand. Her point on board updates is heard from others, so I suggest you ask Sam directly." },
+    { "id": "doc", "kind": "action", "ms": 3800, "cam": "evfile" },
+    { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
+  ]
+}

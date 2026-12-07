@@ -1,0 +1,21 @@
+{
+  "id": "define-3",
+  "title": "Define step 3: the thinking behind the standard, as a knowledge base",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "am_adam", "speed": 1.0, "lang": "en-us" },
+  "youName": "Alex Kim",
+  "beats": [
+    { "id": "ask", "kind": "agent", "text": "In the Harbor deal, could you highlight your role in underwriting?" },
+    { "id": "you1", "kind": "you", "text": "Before I answer, what is expected of me in my role, as far as underwriting is concerned?" },
+    { "id": "bar", "kind": "agent",
+      "text": "For your role as Managing Director, the target is Distinctive. You hold every deal to its downside case, and colleagues bring you their cases to test." },
+    { "id": "you2", "kind": "you", "text": "What do you really mean by holding a deal to its downside case?" },
+    { "id": "lookup", "kind": "agent", "text": "Let me check the knowledge base." },
+    { "id": "check", "kind": "action", "ms": 2400, "cam": "lookup+orb" },
+    { "id": "quote1", "kind": "agent", "tail": 350,
+      "text": "From the knowledge base, here are two references, and I quote. If the price only works on the base case, we have not underwritten it. The deal has to hold if the plan slips a year." },
+    { "id": "quote2", "kind": "agent",
+      "text": "Distinctive means colleagues have seen the person change a price, a structure or a decision because of their own downside analysis." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

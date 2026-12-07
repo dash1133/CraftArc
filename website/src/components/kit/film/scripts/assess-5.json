@@ -1,0 +1,23 @@
+{
+  "id": "assess-5",
+  "title": "Assess step 5: two versions of the same assessment",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "open", "kind": "agent",
+      "text": "Your Executive Committee writeup for Jordan is ready. What would you like to sharpen?" },
+    { "id": "you1", "kind": "you", "text": "The board pack point. Was it in last year’s feedback too?" },
+    { "id": "past", "kind": "agent",
+      "text": "No. It first comes up this year, and one colleague saw it first-hand. I’d keep it as a signal worth tracking." },
+    { "id": "you2", "kind": "you", "text": "Agreed. Now draft the note to Jordan." },
+    { "id": "split", "kind": "action", "ms": 3200, "cam": "docs" },
+    { "id": "two", "kind": "agent",
+      "text": "Here are both versions. They make the same points, frank for the Executive Committee, and written for Jordan the way he likes feedback, without softening the substance." },
+    { "id": "marks", "kind": "action", "ms": 4400, "cam": "docs" },
+    { "id": "replies", "kind": "action", "ms": 1800, "cam": "tray" },
+    { "id": "you3", "kind": "you", "cam": "tray+you3", "text": "Approve both.", "tail": 500 },
+    { "id": "approved", "kind": "action", "ms": 2800, "cam": "heads" },
+    { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
+  ]
+}
