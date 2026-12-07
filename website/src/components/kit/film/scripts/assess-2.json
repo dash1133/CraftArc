@@ -1,0 +1,24 @@
+{
+  "id": "assess-2",
+  "title": "Assess step 2: the evaluator designs the feedback, with the agent",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "bf_emma", "speed": 1.0, "lang": "en-gb" },
+  "youName": "Morgan Hale",
+  "beats": [
+    { "id": "brief", "kind": "agent",
+      "text": "Jordan Ellis is a Principal. Based on the role, I suggest the interviews cover these four competencies. Is there anything specific you want to add?" },
+    { "id": "you1", "kind": "you", "text": "Ask how Jordan handled the lender negotiations on the Harbor deal." },
+    { "id": "added", "kind": "agent", "text": "Added to the brief. Now, who should take part? Jordan nominated four colleagues." },
+    { "id": "open", "kind": "action", "ms": 2400, "cam": "tabs" },
+    { "id": "roster", "kind": "action", "ms": 2800, "cam": "table" },
+    { "id": "checked", "kind": "agent", "text": "I checked who saw which work first-hand. Tom saw only the closing, so I left him out." },
+    { "id": "coverage", "kind": "action", "ms": 2800, "cam": "subtabs+table" },
+    { "id": "gaps", "kind": "agent",
+      "text": "Origination has no contributor yet, and People Leadership has only one view. Ravi ran the banker meetings. Add him?" },
+    { "id": "replies", "kind": "action", "ms": 1800, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Add Ravi, and ask Omar about People Leadership.", "tail": 400 },
+    { "id": "update", "kind": "action", "ms": 3000, "cam": "table" },
+    { "id": "done", "kind": "agent", "text": "Done. Every competency now has a contributor who saw the work first-hand." },
+    { "id": "end", "kind": "hold", "ms": 2200, "cam": "whole" }
+  ]
+}

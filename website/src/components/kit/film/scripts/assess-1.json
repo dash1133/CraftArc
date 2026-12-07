@@ -3,6 +3,7 @@
   "title": "Assess step 1: the self-assessment",
   "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
   "youVoice": { "voice": "am_michael", "speed": 1.0, "lang": "en-us" },
+  "youName": "Jordan Ellis",
   "beats": [
     { "id": "welcome", "kind": "agent",
       "text": "Before we start, connect your email and calendar. I’ll pull your year together, so you don’t have to remember everything." },

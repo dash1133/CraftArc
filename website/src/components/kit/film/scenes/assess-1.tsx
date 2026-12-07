@@ -9,42 +9,18 @@
 // Sample people, deals and wording. The words on screen are the words spoken.
 import { Users } from "lucide-react";
 import { SUBJECT } from "@/content/sampleProduct";
-import { SourceChip, VoiceOrb, type OrbState } from "../parts";
-import { ConnectorsMenu, Toast, QuickReplies } from "../steps/AppShell";
-import { FilmStage, FilmFrame, FilmComposer, AgentTurn, YouTurn, appear } from "./FilmApp";
-import { buildTimeline, voiceStart, type FilmScript, type TimedBeat } from "./film";
-import script from "./scripts/assess-1.json";
-import voice from "./scripts/assess-1.voice.json";
+import { SourceChip, VoiceOrb, type OrbState } from "../../parts";
+import { ConnectorsMenu, Toast, QuickReplies } from "../../steps/AppShell";
+import { FilmStage, FilmFrame, FilmComposer, AgentTurn, YouTurn, Spoken, appear, cues } from "../FilmApp";
+import { buildTimeline, voiceStart, type FilmScript } from "../film";
+import script from "../scripts/assess-1.json";
+import voice from "../scripts/assess-1.voice.json";
 
-export const ASSESS_1 = buildTimeline(script as unknown as FilmScript, voice);
-const tl = ASSESS_1;
-const beat = (id: string) => tl.beats.find((b) => b.id === id) as TimedBeat;
-const at = (id: string, ms = 0) => beat(id).start + ms;
-const line = (id: string) => (beat(id) as { text: string }).text;
+export const tl = buildTimeline(script as unknown as FilmScript, voice);
+const { beat, at, line, vEnd: voiceEnd } = cues(tl);
 const COLLEAGUES = ["Lena Ortiz", "Sam Patel", "Ravi Menon"];
 /** The height the quick replies take above the composer, in the kit's step-image pixels. */
 const TRAY_H = 44;
-
-/** The person's words appear as they say them, in step with their voice line (each word when the share of the line's
- *  letters before it has been spoken). Every word keeps its place, so the turn never changes size. */
-function Spoken({ t, id }: { t: number; id: string }) {
-  const b = beat(id);
-  const words = line(id).split(" ");
-  const total = words.join("").length;
-  const p = (t - voiceStart(b)) / (b.voiceMs ?? 1);
-  let before = 0;
-  return (
-    <>
-      {words.map((w, i) => {
-        const shown = p >= 0 && before / total <= p;
-        before += w.length;
-        return <span key={i} style={{ visibility: shown ? "visible" : "hidden" }}>{w}{i < words.length - 1 ? " " : ""}</span>;
-      })}
-    </>
-  );
-}
-/** When the person's voice line ends. */
-const voiceEnd = (id: string) => voiceStart(beat(id)) + (beat(id).voiceMs ?? 0);
 
 /** The agent's text without the source chips, which sit where they fall in the sentence. */
 function harbor() {
@@ -60,7 +36,7 @@ function birch() {
   );
 }
 
-export function AssessFilm1({ t }: { t: number }) {
+export default function Scene({ t }: { t: number }) {
   const live = t >= at("voice", 1100);
   const speaking = tl.beats.some((b) => b.kind === "agent" && t >= voiceStart(b) && t < voiceStart(b) + (b.voiceMs ?? 0));
   const thinking = t >= at("voice", 1300) && t < voiceStart(beat("harbor"));
@@ -92,7 +68,7 @@ export function AssessFilm1({ t }: { t: number }) {
               </div>
               <AgentTurn cam="harbor" style={appear(t, at("harbor"))}>{harbor()}</AgentTurn>
               <AgentTurn cam="birch" style={appear(t, at("birch"))}>{birch()}</AgentTurn>
-              <YouTurn cam="you1" initial={SUBJECT.initial} style={appear(t, at("you1", 200))}><Spoken t={t} id="you1" /></YouTurn>
+              <YouTurn cam="you1" initial={SUBJECT.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>
               <AgentTurn cam="thanks" style={appear(t, at("thanks"))}>
                 {line("thanks").replace(/\.$/, ":")}
                 <span style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap", margin: "5px 0 1px" }}>
@@ -100,7 +76,7 @@ export function AssessFilm1({ t }: { t: number }) {
                   {COLLEAGUES.map((n) => <span key={n} className="ck-m-chip">{n}</span>)}
                 </span>
               </AgentTurn>
-              <YouTurn cam="you2" initial={SUBJECT.initial} style={appear(t, at("you2", 200))}><Spoken t={t} id="you2" /></YouTurn>
+              <YouTurn cam="you2" initial={SUBJECT.initial} style={appear(t, at("you2", 200))}><Spoken tl={tl} t={t} id="you2" /></YouTurn>
             </div>
             <div className="film-dock">
               <div className="film-above">

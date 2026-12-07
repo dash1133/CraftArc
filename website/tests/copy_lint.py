@@ -36,6 +36,10 @@ data-placeholder is listed as a warning, because launch_check.py blocks it. Text
 pictures in Why now, redesign of 2 Dec 2026) must come from the approved copy (check 3), but it is left out of check 2,
 so a picture between a lead-in and its paragraph does not break that copy line. Text inside .ph-badge is a review-mode
 badge: visitors never see it, so it is exempt from checks 2 and 3, but the writing rules apply.
+The product films (How it works, since issue 026) are pictures too, so their words never reach the page's text. The
+lint reads every line the CraftArc Agent and the person speak from the film scripts
+(src/components/kit/film/scripts/<id>.json) and holds the English ones to the writing rules and the forbidden words, as
+errors (product wording, such as "Self-review", is allowed as in the step images).
 """
 import html
 import json
@@ -317,6 +321,44 @@ def style_findings(t, kind, badge):
     return found
 
 
+FILM_SCRIPTS = SITE / "src" / "components" / "kit" / "film" / "scripts"
+
+
+def film_lines(scripts=None):
+    """Every spoken line in the film scripts: (film id, beat id, text). Lines voiced in another language are left out,
+    because the writing rules are for English."""
+    out = []
+    for f in sorted(FILM_SCRIPTS.glob("*.json")) if scripts is None else []:
+        if f.name.endswith(".voice.json"):
+            continue
+        scripts_ = json.loads(f.read_text(encoding="utf-8"))
+        out += film_lines([scripts_])
+    for sc in scripts or []:
+        voices = {"agent": sc.get("voice", {}), "you": sc.get("youVoice") or {}}
+        for b in sc.get("beats", []):
+            if b.get("kind") not in voices:
+                continue
+            lang = (b.get("voice") or voices[b["kind"]]).get("lang", "en-us")
+            if lang.startswith("en"):
+                out.append((sc.get("id", "?"), b.get("id", "?"), b.get("text", "")))
+    return out
+
+
+def film_errors(lines):
+    """The writing rules, forbidden words and prices for the films' spoken lines."""
+    errs = []
+    for fid, bid, t in lines:
+        where = f"film {fid}, {bid}"
+        for msg in style_findings(t.replace("\u2019", "'"), "sample", False):
+            errs.append(f"[{msg}] {where}: {t[:90]}")
+        for w in FORBIDDEN:
+            if w in t.lower():
+                errs.append(f"[forbidden '{w}'] {where}: {t[:90]}")
+        if PRICE.search(t):
+            errs.append(f"[a price or money figure] {where}: {t[:90]}")
+    return errs
+
+
 def form_items():
     """The discovery call form's text from copy.ts (MODAL). Its result screens only appear after a request is sent,
     so the built page does not hold them. "{email}" stands for the lead email."""
@@ -399,6 +441,8 @@ def main():
     source = source_text(SOURCE_TXT.read_text(encoding="utf-8"))
     items = site_items() + form_items()
     errors, warnings = check(items, ap, source)
+    films = film_lines()
+    errors += film_errors(films)
     approved_items = sum(1 for it in items if not it["badge"] and is_approved(it["text"], ap.corpus))
     n_copy = len(ap.copy) + len(ap.outcomes)
     report = {"errors": errors, "warnings": warnings, "checked_items": len(items), "approved_items": approved_items,
@@ -408,7 +452,7 @@ def main():
     print(f"copy lint: {len(items)} text blocks checked ({approved_items} from the approved copy), "
           f"{n_copy} final copy lines all checked against the PDF text and the page, "
           f"{len(ap.added)} added lines on the page, {len(ap.dash)} lines of Dash's later wording, "
-          f"{len(errors)} errors, {len(warnings)} warnings")
+          f"{len(films)} spoken lines in {len({f for f, _, _ in films})} films, {len(errors)} errors, {len(warnings)} warnings")
     for e in errors:
         print("  ERROR", e)
     for w in warnings:
@@ -548,10 +592,19 @@ def self_test():
         failed.append("STE paragraph limit")
     if not PASSIVE.search("The memo is drafted by the agent."):
         failed.append("STE passive voice check")
-    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 23
+    # the films' spoken lines keep the writing rules, product wording is allowed, other languages are left out
+    fake = {"id": "x-1", "voice": {"lang": "en-us"}, "youVoice": {"lang": "en-gb"}, "beats": [
+        {"id": "a", "kind": "agent", "text": "Open your Self-review; the agent decides who is promoted."},
+        {"id": "b", "kind": "you", "text": "Fine, add all three."},
+        {"id": "c", "kind": "agent", "text": "Bonjour; merci.", "voice": {"lang": "fr-fr"}}]}
+    fe = film_errors(film_lines([fake]))
+    if not any("[semicolon] film x-1, a" in e for e in fe) or not any("people make every call" in e for e in fe) \
+            or any("self-assessment" in e or ", b:" in e or ", c:" in e for e in fe):
+        failed.append(f"film scripts ({fe})")
+    total = len(FINGERPRINT_SAMPLES) + len(RULE_SAMPLES) + 24
     print(f"self-test: {total - len(failed)} of {total} checks fire (AI fingerprints, word rules, approved copy, "
           f"outcomes without a period, Dash's later wording, our additions, the form's text, client name, price, "
-          f"coverage, pictures, PDF text, sample data, spelling, ASD-STE100)"
+          f"coverage, pictures, PDF text, sample data, spelling, ASD-STE100, film scripts)"
           + ("" if not failed else f", FAILED: {failed}"))
     sys.exit(1 if failed else 0)
 

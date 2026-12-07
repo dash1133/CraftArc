@@ -8,7 +8,7 @@ A line is only made again when its words change.
 
 Model files (kokoro-v1.0.onnx, voices-v1.0.bin) come from
 https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0. Point KOKORO_DIR at their folder.
-Run from website/:  KOKORO_DIR=/path/to/models python3 scripts/film/make_voice.py assess-1
+Run from website/:  KOKORO_DIR=/path/to/models python3 scripts/film/make_voice.py assess-1 [assess-2 ...]
 """
 import hashlib
 import json
@@ -33,7 +33,7 @@ def trim_silence(x, thresh=0.004, pad=0.05):
     return x[a:b]
 
 
-def main(film_id):
+def make(film_id):
     script = json.loads((SCRIPTS / f"{film_id}.json").read_text())
     voices = {"agent": script["voice"], "you": script.get("youVoice")}
     out_dir = SITE / ".film" / "voice" / film_id
@@ -41,7 +41,8 @@ def main(film_id):
     kokoro = None
     timing = {}
     for beat in script["beats"]:
-        voice = voices.get(beat["kind"])
+        # a beat may carry its own voice, such as the same question in another language
+        voice = beat.get("voice") or voices.get(beat["kind"])
         if voice is None:
             continue
         words = beat.get("say", beat["text"]).replace("\u2019", "'")
@@ -66,4 +67,5 @@ def main(film_id):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "assess-1")
+    for film_id in sys.argv[1:] or ["assess-1"]:
+        make(film_id)

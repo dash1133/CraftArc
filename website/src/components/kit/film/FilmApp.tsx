@@ -1,13 +1,17 @@
 "use client";
 // The standard frame for product films (ARC Visual System, Draft 5, section 10), and the camera that moves over it.
 // FilmStage draws the app at 1536 x 864 into a 1920 x 1080 frame and moves the camera from shot to shot: each beat
-// names the `data-cam` targets it shows, and the camera frames them, zoomed in no more than MAX_ZOOM. At each handoff
-// between the agent and the person it pulls back to the whole app first (film.ts, buildShots). Everything on
-// screen is a function of the film time `t`, so the renderer can draw any frame exactly.
+// names the `data-cam` targets it shows, and the camera frames them, zoomed in no more than MAX_ZOOM. While the agent
+// and the person talk the camera stays on the whole app, and it zooms only on features and actions (film.ts,
+// buildShots). Everything on screen is a function of the film time `t`, so the renderer can draw any frame exactly.
+// The shared parts for every scene are here: the frame (FilmFrame, with the task header's tabs and status), the body
+// (FilmBody), the agent's column (AgentColumn: the conversation, the orb, quick replies and the composer), the
+// person's words in step with their voice (Spoken), and the timeline helpers (cues).
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { Home, ChevronRight, Bell, ChevronDown, Undo2, Plus, Mic, X } from "lucide-react";
-import { CraftArcLogo, WaveIcon } from "../steps/AppShell";
-import { APP_W, WHOLE, camFor, camTargets, camTransform, cameraAt, type Box, type Timeline } from "./film";
+import { Home, ChevronRight, Bell, ChevronDown, Undo2, Plus, Mic, X, FileText } from "lucide-react";
+import { VoiceOrb, type OrbState } from "../parts";
+import { CraftArcLogo, WaveIcon, QuickReplies } from "../steps/AppShell";
+import { APP_W, WHOLE, camFor, camTargets, camTransform, cameraAt, voiceStart, voiceEnd, speakingAt, type Box, type Timeline, type TimedBeat } from "./film";
 
 export function FilmStage({ tl, t, children }: { tl: Timeline; t: number; children: ReactNode }) {
   const app = useRef<HTMLDivElement>(null);
@@ -40,10 +44,13 @@ export function FilmStage({ tl, t, children }: { tl: Timeline; t: number; childr
 }
 
 type User = { name: string; role: string; initial: string };
+/** A tab in the task header or a work panel. `tap` draws a tap on it at that film time (needs the frame's `t`). */
+export type FilmTab = { label: string; on?: boolean; plain?: boolean; cam?: string; tap?: number };
 /** The app at full size: the 62px top bar (the CraftArc logo top left, home, breadcrumb, bell, person) and the task header (back,
- *  title over "CraftArc Agent"). `overlay` is drawn over the whole card, such as a toast over the header. */
-export function FilmFrame({ crumbs, user, title, sub = "CraftArc Agent", overlay, children }: {
-  crumbs: string[]; user: User; title: string; sub?: string; overlay?: ReactNode; children: ReactNode;
+ *  title over "CraftArc Agent", then the document tabs and a status tag, as in the app). `overlay` is drawn over the whole
+ *  card, such as a toast over the header. */
+export function FilmFrame({ t = 0, crumbs, user, title, sub = "CraftArc Agent", tabs, status, overlay, children }: {
+  t?: number; crumbs: string[]; user: User; title: string; sub?: string; tabs?: FilmTab[]; status?: ReactNode; overlay?: ReactNode; children: ReactNode;
 }) {
   return (
     <div className="film-card">
@@ -69,6 +76,17 @@ export function FilmFrame({ crumbs, user, title, sub = "CraftArc Agent", overlay
       <div className="film-sub">
         <span className="film-back"><Undo2 className="ck-ico" aria-hidden="true" /></span>
         <span className="film-ttl"><b>{title}</b><span>{sub}</span></span>
+        {tabs && (
+          <span className="film-z film-tabs">
+            {tabs.map((tb) => (
+              <span key={tb.label} className={`ck-m-tab film-hit ${tb.on ? "ck-on" : ""}`} data-cam={tb.cam}>
+                {!tb.plain && <FileText className="ck-ico" aria-hidden="true" />}{tb.label}
+                {tb.tap !== undefined && <Tap t={t} at={tb.tap} />}
+              </span>
+            ))}
+          </span>
+        )}
+        {status && <span className="film-z film-status">{status}</span>}
       </div>
       <div className="film-body">{children}</div>
       {overlay}
@@ -116,4 +134,125 @@ export function AgentTurn({ cam, style, children }: { cam?: string; style?: CSSP
 }
 export function YouTurn({ cam, initial, style, children }: { cam?: string; initial: string; style?: CSSProperties; children: ReactNode }) {
   return <div className="ck-m-you" data-cam={cam} style={style}><span>{children}</span><i aria-hidden="true">{initial}</i></div>;
+}
+
+/* ---------------- shared by every scene ---------------- */
+
+/** Timeline helpers for one film: a beat by id, when it starts (plus `ms`), its words, and when its voice starts and
+ *  ends. A typo in an id throws, so a scene never shows something at the wrong time without notice. */
+export function cues(tl: Timeline) {
+  const beat = (id: string): TimedBeat => {
+    const b = tl.beats.find((x) => x.id === id);
+    if (!b) throw new Error(`No beat "${id}" in the film's script`);
+    return b;
+  };
+  return {
+    beat,
+    at: (id: string, ms = 0) => beat(id).start + ms,
+    end: (id: string) => beat(id).end,
+    line: (id: string) => (beat(id) as { text: string }).text,
+    vStart: (id: string) => voiceStart(beat(id)),
+    vEnd: (id: string) => voiceEnd(beat(id)),
+  };
+}
+
+/** The orb's state at `t`: Speaking while the agent talks, Thinking in the `thinking` windows (such as just before an
+ *  answer from the person's data), and Listening otherwise. */
+export function orbAt(tl: Timeline, t: number, thinking: [number, number][] = []): OrbState {
+  if (speakingAt(tl, t)) return "speaking";
+  return thinking.some(([a, b]) => t >= a && t < b) ? "thinking" : "listening";
+}
+
+/** The person's words appear as they say them, in step with their voice line (each word when the share of the line's
+ *  letters before it has been spoken). Every word keeps its place, so the turn never changes size. */
+export function Spoken({ tl, t, id }: { tl: Timeline; t: number; id: string }) {
+  const b = cues(tl).beat(id);
+  const words = (b as { text: string }).text.split(" ");
+  const total = words.join("").length;
+  const p = (t - voiceStart(b)) / (b.voiceMs ?? 1);
+  let before = 0;
+  return (
+    <>
+      {words.map((w, i) => {
+        const shown = p >= 0 && before / total <= p;
+        before += w.length;
+        return <span key={i} style={{ visibility: shown ? "visible" : "hidden" }}>{w}{i < words.length - 1 ? " " : ""}</span>;
+      })}
+    </>
+  );
+}
+
+/** True once film time `t` reaches `at`: for parts that are only drawn from then on, such as a new turn in a
+ *  conversation that scrolls. */
+export const shown = (t: number, at: number, until = Infinity) => t >= at && t < until;
+
+/** The app's body under the task header, in the kit's step-image pixels zoomed to their Draft 4 size (film-z). It is
+ *  BODY_W x BODY_H of those pixels: lay out panels, tables and charts to that size. */
+export const BODY_W = 1512 / 1.2273;
+export const BODY_H = 716 / 1.2273;
+export function FilmBody({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return <div className="film-z film-bodyz" style={style}>{children}</div>;
+}
+
+/** The CraftArc Agent's column: the conversation (`children`), then, docked at the bottom, the voice orb (while voice is
+ *  live), the quick replies, the connectors menu and the composer, as in the pilot. The conversation keeps its newest
+ *  turn in view: while the turns fit they sit at the top, and when they no longer fit the older ones move up out of
+ *  view. Draw a turn only once it has appeared (`shown`), so turns still to come take no room.
+ *  `width` is in the kit's pixels (600 for a conversation on its own, centered; about 400 beside a work panel). */
+export function AgentColumn({ t, width = 600, placeholder, live = false, orb, orbStyle, replies, menu, plusTap, voiceTap, side, children }: {
+  t: number; width?: number; placeholder: string; live?: boolean;
+  /** The orb's state while voice is live, and its style (such as `appear(...)`). */
+  orb?: OrbState; orbStyle?: CSSProperties;
+  /** Quick replies docked on the composer: the options, the one picked, and their style (such as `appear(...)`). */
+  replies?: { options: string[]; picked?: number; style?: CSSProperties };
+  menu?: { node: ReactNode; style?: CSSProperties };
+  plusTap?: number; voiceTap?: number;
+  /** True beside a work panel: a line on its right and some room on its left. */
+  side?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`film-col ${side ? "film-side" : ""}`} style={{ width }}>
+      <div className="film-feed film-scroll">
+        {children}
+        <div className="film-fill" />
+      </div>
+      <div className="film-dock">
+        <div className="film-above">
+          {orb && <div className="film-orb" data-cam="orb" style={orbStyle}><VoiceOrb state={orb} size={52} label /></div>}
+          {replies && (
+            <div data-cam="tray" style={{ ...replies.style, position: "absolute", left: 0, right: 0, bottom: 0 }}>
+              <QuickReplies options={replies.options} picked={replies.picked} />
+            </div>
+          )}
+        </div>
+        {menu && <div className="film-menu" data-cam="menu" style={menu.style}>{menu.node}</div>}
+        <div data-cam="tray">
+          <FilmComposer t={t} placeholder={placeholder} live={live} plusTap={plusTap} voiceTap={voiceTap} />
+        </div>
+        <div className="ck-m-note">AI-generated · you own the final wording</div>
+      </div>
+    </div>
+  );
+}
+
+/** The work area beside the agent's column: a panel with a header line and sub-tabs, as in the app. */
+export function WorkPanel({ t = 0, title, right, tabs, children, style }: {
+  t?: number; title: ReactNode; right?: ReactNode; tabs?: FilmTab[]; children: ReactNode; style?: CSSProperties;
+}) {
+  return (
+    <div className="film-work" style={style}>
+      <div className="ck-m-panel">
+        <div className="ck-m-panel-h"><span>{title}</span>{right}</div>
+        {tabs ? (
+          <div className="ck-m-subtabs">
+            {tabs.map((tb) => (
+              <span key={tb.label} className={`film-hit ${tb.on ? "ck-on" : ""}`} data-cam={tb.cam}>{tb.label}{tb.tap !== undefined && <Tap t={t} at={tb.tap} />}</span>
+            ))}
+          </div>
+        ) : <span />}
+        <div className="ck-m-panel-b">{children}</div>
+      </div>
+    </div>
+  );
 }

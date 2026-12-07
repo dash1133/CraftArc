@@ -24,16 +24,18 @@ export const CAMERA_MS = 1000;
 
 export type Beat =
   /** The CraftArc Agent's turn appears and it speaks `text`, the same words (`say` only respells a word for the voice).
-   *  A turn shows the whole app, unless it performs an action and names it in `cam`. */
-  | { id: string; kind: "agent"; text: string; say?: string; cam?: string; tail?: number }
+   *  A turn shows the whole app, unless it performs an action and names it in `cam`. `voice` overrides the script's
+   *  voice for this line, such as the same question in another language. */
+  | { id: string; kind: "agent"; text: string; say?: string; cam?: string; tail?: number; voice?: Voice }
   /** The person speaks `text` in their own voice, and it shows as their turn while the orb listens. */
-  | { id: string; kind: "you"; text: string; say?: string; cam?: string; tail?: number }
+  | { id: string; kind: "you"; text: string; say?: string; cam?: string; tail?: number; voice?: Voice }
   /** Something happens on screen for `ms` milliseconds (a menu, a toast), or the film holds on the whole app. */
   | { id: string; kind: "action" | "hold"; ms: number; cam?: string };
 
 export type Voice = { voice: string; speed: number; lang: string };
-/** `voice` is the CraftArc Agent's, `youVoice` the person's. */
-export type FilmScript = { id: string; title: string; voice: Voice; youVoice?: Voice; beats: Beat[] };
+/** `voice` is the CraftArc Agent's, `youVoice` the person's, and `youName` names the person in the captions (the user
+ *  the film's top bar shows). */
+export type FilmScript = { id: string; title: string; voice: Voice; youVoice?: Voice; youName?: string; beats: Beat[] };
 /** A beat's `cam` names one or more `data-cam` targets joined by "+", or "whole" for the whole app. No `cam` keeps the
  *  camera where it is. */
 export const camTargets = (cam: string) => cam.split("+").map((x) => x.trim()).filter(Boolean);
@@ -42,7 +44,7 @@ export type VoiceTiming = Record<string, number>;
 export type TimedBeat = Beat & { start: number; end: number; voiceMs?: number };
 /** A camera move: from `at` ms the camera moves to `cam` (targets, or "whole") over CAMERA_MS. */
 export type Shot = { at: number; cam: string };
-export type Timeline = { beats: TimedBeat[]; shots: Shot[]; total: number };
+export type Timeline = { beats: TimedBeat[]; shots: Shot[]; total: number; youName?: string };
 
 /** Words per second for a turn of the person's that has no voice line (a calm speaking pace). */
 const YOU_WPS = 2.8;
@@ -65,7 +67,7 @@ export function buildTimeline(script: FilmScript, voice: VoiceTiming): Timeline 
     t += ms;
     return tb;
   });
-  return { beats, shots: buildShots(beats), total: Math.round(t) };
+  return { beats, shots: buildShots(beats), total: Math.round(t), youName: script.youName };
 }
 
 /** The camera moves, one per beat that changes it. The agent's and the person's turns show the whole app, unless a
@@ -82,6 +84,11 @@ function buildShots(beats: TimedBeat[]): Shot[] {
 
 /** When a beat's voice starts: a short pause after its turn appears. */
 export const voiceStart = (b: TimedBeat) => b.start + 450;
+/** When a beat's voice ends (its start, for a beat with no voice). */
+export const voiceEnd = (b: TimedBeat) => voiceStart(b) + (b.voiceMs ?? 0);
+/** True while the CraftArc Agent (or, with "you", the person) is speaking at film time `t`. */
+export const speakingAt = (tl: Timeline, t: number, kind: "agent" | "you" = "agent") =>
+  tl.beats.some((b) => b.kind === kind && b.voiceMs && t >= voiceStart(b) && t < voiceEnd(b));
 
 export function beatAt(tl: Timeline, t: number): TimedBeat {
   return tl.beats.find((b) => t < b.end) ?? tl.beats[tl.beats.length - 1];
@@ -152,7 +159,7 @@ export function cameraAt(tl: Timeline, t: number, resolve: (cam: string) => Cam)
 }
 
 /** WebVTT captions for the voice lines: the CraftArc Agent's and, where they speak, the person's (`youName`). */
-export function captionsVtt(tl: Timeline, youName = "You") {
+export function captionsVtt(tl: Timeline, youName = tl.youName ?? "You") {
   const ts = (ms: number) => {
     const d = new Date(Math.max(0, Math.round(ms)));
     return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}:${String(d.getUTCSeconds()).padStart(2, "0")}.${String(d.getUTCMilliseconds()).padStart(3, "0")}`;

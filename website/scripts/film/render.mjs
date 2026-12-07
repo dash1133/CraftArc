@@ -6,6 +6,9 @@
 // Run from website/ after `npm run build` and make_voice.py:
 //   node scripts/film/render.mjs assess-1              the video, poster and captions in public/films/
 //   node scripts/film/render.mjs assess-1 --still 0,5000,12000   review frames in .film/<id>/
+//   node scripts/film/render.mjs assess-1 --sheet 9    a contact sheet of 9 frames in .film/<id>/sheet.jpg
+// The scene is src/components/kit/film/scenes/<id>.tsx (default export, and its timeline as `tl`), and an optional
+// scenes/<id>.css holds styles only that scene needs.
 import { build } from "esbuild";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -19,8 +22,17 @@ const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = join(SITE, "out");
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith("--")) ?? "assess-1";
-const stillArg = args.includes("--still") ? args[args.indexOf("--still") + 1] : null;
+let stillArg = args.includes("--still") ? args[args.indexOf("--still") + 1] : null;
+const sheetN = args.includes("--sheet") ? Number(args[args.indexOf("--sheet") + 1]) : 0;
+const SCENES = join(SITE, "src", "components", "kit", "film", "scenes");
+if (!existsSync(join(SCENES, `${id}.tsx`))) {
+  console.error(`No scene for ${id}: expected src/components/kit/film/scenes/${id}.tsx`);
+  process.exit(1);
+}
 const WORK = join(SITE, ".film", id);
+// H.264 quality: 23 keeps text sharp (51 dB against 20 on the pilot) at about two thirds of the size, so 21 films stay
+// small enough to serve. The pilot was rendered at 20.
+const CRF = 23;
 const PUBLIC = join(SITE, "public", "films");
 mkdirSync(WORK, { recursive: true });
 mkdirSync(PUBLIC, { recursive: true });
@@ -37,10 +49,15 @@ const cssFiles = [...index.matchAll(/<link rel="stylesheet" href="(\/_next\/stat
 let css = cssFiles.map((f) => readFileSync(join(OUT, f), "utf8")).join("\n");
 css = css.replace(/url\((\/_next\/static\/media\/[^)]+\.woff2)\)/g, (_, f) =>
   `url(data:font/woff2;base64,${readFileSync(join(OUT, f)).toString("base64")})`);
-const filmCss = readFileSync(join(SITE, "src", "components", "kit", "film", "film.css"), "utf8");
+const sceneCss = join(SCENES, `${id}.css`);
+const filmCss = readFileSync(join(SITE, "src", "components", "kit", "film", "film.css"), "utf8") +
+  (existsSync(sceneCss) ? `\n${readFileSync(sceneCss, "utf8")}` : "");
 
 const bundle = await build({
-  entryPoints: [join(SITE, "scripts", "film", "entry.tsx")],
+  stdin: {
+    contents: `import Scene, { tl } from "@/components/kit/film/scenes/${id}";\nimport { mountFilm } from "./mount";\nmountFilm(Scene, tl);\n`,
+    resolveDir: join(SITE, "scripts", "film"), sourcefile: `film-${id}.tsx`, loader: "tsx",
+  },
   bundle: true, write: false, format: "iife", target: "es2020", jsx: "automatic",
   define: { "process.env.NODE_ENV": '"production"' },
   alias: { "@": join(SITE, "src") },
@@ -51,7 +68,7 @@ const js = bundle.outputFiles[0].text.replace(/"\/brand\/([\w.-]+\.webp)"/g, (_,
   `"data:image/webp;base64,${readFileSync(join(SITE, "public", "brand", f)).toString("base64")}"`);
 const page = `<!doctype html><html lang="en-US" class="${htmlClass}"><head><meta charset="utf-8">
 <style>${css}\n${filmCss}\nhtml, body { margin: 0; background: #eef2f7; }</style></head>
-<body><div id="film-root"></div><script>window.FILM_ID = ${JSON.stringify(id)};</script>
+<body><div id="film-root"></div>
 <script>${js.replaceAll("</script", "<\\/script")}</script></body></html>`;
 const pageFile = join(WORK, "page.html");
 writeFileSync(pageFile, page);
@@ -73,6 +90,7 @@ const frameAt = async (t, file, quality = 95) => {
   return tab.screenshot({ type: "jpeg", quality, path: file });
 };
 
+if (sheetN) stillArg = Array.from({ length: sheetN }, (_, i) => Math.round(((i + 0.5) * info.total) / sheetN)).join(",");
 if (stillArg) {
   // Frames must be drawn in order, so the animations' start times are right: step through to each review time.
   const stills = stillArg.split(",").map(Number).sort((a, b) => a - b);
@@ -83,6 +101,20 @@ if (stillArg) {
     console.log(`still ${s}ms`);
   }
   await browser.close();
+  if (sheetN) {
+    // The stills tiled three across at a third of their size, each labelled with its time, for a quick review.
+    const files = stills.map((s) => join(WORK, `still-${String(s).padStart(6, "0")}.jpg`));
+    const rows = Math.ceil(files.length / 3);
+    const lab = stills.map((s, i) => `[${i}:v]scale=640:360,drawbox=x=0:y=0:w=150:h=34:color=black@0.6:t=fill,drawtext=text='${(s / 1000).toFixed(1)}s':x=10:y=6:fontsize=22:fontcolor=white[v${i}]`).join(";");
+    const layout = files.map((_, i) => `${(i % 3) * 640}_${Math.floor(i / 3) * 360}`).join("|");
+    await new Promise((r, j) => {
+      const p = spawn("ffmpeg", ["-y", "-loglevel", "error", ...files.flatMap((f) => ["-i", f]), "-filter_complex",
+        `${lab};${files.map((_, i) => `[v${i}]`).join("")}xstack=inputs=${files.length}:layout=${layout}:fill=white,pad=1920:${rows * 360}`,
+        "-frames:v", "1", "-q:v", "3", join(WORK, "sheet.jpg")], { stdio: "inherit" });
+      p.on("close", (c) => (c === 0 ? r() : j(new Error(`ffmpeg exited ${c}`))));
+    });
+    console.log(`sheet: ${join(WORK, "sheet.jpg")}`);
+  }
   process.exit(0);
 }
 
@@ -90,7 +122,7 @@ if (stillArg) {
 const frames = Math.ceil((info.total / 1000) * info.fps);
 const silent = join(WORK, "silent.mp4");
 const enc = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(info.fps), "-i", "-",
-  "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-r", String(info.fps), silent], { stdio: ["pipe", "inherit", "inherit"] });
+  "-c:v", "libx264", "-preset", "slow", "-crf", String(CRF), "-pix_fmt", "yuv420p", "-r", String(info.fps), silent], { stdio: ["pipe", "inherit", "inherit"] });
 const started = Date.now();
 for (let n = 0; n < frames; n++) {
   const t = (n * 1000) / info.fps;
@@ -111,7 +143,7 @@ const mix = `${delays};${info.cues.map((_, i) => `[a${i}]`).join("")}amix=inputs
 const final = join(PUBLIC, `${id}.mp4`);
 await new Promise((r, j) => {
   const p = spawn("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, ...inputs, "-filter_complex", mix, "-map", "0:v", "-map", "[voice]",
-    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-movflags", "+faststart", final], { stdio: "inherit" });
+    "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-movflags", "+faststart", final], { stdio: "inherit" });
   p.on("close", (c) => (c === 0 ? r() : j(new Error(`ffmpeg exited ${c}`))));
 });
 writeFileSync(join(PUBLIC, `${id}.vtt`), info.vtt);
