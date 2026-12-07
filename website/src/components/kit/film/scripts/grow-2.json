@@ -1,0 +1,26 @@
+{
+  "id": "grow-2",
+  "title": "Grow step 2: a development assistant",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "am_michael", "speed": 1.0, "lang": "en-us" },
+  "youName": "Jordan Ellis",
+  "beats": [
+    { "id": "found", "kind": "agent",
+      "text": "For your goal, “Own an origination channel”, I searched the mentor list, the course calendar and the firm’s deals. Three options match your gap and your calendar." },
+    { "id": "match", "kind": "action", "ms": 3200, "cam": "match" },
+    { "id": "priya", "kind": "agent",
+      "text": "Priya Nair built a channel like this last year. She has 30 minutes on Tuesday. Shall I book it?" },
+    { "id": "replies", "kind": "action", "ms": 1600, "cam": "tray" },
+    { "id": "you1", "kind": "you", "cam": "tray+you1", "text": "Book it. Remind me Monday what to bring.", "tail": 400 },
+    { "id": "booked", "kind": "agent",
+      "text": "Booked. On Monday I’ll send you three questions from your last review." },
+    { "id": "cal", "kind": "action", "ms": 2200, "cam": "mentor+cal" },
+    { "id": "later", "kind": "action", "ms": 2000, "cam": "whole" },
+    { "id": "follow", "kind": "agent", "text": "How did it go with Priya? Tell me one thing you’ll try." },
+    { "id": "you2", "kind": "you", "text": "Five founder calls a week, starting now." },
+    { "id": "track", "kind": "action", "ms": 3200, "cam": "track" },
+    { "id": "logged", "kind": "agent",
+      "text": "Logged, and added to your goal. Maple closes this month, so I moved the course to March." },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "grow-1",
+  "title": "Grow step 1: your own path to your next role",
+  "voice": { "voice": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "youVoice": { "voice": "am_michael", "speed": 1.0, "lang": "en-us" },
+  "youName": "Jordan Ellis",
+  "beats": [
+    { "id": "welcome", "kind": "agent",
+      "text": "Welcome back, Jordan. Your review is complete. Shall we plan your path to your next role?" },
+    { "id": "you1", "kind": "you", "text": "Yes. What does Managing Director ask of me that I don’t do yet?" },
+    { "id": "needs", "kind": "action", "ms": 3400, "cam": "needs" },
+    { "id": "two", "kind": "agent",
+      "text": "Two things, in behaviors your evaluator can observe. Your People Leadership already meets the Managing Director standard." },
+    { "id": "routes", "kind": "action", "ms": 2600, "cam": "routes" },
+    { "id": "open", "kind": "agent",
+      "text": "Two routes build on your strengths, one up and one across the firm. Your evaluator agreed both are open." },
+    { "id": "replies", "kind": "action", "ms": 1600, "cam": "tray" },
+    { "id": "you2", "kind": "you", "cam": "tray+you2", "text": "Let’s go for Managing Director.", "tail": 400 },
+    { "id": "agreed", "kind": "action", "ms": 2400, "cam": "up+agreed" },
+    { "id": "plan", "kind": "action", "ms": 3200, "cam": "plan" },
+    { "id": "milestones", "kind": "agent",
+      "text": "Here is your plan, with milestones. Request a checkpoint anytime to see if you’re on track." },
+    { "id": "checkpoint", "kind": "action", "ms": 2000, "cam": "ckpt" },
+    { "id": "end", "kind": "hold", "ms": 2400, "cam": "whole" }
+  ]
+}

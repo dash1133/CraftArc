@@ -1,0 +1,38 @@
+/* Grow step 1's film: the development plan's panels beside the conversation, with the kit's step-image parts set a
+   little larger, so they read at the panel's width. */
+.ck .f-grow-1-work { position: relative; }
+.ck .f-grow-1-pane { position: absolute; inset: 0; background: #fff; }
+.ck .f-grow-1-ph { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--ck-line); }
+.ck .f-grow-1-ph > span:first-child { flex: 1; min-width: 0; }
+.ck .f-grow-1-ph b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ck-ink); }
+.ck .f-grow-1-ph .q { display: block; margin-top: 2px; font-size: 10px; color: var(--ck-muted); }
+.ck .f-grow-1-pb { display: grid; gap: 12px; align-content: start; padding: 12px 16px 14px; }
+.ck .f-grow-1-key { display: inline-flex; align-items: center; gap: 14px; font-size: 10px; color: var(--ck-ink-2); }
+.ck .f-grow-1-key > span { display: inline-flex; align-items: center; gap: 4px; }
+.ck .f-grow-1-pane .ck-m-beh { grid-template-columns: 170px minmax(0, 1fr); gap: 20px; padding: 10px 0; font-size: 11px; line-height: 1.45; }
+.ck .f-grow-1-pane .ck-m-beh b { font-size: 11px; margin-bottom: 4px; }
+.ck .f-grow-1-pane .ck-m-beh .ck-rs-marks svg { width: 11px; height: 11px; }
+.ck .f-grow-1-pane .ck-m-beh .ck-rs-marks { height: 13px; }
+.ck .f-grow-1-pane .ck-m-beh .ck-rs-track > span { height: 6px; }
+.ck .f-grow-1-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ck .f-grow-1-pane .ck-m-route { gap: 4px; padding: 12px 14px; border-radius: 10px; font-size: 11px; line-height: 1.45; }
+.ck .f-grow-1-pane .ck-m-route b { font-size: 12px; }
+.ck .f-grow-1-pane .ck-m-route .tag { font-size: 9px; }
+.ck .f-grow-1-pane .ck-m-approved { font-size: 11px; justify-self: start; }
+.ck .f-grow-1-pane .ck-m-approved .ck-ico { width: 12px; height: 12px; }
+.ck .f-grow-1-ckpt { flex: none; margin-top: 0; font-size: 10.5px; padding: 6px 11px; white-space: nowrap; }
+.ck .f-grow-1-pane .ck-m-table { font-size: 10.5px; }
+.ck .f-grow-1-pane .ck-m-td { padding: 8px 10px; }
+.ck .f-grow-1-pane .ck-m-td b { font-size: 11px; }
+.ck .f-grow-1-pane .ck-m-th { padding: 6px 10px; font-size: 8.5px; }
+.ck .f-grow-1-sub { display: block; margin-top: 2px; font-size: 9.5px; color: var(--ck-muted); line-height: 1.3; }
+.ck .f-grow-1-ms { margin-top: 6px; gap: 8px; }
+.ck .f-grow-1-ms > span { padding: 8px 10px; font-size: 10px; line-height: 1.35; }
+.ck .f-grow-1-ms > span b { font-size: 10px; }
+.ck .f-grow-1-pane .ck-m-sec { font-size: 9px; }
+/* AgentColumn docks the orb (and the quick replies) over the bottom of the conversation. Once the conversation fills
+   the column its newest turn would sit under them, so the feed keeps their height clear. */
+.ck .f-grow-1-col { display: contents; }
+.ck .f-grow-1-col .film-feed { padding-bottom: calc(84px + var(--f-grow-1-lift, 0px)); }
+/* As in the kit's agent pane, older turns fade out at the top as the conversation scrolls, so none is cut hard. */
+.ck .f-grow-1-col .film-feed { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16px); mask-image: linear-gradient(180deg, transparent 0, #000 16px); }
