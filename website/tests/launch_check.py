@@ -1,7 +1,8 @@
 """Go or no-go for publishing the website. Run: python3 website/tests/launch_check.py (after `npm run build`).
 
 Fails while anything that must not go live is still in place: placeholders (the 22 empty image slots, the 60s film,
-ISO 27001 until confirmed, the ON Partners figure until verified at source, the Fast Growth tab until Dash decides),
+the ON Partners figure until verified at source, the Fast Growth tab until Dash decides, the three Trust answers of
+10 Dec 2026 until their facts are confirmed),
 the noindex tag, an unconnected lead form, a missing calendar link for discovery calls, or a named client without
 written permission. It is meant to fail until those are done. A lead form that only has the email fallback is a
 warning: it works, but each request depends on the visitor pressing send in their email app.
@@ -35,7 +36,7 @@ checks = []
 checks.append(("Every image slot filled", not empty_slots,
                f"{len(empty_slots)} of {len(slot_sections)} empty (" + ", ".join(f"{k} {v}" for k, v in by_section.items())
                + "): add src and alt in src/content/imageSlots.ts"))
-checks.append(("No other placeholders left (60s film, ISO 27001, figures to verify, draft decisions)", other == 0,
+checks.append(("No other placeholders left (60s film, figures and answers to confirm, draft decisions)", other == 0,
                f"{other} still marked data-placeholder (see the open items below)"))
 endpoint = re.search(r'leadEndpoint:\s*"([^"]*)"', config).group(1)
 email = re.search(r'leadEmail:\s*"([^"]*)"', config).group(1)

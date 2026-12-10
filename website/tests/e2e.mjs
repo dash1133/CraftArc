@@ -89,9 +89,10 @@ const choose = (page, name, value) => page.locator("#briefing label", { has: pag
 
 // The default answers route to the follow-up (3–6 months, Recommend). Pass over to change any field.
 async function fillValid(page, over = {}) {
-  const v = { name: "Alex Morgan", email: "alex.morgan@exampleindustrial.com", timeline: "3–6 months", decision_role: "Recommend", must_show: "How the evaluator gets two versions of one assessment.", ...over };
+  const v = { name: "Alex Morgan", email: "alex.morgan@exampleindustrial.com", firm: "Example Industrial", timeline: "3–6 months", decision_role: "Recommend", must_show: "How the evaluator gets two versions of one assessment.", ...over };
   await page.fill("#bf-name", v.name);
   await page.fill("#bf-email", v.email);
+  if (v.firm) await page.fill("#bf-firm", v.firm);
   if (v.timeline) await choose(page, "timeline", v.timeline);
   if (v.decision_role) await choose(page, "decision_role", v.decision_role);
   if (v.must_show) await page.fill("#bf-must-show", v.must_show);
@@ -118,8 +119,9 @@ const ROLES = ["Research", "Recommend", "Decide"];
 // approved_copy.txt line kinds: "added:" are the Proof headers we wrote, "outcome:" the outcomes (shown without the period).
 // The Proof box headers. The other "added:" lines are the shorter Context and What they tried (Dash, 1 Dec 2026) and
 // the words of the four Proof figures (redesign of 2 Dec 2026).
-const METRIC_WORDS = ["$5B+", "4-year", "1st", "cycle of reviews under way"];
-const ADDED = [...APPROVED.matchAll(/^added: (.+)$/gm)].map((m) => m[1]).filter((l) => !/^(Context|What they tried)\. /.test(l) && !METRIC_WORDS.includes(l));
+const METRIC_WORDS = ["$5B+", "4-year", "Leaders first", "the senior leaders tested it on themselves"];
+// The Proof box headers are the added lines that sit between the "# Proof box headers" comment and the next comment.
+const ADDED = APPROVED.split(/^# Proof box headers.*$/m)[1].split(/^#/m)[0].match(/^added: .+$/gm).map((l) => l.slice(7)).filter((l) => !METRIC_WORDS.includes(l));
 const OUTCOMES = [...APPROVED.matchAll(/^outcome: (.+)$/gm)].map((m) => m[1]);
 // A step's text is the copy's when it is one approved line, or when every sentence comes from the final copy or from
 // Dash's later wording ("dash:" lines, for example the new Define steps 3 and 4 of 30 Nov 2026).
@@ -170,11 +172,12 @@ await test("navbar: sticky, the five section names as links that land, and Reque
   await ctx.close();
 });
 
-await test("hero: security labels, headline, bridge line, the four parts, and both buttons in the final wording", async () => {
+await test("hero: security label, headline, bridge line, the four parts, and both buttons in the final wording", async () => {
   const { ctx, page } = await openPage();
   const labels = await page.locator("#top p").first();
-  eq((await labels.innerText()).replace(/\s+/g, " ").trim(), "SOC 2 · ISO 27001", "security labels as written");
-  eq((await page.locator("#top [data-placeholder]").first().textContent()).trim(), "ISO 27001", "ISO 27001 is marked until Dash confirms it");
+  // Dash, 10 Dec 2026 (reader review, point 1): only SOC 2 Type 2 is confirmed, so ISO 27001 is gone.
+  eq((await labels.innerText()).replace(/\s+/g, " ").trim(), "SOC 2 Type 2", "the security label Dash approved");
+  eq(await page.locator("#top p").first().locator("[data-placeholder]").count(), 0, "nothing left to confirm in the label");
   for (const [v, [h, line]] of Object.entries(HERO_VERSIONS)) {
     await page.goto(`${BASE}/?hero=${v}`, { waitUntil: "load" });
     const top = await visibleText(page, "#top");
@@ -634,12 +637,13 @@ await test("proof: context, what they tried and the commitment as a numbered sto
   eq(await page.evaluate(() => document.activeElement.id), "exp-node-2", "focus follows");
   await page.waitForTimeout(5600);
   eq((await center()).shown, "2", "with reduced motion the cycle does not move on by itself");
-  // Redesign of 2 Dec 2026: four figures beside the heading, each restating a figure from the Proof text.
+  // Dash, 10 Dec 2026 (reader review, point 3): three figures, "Leaders first" in place of "2027" and "1st".
   const metrics = await page.$$eval("#proof [data-metric]", (els) => els.map((e) => `${e.querySelector("dt").textContent.trim()} ${e.querySelector("dd").textContent.trim()}`));
-  eq(metrics.join(" | "), "$5B+ in assets under management | 4-year commitment | 2027 other groups planned | 1st cycle of reviews under way", "the four Proof figures");
+  eq(metrics.join(" | "), "$5B+ in assets under management | 4-year commitment | Leaders first the senior leaders tested it on themselves", "the three Proof figures");
   const proofText = await page.textContent("#proof [data-story]");
-  for (const w of ["$5 billion in assets under management", "four-year commitment", "other groups planned for 2027"]) assert(proofText.includes(w), `the figures restate the story's "${w}"`);
-  assert(status.p.includes("first cycle of reviews"), "1st restates the first cycle of reviews");
+  for (const w of ["$5 billion in assets under management", "four-year commitment", "The senior leaders chose to test it on themselves first"]) assert(proofText.includes(w), `the figures restate the story's "${w}"`);
+  const row = await page.$$eval("#proof [data-metric]", (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  assert(row.every((t) => t === row[0]), "the three figures sit in one row on desktop");
   const nums = await page.$$eval("#proof .proof-n", (els) => els.map((e) => getComputedStyle(e, "::before").content));
   eq(nums.join(","), '"1","2","3"', "the story is a numbered track, 1 to 3, numbers from CSS");
   const big = page.locator("#proof p", { hasText: /^A four-year commitment\.$/ });
@@ -727,8 +731,9 @@ await test("how it works: four part tabs in hero order (01 to 04), one part show
     assert(SLOT_IDS.includes(id), `${id} is in the registry`);
     assert(fromApproved(`${s.title} ${s.caption}`), `${id}: the title and the text under the image are the copy's step, word for word`);
   }
+  // The footer linked to these until 10 Dec 2026. They stay, so older links still open the right part.
   for (const [anchor, part] of [["review-cycle", "how-assess"], ["cockpit", "how-plan"], ["development-arc", "how-grow"]]) {
-    eq(await page.locator(`#${part} #${anchor}`).count(), 1, `footer anchor #${anchor} sits on ${part}`);
+    eq(await page.locator(`#${part} #${anchor}`).count(), 1, `older anchor #${anchor} sits on ${part}`);
   }
   eq(await page.locator("#how [data-panel], #how [data-panel-slot]").count(), 0, "the old scroll-driven sticky panel is gone");
   await page.focus("#tab-how-define");
@@ -755,10 +760,11 @@ await test("how it works: a link to a part, or to a footer anchor on it, opens t
     await ctx.close();
   }
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
-  // The footer's links point to index.html#..., so the click loads the page again with that hash.
-  await Promise.all([page.waitForURL(/index\.html#development-arc$/), page.click('.site-footer a[href$="#development-arc"]')]);
+  // The footer's links point to index.html#..., so the click loads the page again with that hash. Since 10 Dec 2026
+  // they name the four parts (Dash lifted the footer lock, reader review, point 9).
+  await Promise.all([page.waitForURL(/index\.html#how-grow$/), page.click('.site-footer a[href$="#how-grow"]')]);
   await page.waitForFunction(() => { const e = document.querySelector('[data-part="Grow"]'); return !!e && !e.hidden; }, null, { timeout: 3000 });
-  eq((await howTab(page)).shown, "Grow", "the footer's Development Arc link opens Grow");
+  eq((await howTab(page)).shown, "Grow", "the footer's Grow link opens Grow");
   await ctx.close();
 });
 
@@ -863,7 +869,7 @@ await test("how it works on a phone: one column, the active step's image and tex
   await ctx.close();
 });
 
-await test("trust: the headline, the five questions as an accordion (first open, more than one open, aria-expanded), no image, and the #faq anchor", async () => {
+await test("trust: the headline, the eight questions as an accordion (first open, more than one open, aria-expanded), no image, and the #faq anchor", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   eq((await page.textContent("#trust h2")).trim(), "Built for trust, not automation.", "headline");
   const rows = await page.$$eval("#trust [data-qa] h3 > button", (els) => els.map((b) => {
@@ -871,11 +877,15 @@ await test("trust: the headline, the five questions as an accordion (first open,
     return { q: b.textContent.trim(), type: b.type, expanded: b.getAttribute("aria-expanded"), icon: !!b.querySelector("svg"),
       panel: !!panel, labelled: panel && panel.getAttribute("aria-labelledby") === b.id, answer: panel ? panel.textContent.trim() : "" };
   }));
-  eq(rows.map((r) => r.q).join(" | "), "Who makes the call? | Is it fair? | Where does our data go? | What happens to what I say? | Will people know AI is involved?", "five questions, in order, each a button");
+  // The final copy's five, then the three Dash added on 10 Dec 2026 (reader review, points 4 to 6), the email one beside
+  // the data question.
+  eq(rows.map((r) => r.q).join(" | "), "Who makes the call? | Is it fair? | Where does our data go? | What does the agent read in my email and calendar? | What happens to what I say? | Will people know AI is involved? | How does it handle the EU AI Act? | Does it replace our HR system?", "eight questions, in order, each a button");
   assert(rows.every((r) => r.type === "button" && r.icon && r.panel && r.labelled), "real buttons with a plus icon, aria-controls their answer, which is labelled by its question");
-  assert(rows.every((r) => r.answer.length > 150), "every answer is on the page, open or closed");
+  assert(rows.every((r) => r.answer.length > 80), "every answer is on the page, open or closed");
   assert(rows[0].answer.startsWith("People do, always."), "people make the call");
-  eq(rows.map((r) => r.expanded).join(","), "true,false,false,false,false", "the first question is open on arrival");
+  eq(rows.map((r) => r.expanded).join(","), "true,false,false,false,false,false,false,false", "the first question is open on arrival");
+  const marked = await page.$$eval("#trust [data-qa][data-placeholder] h3 button", (els) => els.map((b) => b.textContent.trim()));
+  eq(marked.join(" | "), "What does the agent read in my email and calendar? | How does it handle the EU AI Act? | Does it replace our HR system?", "the three new answers are marked until their facts are confirmed");
   const answerShown = (i) => page.locator(`#trust-a-${i}`).isVisible();
   // Redesign of 2 Dec 2026: a blue plus that turns into a minus (it used to turn into an x).
   const iconTurned = (i) => page.locator(`#trust-q-${i} > span[aria-hidden="true"] svg`).evaluate((e) => e.classList.contains("lucide-minus"));
@@ -1142,7 +1152,10 @@ await test("discovery call form: an accessible dialog that welcomes the visitor,
     submit: document.getElementById("bf-submit").textContent.trim(),
   }));
   eq(f.unlabeled.length, 0, `unlabeled fields ${f.unlabeled.join(", ")}`);
-  eq(f.labels.slice(0, 3).join(" | "), "Name | Email | One thing this demo must show you?", "the text fields, with Dash's question");
+  // Dash, 10 Dec 2026 (reader review, point 8): an optional Firm field, and "call" in place of "demo".
+  eq(f.labels.slice(0, 4).join(" | "), "Name | Email | Firm | One thing this call must cover?", "the text fields, with the question Dash approved");
+  eq(await page.getAttribute("#bf-firm", "required"), null, "Firm is optional");
+  eq(await page.getAttribute("#bf-firm", "autocomplete"), "organization", "Firm autofills from the browser");
   eq(f.groups.map((g) => g.legend).join(" | "), "Need a solution by? | Your role:", "two radio groups with legends, in Dash's words");
   eq(f.groups[0].options.map((o) => o.v).join(" | "), TIMELINES.join(" | "), "exactly Dash's timeline options, with his en dash");
   eq(f.groups[1].options.map((o) => o.v).join(" | "), ROLES.join(" | "), "exactly Dash's role options");
@@ -1201,7 +1214,7 @@ await test("discovery call form: the arrow keys move between the options of a gr
   await ctx.close();
 });
 
-await test("discovery call form: a valid request posts the full lead (name, email, timeline, role, must show, route, page, time, attribution) and shows the 24-hour reply", async () => {
+await test("discovery call form: a valid request posts the full lead (name, email, firm, timeline, role, must cover, route, page, time, attribution) and shows the 24-hour reply", async () => {
   const before = leads.length;
   const { ctx, page } = await openPage({ query: "?utm_source=linkedin&utm_medium=paid&utm_campaign=ceo-q1&li_fat_id=abc123" });
   await openForm(page);
@@ -1212,7 +1225,7 @@ await test("discovery call form: a valid request posts the full lead (name, emai
   const lead = leads[leads.length - 1];
   eq(lead.headers["content-type"], "application/json", "content type");
   const b = lead.body;
-  for (const k of ["name", "email", "timeline", "decision_role", "must_show"]) eq(b[k], v[k], `field ${k}`);
+  for (const k of ["name", "email", "firm", "timeline", "decision_role", "must_show"]) eq(b[k], v[k], `field ${k}`);
   eq(b.route, "follow_up", "3–6 months and Recommend go to the follow-up");
   eq(b.priority, "warm", "3–6 months or Recommend is a warm lead");
   assert(Number.isInteger(b.fit_score) && b.fit_score > 0 && b.fit_score <= 100, `fit score ${b.fit_score}`);
@@ -1404,7 +1417,7 @@ await test("discovery call form: with only an email configured it opens a filled
     await page.waitForSelector("#bf-thanks");
     const url = decodeURIComponent(await page.evaluate(() => window.__lastMailto || ""));
     assert(url.startsWith("mailto:demo@example.com"), `mailto opened: ${url.slice(0, 60)}`);
-    for (const part of [v.name, v.email, v.timeline, v.decision_role, v.must_show]) assert(url.includes(part), `the email carries "${part}"`);
+    for (const part of [v.name, v.email, `Firm: ${v.firm}`, v.timeline, v.decision_role, `One thing this call must cover: ${v.must_show}`]) assert(url.includes(part), `the email carries "${part}"`);
     assert(/Headline version seen: (bridge|board)/.test(url), "the email names the headline version the visitor saw");
     assert((await page.textContent("#bf-title")).includes("press send"), "asks the visitor to press send");
     assert((await page.textContent("#bf-thanks")).includes("demo@example.com"), "names the address in case the email app did not open");
@@ -1468,8 +1481,10 @@ await test("?briefing=open opens the discovery call form on arrival", async () =
   await ctx.close();
 });
 
-// ---------------------------------------------------------------- footer (Dash: never change it)
-await test("footer: byte-for-byte the markup the site had before the rebuild (same words, links and anchors), in the navy look Dash chose on 5 Dec 2026", async () => {
+// ---------------------------------------------------------------- footer
+// Dash lifted his footer lock on 10 Dec 2026. The snapshot still guards against an accidental change: a deliberate
+// one updates tests/footer.snapshot.html too.
+await test("footer: matches tests/footer.snapshot.html, names the four parts, says its legal links are AgenticPM's, in the navy look Dash chose on 5 Dec 2026", async () => {
   const { ctx, page } = await openPage();
   const norm = (h) => h.replace(/&copy;/g, "©").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim();
   const live = norm(await page.evaluate(() => document.querySelector(".site-footer").outerHTML));
@@ -1481,7 +1496,10 @@ await test("footer: byte-for-byte the markup the site had before the rebuild (sa
     heads: [...document.querySelectorAll(".footer-head")].map((h) => h.textContent.trim()),
     bg: getComputedStyle(document.querySelector(".site-footer")).backgroundColor,
     cols: getComputedStyle(document.querySelector(".footer-cols")).gridTemplateColumns.split(" ").length,
+    cols4: [...document.querySelectorAll(".footer-cols > div")].map((d) => [...d.querySelectorAll("a")].map((a) => a.textContent.trim()).join(",")),
   }));
+  eq(f.cols4[0], "Define,Assess,Plan,Grow", "the Product links name the four parts, in hero order");
+  eq(f.cols4[3], "AgenticPM Terms of Service,AgenticPM Privacy Policy,AgenticPM Trust Center", "the legal links say whose pages they open");
   eq(f.heads.join(","), "Product,Company,Get Started,Legal", "column headings");
   eq(f.bg, "rgb(17, 30, 58)", "navy background (Dash, 5 Dec 2026)");
   eq(f.cols, 4, "four link columns on desktop");
@@ -1553,7 +1571,7 @@ await test("review mode: visitors see no labels, and ?review shows every badge",
   await pub.ctx.close();
   const rv = await openPage({ viewport: { width: 1440, height: 900 }, query: "?review" });
   const shown = await visible(rv.page, ".ph-badge");
-  for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Interim: the Assess step 1 film plays here until the 60-second film is ready", "Headline test: the "]) {
+  for (const b of ["Verify the ON Partners figure at source", "Draft", "Interim: the Assess step 1 film plays here until the 60-second film is ready", "Headline test: the "]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
   // No image slot is empty any more (redesign of 2 Dec 2026), so there is no slot id and brief left to show.

@@ -11,7 +11,7 @@ import { heroVariant } from "./heroTest";
 const [SOON, MID, LATER, NO_DATE] = MODAL.timelines;
 const [RESEARCH, RECOMMEND, DECIDE] = MODAL.roles;
 
-export type LeadInput = { name: string; email: string; timeline: Timeline | ""; decision_role: DecisionRole | ""; must_show: string };
+export type LeadInput = { name: string; email: string; firm: string; timeline: Timeline | ""; decision_role: DecisionRole | ""; must_show: string };
 export type Route = "calendar" | "follow_up";
 
 type Config = { leadEndpoint?: string; leadEmail?: string; calendarUrl?: string; personalEmailDomains?: string[] };
@@ -110,9 +110,10 @@ export function mailtoHref(lead: Lead, to: string) {
   const lines = [
     `Name: ${lead.name}`,
     `Email: ${lead.email}`,
+    `Firm: ${lead.firm || "(none)"}`,
     `Need a solution by: ${lead.timeline}`,
     `Role: ${lead.decision_role}`,
-    `One thing this demo must show: ${lead.must_show || "(none)"}`,
+    `One thing this call must cover: ${lead.must_show || "(none)"}`,
     "",
     `Route: ${lead.route === "calendar" ? "calendar" : "reply within 24 hours"}, priority: ${lead.priority}`,
     `Headline version seen: ${lead.hero_variant}`,

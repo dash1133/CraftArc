@@ -28,7 +28,6 @@ function highlight(text: string, phrase: string) {
  *  Until the 60-second film is ready, "Watch the 60s Story" plays the Assess step 1 film, which runs 60 seconds and
  *  whose still is already the poster (issue 031, from the reader review of 10 Dec 2026). */
 export default function HeroSection() {
-  const [soc2, iso] = HERO.security;
   const story = getSlot("how-assess-1").film;
   return (
     <section id="top" className="relative border-b border-slate-200 bg-canvas">
@@ -37,10 +36,7 @@ export default function HeroSection() {
         <div className="mx-auto max-w-[1136px] text-center">
           <p className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1 text-[13px] font-medium text-ink-2 ring-1 ring-slate-200">
             <ShieldCheck size={14} strokeWidth={1.75} className="text-brand" aria-hidden="true" />
-            <span>{soc2}</span>
-            <span aria-hidden="true" className="text-slate-400">·</span>
-            <span data-placeholder="">{iso}</span>
-            <span className="ph-badge">Confirm ISO 27001</span>
+            <span>{HERO.security}</span>
           </p>
           <h1 className="mt-5 font-display text-[2.2rem] leading-[1.08] text-ink sm:text-[2.9rem] lg:mt-3 lg:whitespace-nowrap lg:text-[2rem] xl:text-[2.375rem]">
             {HERO.variants.map((v) => (

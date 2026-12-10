@@ -6,7 +6,10 @@
 // Text here that is not from the final copy:
 //   - Dash's own wording of 29 Nov 2026, kept as he wrote it: the call to action ("Request Discovery Call") and the
 //     discovery call form's questions and options (CTA.primary, MODAL.fields, MODAL.timelines, MODAL.roles).
-//   - Text we wrote at Dash's request, which follows the writing rules: the Proof box headers (PROOF.experience.headers).
+//   - Text we wrote at Dash's request, which follows the writing rules: the Proof box headers (PROOF.experience.headers),
+//     and the changes Dash approved from the reader review of 10 Dec 2026: the hero's security label (HERO.security),
+//     the Proof figures (PROOF.metrics), three Trust questions (TRUST.qa) and the form's last question
+//     (MODAL.fields.mustShow) and its Firm field.
 //   - Text outside the page body: the rest of the discovery call form (MODAL), the page title and description
 //     (META, built from the hero's own lines) and the review-mode badges.
 
@@ -31,14 +34,15 @@ export const NAV = [
   { href: "#trust", label: "Trust" },
 ] as const;
 
-/** 1. Hero. The security labels sit above the headline. ISO 27001 is unconfirmed (open item), so the page marks it.
+/** 1. Hero. The security label sits above the headline. Dash, 10 Dec 2026 (reader review, point 1): "SOC 2 Type 2"
+ *  replaces the final copy's "SOC 2 · ISO 27001", because only SOC 2 Type 2 is confirmed (Trust says the same).
  *  The headline and the line under it are an A/B test (Dash, 10 Dec 2026, see src/lib/heroTest.ts). "bridge" is
  *  Dash's own wording of 10 Dec 2026 ("Lets change it to - Bridge your leadership gap second line - Develop leaders
  *  you have into the leaders you want"), kept exactly as he wrote it. It is listed first, so it is the version shown
  *  without JavaScript, in search results and in link previews. "board" is the final copy's headline and bridge line.
  *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). */
 export const HERO = {
-  security: ["SOC 2", "ISO 27001"] as const,
+  security: "SOC 2 Type 2",
   variants: [
     {
       id: "bridge",
@@ -406,14 +410,14 @@ export const PROOF = {
       "The firm is in its first cycle of reviews, with development plans in progress.",
     ],
   },
-  /** The four figures under the heading (redesign of 2 Dec 2026), each restating a figure from the Proof text above
-   *  and below: the firm's size, the commitment, the next groups and the first cycle. Not from the final copy:
-   *  tests/approved_copy.txt lists them as "added:" lines, awaiting Dash's approval. */
+  /** The three figures under the heading, each restating the Proof text: the firm's size, the commitment, and the
+   *  senior leaders testing it on themselves first. Dash, 10 Dec 2026 (reader review, point 3), replaced "2027 other
+   *  groups planned" and "1st cycle of reviews under way", which read as a roadmap, with "Leaders first". Not from the
+   *  final copy: tests/approved_copy.txt lists them as "added:" lines. Never add a figure the Proof text lacks. */
   metrics: [
     { value: "$5B+", label: "in assets under management" },
     { value: "4-year", label: "commitment" },
-    { value: "2027", label: "other groups planned" },
-    { value: "1st", label: "cycle of reviews under way" },
+    { value: "Leaders first", label: "the senior leaders tested it on themselves" },
   ],
   commitment: { lead: "The commitment.", headline: "A four-year commitment.", body: "It starts with the partners, then extends to principals and managing directors, with other groups planned for 2027. The senior leaders chose to test it on themselves first, so they are bought in and can vouch for it, weighing what AI contributes against the risks any new technology carries, before it reaches the wider organization." },
 } as const;
@@ -541,8 +545,13 @@ export const HOW: { title: string; parts: readonly HowPart[] } = {
   ],
 };
 
-/** 6. Trust. The headline, then question-led answers. */
-export const TRUST = {
+/** 6. Trust. The headline, then question-led answers. The first five are the final copy. Dash, 10 Dec 2026 (reader
+ *  review, points 4 to 6), added three we wrote: email and calendar, the EU AI Act and HR systems
+ *  (tests/approved_copy.txt lists them as "added:" lines). Each carries `confirm`, a review-mode badge on a
+ *  data-placeholder, until its facts are confirmed: the launch check lists them. */
+export type TrustQA = { q: string; a: string; confirm?: string };
+
+export const TRUST: { title: string; headline: string; qa: readonly TrustQA[] } = {
   title: "Trust",
   headline: "Built for trust, not automation.",
   qa: [
@@ -559,6 +568,11 @@ export const TRUST = {
       a: "Nowhere you don't control. Your data is never used to train AI models, and that's written into our contract. Each client's data is isolated, so no one else can ever query it. Everything is encrypted, and access is limited by role, with single sign-on and multi-factor login. You choose where it's hosted, in your region or in your own cloud. And our controls are independently audited to SOC 2 Type 2.",
     },
     {
+      q: "What does the agent read in my email and calendar?",
+      a: "Only what each person connects. Connecting Outlook or Teams is a choice, and anyone can disconnect at any time. The agent uses the review period only, shows the source of every fact it drafts, and lets you correct it.",
+      confirm: "Confirm: disconnecting, the review period limit, what is stored and for how long, and how privileged threads stay out",
+    },
+    {
       q: "What happens to what I say?",
       a: "It stays where it belongs. Your conversations with the agent are private, whether you're an employee or an evaluator. Feedback you give about a colleague is seen only by their evaluator and HR. It's always masked for the person receiving it, and never attributed in reports to the executive committee. And wherever the agent shows what it recorded from your conversation, you can correct it.",
     },
@@ -566,14 +580,26 @@ export const TRUST = {
       q: "Will people know AI is involved?",
       a: "Always, and not just as a label. Every communication makes clear that an AI agent is part of the process, from the invitation to give feedback to the start of a self-assessment. It explains what the agent does, what information it draws on, and which decisions stay with people. So no one ever wonders whether they're talking to a person or an agent, or how their information is used.",
     },
+    {
+      q: "How does it handle the EU AI Act?",
+      a: "The EU AI Act treats AI used in performance reviews, promotions and terminations as high-risk. CraftArc keeps people in charge and the record open. A person makes every call, every view traces back to its evidence, and every exchange is logged. The agent always says it is an agent.",
+      confirm: "Confirm: a lawyer's read before launch",
+    },
+    {
+      q: "Does it replace our HR system?",
+      a: "No. CraftArc works beside the HR system you already run, such as Workday, and feeds it.",
+      confirm: "Confirm: which HR systems connect today",
+    },
   ],
-} as const;
+};
 
 /** The discovery call form (Dash, 29 Nov 2026). It opens from "Request Discovery Call" and from the footer's
  *  "Book a demo" link (book-a-demo.html sends visitors to /?briefing=open). The questions and their options are
  *  Dash's own words, kept as he wrote them (with the en dash in the ranges): tests/approved_copy.txt lists them as
- *  "dash:" lines. Everything else here is our text, outside the page body, so the copy lint applies the writing rules
- *  to it in full. It also reads the result screens from this file, because they are not in the built page.
+ *  "dash:" lines. Dash, 10 Dec 2026 (reader review, point 8): "One thing this call must cover?" replaces "One thing
+ *  this demo must show you?", to match the discovery call buttons, and an optional Firm field follows Email. Both
+ *  are our wording, now "added:" lines. Everything else here is our text, outside the page body, so the copy lint
+ *  applies the writing rules to it in full. It also reads the result screens from this file, because they are not in the built page.
  *  "{email}" is replaced with the lead email from public/config.js. */
 export const MODAL = {
   title: "Glad you're here.",
@@ -583,7 +609,8 @@ export const MODAL = {
     email: "Email",
     timeline: "Need a solution by?",
     role: "Your role:",
-    mustShow: "One thing this demo must show you?",
+    mustShow: "One thing this call must cover?",
+    firm: "Firm",
     optional: "(optional)",
   },
   timelines: ["1–3 months", "3–6 months", "6 months +", "No date"],

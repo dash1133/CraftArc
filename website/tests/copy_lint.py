@@ -126,10 +126,9 @@ PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ed|\w+en)\s+by\b"
 # Numbers allowed in text that is NOT approved copy (numbers inside the approved copy come from Dash's final copy).
 # Each traces to docs/Claims_Ledger.md.
 ALLOWED_NUMBERS = {
-    "2026": "copyright year in the unchanged footer",
+    "2026": "copyright year in the footer",
     "24": "the discovery call form's reply within 24 hours, Dash 29 Nov 2026 (docs/Claims_Ledger.md, D02)",
     "4": "the 4-year Proof figure, the final copy's four-year commitment (docs/Claims_Ledger.md, F04)",
-    "1": "the 1st Proof figure, the final copy's first cycle of reviews (docs/Claims_Ledger.md, F04)",
     "5": "more than $5 billion in assets under management, the final copy's Proof figure, kept word for word in the shortened Context (docs/Claims_Ledger.md, F04)",
 }
 

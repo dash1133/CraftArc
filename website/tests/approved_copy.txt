@@ -19,8 +19,12 @@
 #   shorter Proof Context and What they tried, 1 Dec 2026: "Reduce context and what they tried text. don't lose key
 #   words and messages."). They are not in the PDF, they must appear on the page, and the writing rules are errors for
 #   them, as for all our own text. The final copy's longer Context and What they tried are kept below as comments.
-#   The redesign of 2 Dec 2026 adds the four Proof figures ("$5B+", "4-year", "1st" and "cycle of reviews under way";
-#   their other words are already in the copy).
+#   The Proof figures are added lines too: since 10 Dec 2026 "$5B+", "4-year" and "Leaders first", with "the senior
+#   leaders tested it on themselves" (their other words are already in the copy). The changes Dash approved from the
+#   reader review of 10 Dec 2026 are added lines as well: the hero's security label and three Trust questions with
+#   their answers.
+#   The form's new wording ("One thing this call must cover?" and "Firm") is our text outside the page body, so the
+#   lint reads it from copy.ts (MODAL) and applies the writing rules in full.
 #   Every other line is copy, and must appear on the page.
 #
 # Left out on purpose: the PDF's run-in labels ("Headline:", "Bridge line:", "Pain:", "Solution [Assess]:",
@@ -30,8 +34,9 @@
 
 ## 1. Hero
 label: SOC 2
-label: ISO 27001
-SOC 2 · ISO 27001
+# Final copy (28 Nov), replaced on 10 Dec 2026 by Dash (reader review, point 1: only SOC 2 Type 2 is confirmed):
+# SOC 2 · ISO 27001
+added: SOC 2 Type 2
 Can you show your board today how deep your bench really is?
 CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:
 label: Define
@@ -164,17 +169,18 @@ outcome: You know whether to grow leaders or hire them.
 
 ## 4. Proof
 label: Proof
-# The four Proof figures (redesign of 2 Dec 2026), each restating a figure from the Proof text.
+# The Proof figures, each restating the Proof text. Dash, 10 Dec 2026 (reader review, point 3): "Leaders first"
+# replaces "2027 other groups planned" and "1st cycle of reviews under way", which read as a roadmap.
 added: $5B+
 added: 4-year
-added: 1st
-added: cycle of reviews under way
+added: Leaders first
+added: the senior leaders tested it on themselves
 # Final copy (28 Nov), replaced on 1 Dec: Context. A fast-growing US private equity firm with more than $5 billion in assets under management. Its leadership knew the firm was at an inflection point: without a systematic way to grow its next set of leaders, its growth would stall. Yet the fast pace of private equity life kept getting in the way. Partners were stretched thin, so feedback was rushed and incomplete. The path to partner was long, and people lost sight of where they stood. And development got pushed to next week, every week.
 added: Context. A fast-growing US private equity firm with more than $5 billion in assets under management, at an inflection point. Without a systematic way to grow its next set of leaders, its growth would stall. Partners were stretched thin, feedback was rushed, people lost sight of where they stood, and development got pushed to next week, every week.
 # Final copy (28 Nov), replaced on 1 Dec: What they tried. The firm thought an AI assistant could help, and tried to build one to its own standards, then stopped, for two reasons. First, safeguards around AI take years of experience to know and to execute. Second, agents need to be trained. Drafting objectively, understanding development paths, running learning loops, and holding a dialogue with leadership on the gap each take years of training to do well.
 added: What they tried. The firm tried to build its own AI assistant, then stopped, for two reasons. Safeguards around AI take years of experience to know and to execute. And agents need training: drafting objectively, understanding development paths, running learning loops and holding a dialogue with leadership each take years to do well.
 The CraftArc experience.
-# The seven box headers, in the order of the points below (Dash, 29 Nov 2026: "a header for each box"; written by us)
+# Proof box headers: the seven, in the order of the points below (Dash, 29 Nov 2026: "a header for each box", written by us)
 added: A stronger competency framework
 added: Less evaluator time
 added: Self-view against colleagues' view
@@ -234,6 +240,11 @@ Who makes the call? People do, always. The agent drafts, gathers evidence and of
 Is it fair? Fairness is built into how the agent works and how it learns. It weighs every input the same way, and tags each fact as seen first-hand, heard from others, or opinion. In every learning cycle, it runs counterfactual tests, checking that its read doesn't change when only a name or a pronoun does. It also compares outcomes across groups, both in how people meet competencies and in the development opportunities they receive, and reports back on both. And because a person approves every assessment, anyone can ask for a human review.
 Where does our data go? Nowhere you don't control. Your data is never used to train AI models, and that's written into our contract. Each client's data is isolated, so no one else can ever query it. Everything is encrypted, and access is limited by role, with single sign-on and multi-factor login. You choose where it's hosted, in your region or in your own cloud. And our controls are independently audited to SOC 2 Type 2.
 What happens to what I say? It stays where it belongs. Your conversations with the agent are private, whether you're an employee or an evaluator. Feedback you give about a colleague is seen only by their evaluator and HR. It's always masked for the person receiving it, and never attributed in reports to the executive committee. And wherever the agent shows what it recorded from your conversation, you can correct it.
+# Three questions Dash added on 10 Dec 2026 (reader review, points 4 to 6), written by us from the Concept Memo
+# ("Trust, privacy and risk", "What CraftArc is not") and the Assess step 1 film. Each is marked to confirm.
+added: What does the agent read in my email and calendar? Only what each person connects. Connecting Outlook or Teams is a choice, and anyone can disconnect at any time. The agent uses the review period only, shows the source of every fact it drafts, and lets you correct it.
+added: How does it handle the EU AI Act? The EU AI Act treats AI used in performance reviews, promotions and terminations as high-risk. CraftArc keeps people in charge and the record open. A person makes every call, every view traces back to its evidence, and every exchange is logged. The agent always says it is an agent.
+added: Does it replace our HR system? No. CraftArc works beside the HR system you already run, such as Workday, and feeds it.
 Will people know AI is involved? Always, and not just as a label. Every communication makes clear that an AI agent is part of the process, from the invitation to give feedback to the start of a self-assessment. It explains what the agent does, what information it draws on, and which decisions stay with people. So no one ever wonders whether they're talking to a person or an agent, or how their information is used.
 
 ## Dash's own wording after the final copy (29 Nov 2026), not in the PDF
@@ -250,7 +261,8 @@ dash: Your role:
 dash: Research
 dash: Recommend
 dash: Decide
-dash: One thing this demo must show you?
+# Replaced on 10 Dec 2026 (reader review, point 8) by "One thing this call must cover?", our wording, which the lint
+# reads from copy.ts (MODAL): dash: One thing this demo must show you?
 # How it works, Define steps 3 and 4 (Dash, 30 Nov 2026): what becomes the knowledge base, and what the agent carries
 # into every language. These sentences replace the PDF's "Those discussions become a knowledge base..." and "The agent
 # carries the standard and leadership's discussions into every language, reliably." The titles and step 3's first

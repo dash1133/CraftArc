@@ -13,7 +13,7 @@ const BriefingContext = createContext<Ctx>({ open: () => {} });
 export const useBriefing = () => useContext(BriefingContext);
 
 /** Wraps the page so any primary call to action can open the discovery call form (Dash, 29 Nov 2026).
- *  ?briefing=open opens it on arrival: the footer's unchanged "Book a demo" link reaches it that way, through
+ *  ?briefing=open opens it on arrival: the footer's "Book a demo" link reaches it that way, through
  *  public/book-a-demo.html. */
 export function BriefingProvider({ children }: { children: React.ReactNode }) {
   const dlg = useRef<HTMLDialogElement>(null);
@@ -98,7 +98,7 @@ function resultFor(route: Route, via: "endpoint" | "email", email = ""): Done {
 }
 
 function BriefingForm({ onClose }: { onClose: () => void }) {
-  const [values, setValues] = useState<LeadInput>({ name: "", email: "", timeline: "", decision_role: "", must_show: "" });
+  const [values, setValues] = useState<LeadInput>({ name: "", email: "", firm: "", timeline: "", decision_role: "", must_show: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<{ msg: string; error: boolean }>({ msg: "", error: false });
   const [sending, setSending] = useState(false);
@@ -134,7 +134,7 @@ function BriefingForm({ onClose }: { onClose: () => void }) {
       setStatus({ msg: MODAL.errors.summary, error: true });
       return;
     }
-    const lead = buildLead({ ...values, name: values.name.trim(), email: values.email.trim(), must_show: values.must_show.trim() });
+    const lead = buildLead({ ...values, name: values.name.trim(), email: values.email.trim(), firm: values.firm.trim(), must_show: values.must_show.trim() });
     const cfg = config();
     if (!cfg.leadEndpoint) {
       if (cfg.leadEmail) {
@@ -255,6 +255,13 @@ function BriefingForm({ onClose }: { onClose: () => void }) {
           <p className="mb-6 mt-2 text-[15.5px] leading-relaxed text-ink-2">{MODAL.intro}</p>
           {input("name", "text", "name")}
           {input("email", "email", "email")}
+          <div className="mb-4">
+            <label htmlFor="bf-firm" className="mb-1.5 block text-sm font-semibold text-ink">
+              {MODAL.fields.firm} <span className="font-normal text-ink-2">{MODAL.fields.optional}</span>
+            </label>
+            <input id="bf-firm" name="firm" type="text" autoComplete="organization" maxLength={160} value={values.firm} onChange={(ev) => update("firm", ev.target.value)}
+              className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base text-ink outline-none transition focus:border-ink focus:ring-4 focus:ring-slate-200" />
+          </div>
           {choice("timeline", "timeline", MODAL.fields.timeline, MODAL.timelines, "grid-cols-2 sm:grid-cols-4")}
           {choice("decision_role", "role", MODAL.fields.role, MODAL.roles, "grid-cols-3")}
           <div className="mb-4">

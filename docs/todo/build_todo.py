@@ -18,13 +18,12 @@ B, P, A = "Launch blocker", "Before launch", "After launch"
 
 GROUPS = [
     ("Dash, founder", "Decisions and approvals only you can give.", [
-        ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
+        ("Confirm the email and calendar answer in Trust", "Added on 10 Dec at your approval. Confirm that anyone can disconnect at any time and that the agent uses the review period only, and give the facts the answer still lacks: what is stored, for how long, and how privileged or client-confidential threads stay out (ledger flag 28). Marked for the launch check.", B),
+        ("Confirm which HR systems connect today", "The new Trust answer says CraftArc works beside the HR system you already run, \"such as Workday\", and feeds it (ledger flag 30). Marked for the launch check.", B),
         ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request, when Proof had to fit one screen (since 5 Dec it no longer has to). The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
         ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows its poster (the Self-assessment screen, sample data), and since 10 Dec the lightbox plays the Assess step 1 film (60 seconds, with captions) as a stand-in. The film drops in with no design change.", B),
         ("Decide how to read the headline test", "Since 10 Dec the hero tests your \"Bridge your leadership gap\" against the final copy's question, half of new visitors each. Every request records the version seen. A conversion rate per version also needs page views per version, from an analytics tool, and adding one sends visitor data to a new service, so it is your call. Also decide when to end the test and which version stays.", P),
-        ("Decide the reader review's copy points", "From the review of 10 Dec as a PE partner, a consulting partner, an IT services leader and a law or accounting partner: who is behind CraftArc (About links to Proof today), what backs \"Built on the methods of leading management consulting firms\", the \"2027\" and \"1st\" Proof figures, and Trust answers on what the agent reads in email and on the EU AI Act. Each needs your wording.", P),
-        ("Approve the four Proof figures", "Since the redesign of 2 Dec, \"$5B+\", \"4-year\", \"2027\" and \"1st\" sit with the Proof heading. Each restates a figure from the Proof text (ledger F04). They are our wording, so they need your OK, and the anchor client's OK for the Proof story covers them too.", P),
         ("Choose the slide speed in What makes us distinctive", "The redesigns of 2 and 5 Dec asked for a slide every 3 seconds. The site uses 6, because the longer pain and solution pairs take more than 3 seconds to read. Pause, hover and reduced motion stop it. Say if you want another speed, or no autoplay.", P),
         ("Confirm the redesigns' declined items", "Not applied, because they conflict with earlier decisions: the 2 Dec redesign's footer content, the inline contact section (no call-to-action band, the form opens in its dialog, your answer of 5 Dec), the two-column hero and the two-line headline (video under the bridge line, headline on one line), and blue pill part tags (parts told apart by name and icon). The navy footer look is applied, as you chose on 5 Dec. Say if any should change.", P),
         ("Send the calendar link for discovery calls", "Requests with a timeline of 1–3 months, or the role Decide, should get a button to your booking page. Until the link arrives they get the 24-hour reply, and the launch check fails (ledger flag 25).", B),
@@ -35,7 +34,7 @@ GROUPS = [
         ("Confirm the 24-hour reply", "The form promises \"Our team will get back to you within 24 hours.\" Someone has to answer every request within a day (ledger flag 24).", P),
         ("Align the feedback wording", "Professional Services Box 2 and the draft tabs say \"ask for feedback at any time\", How it works says \"request a checkpoint\". The site keeps both as written (ledger flag 22).", P),
         ("Write tab header lines, if wanted", "The final copy has none for the four use-case tabs, so the tabs open straight into their boxes.", A),
-        ("Confirm the footer text", "The unchanged footer mentions product screens, a video and the old module names. Say if it may change (ledger flag 18).", P),
+        ("Decide who builds CraftArc, on the page", "Reader review point 2, not yet approved: a short block in Proof, where the footer's About link lands, naming you and your background. It needs your surname, and a photo if you want one.", P),
     ]),
     ("Anchor client relationship", "The private equity firm that is the first paying client. The site never names it.", [
         ("Get their OK for the Proof story", "Proof tells their story without naming them (size, what they tried, the experience, the four-year commitment). They could still recognize it (ledger flag 2).", P),
@@ -62,22 +61,23 @@ GROUPS = [
         ("Test the new page with CEO readers", "Real CEOs across industries, on the hero, the use-case tabs, Proof and How it works.", P),
     ]),
     ("Legal and compliance", "Policies and the claims the site makes.", [
-        ("Confirm the footer legal links cover CraftArc", "AgenticPM's Terms of Service, Privacy Policy and Trust Center apply to CraftArc, or CraftArc versions are published.", B),
+        ("Confirm the footer legal links cover CraftArc", "Since 10 Dec the footer says its legal links open AgenticPM's Terms of Service, Privacy Policy and Trust Center. Confirm they apply to CraftArc, or publish CraftArc versions.", B),
         ("Publish a full privacy notice", "Replaces the short statement in the footer, and covers the discovery call form and the service that delivers its requests.", B),
         ("Check the trust answers with counsel", "Data isolation, no training on client data (\"written into our contract\"), hosting choice and the fairness tests are public promises now.", P),
-        ("Check AI rules on promotion decisions", "The EU AI Act treats AI in promotion decisions as high-risk from December 2027 (memo). The site says people make every call. Confirm with counsel before EU or New York City clients.", P),
+        ("Check the EU AI Act answer and AI rules on promotion decisions", "Since 10 Dec a Trust answer says how CraftArc handles the EU AI Act, which treats AI in reviews, promotions and terminations as high-risk from December 2027 (memo). A lawyer reads it before launch (ledger flag 29), and confirms the rules for EU or New York City clients.", B),
         ("Add cookie consent if analytics go live", "Consent banner and settings in line with the analytics Engineering adds.", A),
     ]),
 ]
 
 LIVE = [
-    "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust). Footer words, links and anchors unchanged.",
+    "Website: rebuilt on 29 Nov from Dash's final copy, verbatim, in its six sections (Hero, Why now, What makes us distinctive, Proof, How it works, Trust).",
     "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
     "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
     "Product films (issues 026 to 030, 6 and 7 Dec): all 21 How it works steps as 16:9 films with the CraftArc logo, in the app's standard frame or, for the three that explain an idea, a concept frame, with zoom only on features and actions, and the voices of the CraftArc Agent and the people, each a silent loop with a sound button.",
-    "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy with its words, links and anchors unchanged.",
+    "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy.",
     "Hero headline test (issue 031, 10 Dec): Dash's \"Bridge your leadership gap\" against the final copy's question, half and half, with the version recorded on every request. The 60s Story button plays the Assess step 1 film, the step films show captions, and films fit phone screens.",
+    "Reader review changes (issue 032, 10 Dec): the hero label reads SOC 2 Type 2, Proof shows three figures with Leaders first, Trust has three new answers (email and calendar, the EU AI Act, HR systems) marked to confirm, the form asks for the firm and what the call must cover, and the footer names the four parts.",
     "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 58 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]

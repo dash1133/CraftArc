@@ -75,7 +75,7 @@ const body = [
     kv("Navigation links", C.NAV.map((n) => n.label).join(" · ")), kv("Header button", C.CTA.primary),
   ].join("")),
   sec("1", "Hero", [
-    kv("Security labels", H.security.join(" · ")),
+    kv("Security label", `${H.security} (approved by Dash on 10 Dec 2026, in place of the final copy's "SOC 2 · ISO 27001")`),
     // The headline test (issue 031): both versions, in the order the page lists them.
     H.variants.map((v, i) => `<p class="kv"><span>Headline test, version ${i + 1} (${esc(v.id)})${i === 0 ? ", shown first" : ""}</span></p><h3 class="big">${esc(v.headline)}</h3>${p(v.bridge)}`).join(""),
     slotNote(slots("Hero")),
@@ -87,16 +87,16 @@ const body = [
     D.tabs.map((t) => `<h3>${esc(t.name)}${t.status === "draft" ? ' <span class="tag">Draft</span>' : ""}</h3>` +
     t.boxes.map((b, i) => `<div class="box"><p class="out"><span class="k">Outcome ${i + 1}</span> ${esc(b.outcome)}</p>${b.pairs.map((x, k) => `<p class="label">Slide, pair ${k + 1}/${b.pairs.length}</p><p><span class="k">Pain</span> ${esc(x.pain)}</p><p><span class="k">Solution [${esc(x.tags.join(", "))}]</span> ${esc(x.solution)}</p>`).join("")}</div>`).join("")).join("")),
   sec("4", PR.title, [
-    `<p><span class="k">Four figures beside the heading, written by us, awaiting approval</span></p><ul>${PR.metrics.map((m) => `<li><strong>${esc(m.value)}</strong> ${esc(m.label)}</li>`).join("")}</ul>`,
+    `<p><span class="k">Three figures beside the heading, written by us, approved by Dash on 10 Dec 2026</span></p><ul>${PR.metrics.map((m) => `<li><strong>${esc(m.value)}</strong> ${esc(m.label)}</li>`).join("")}</ul>`,
     lead(PR.context.lead, PR.context.body), lead(PR.tried.lead, PR.tried.body),
     `<p><strong>${esc(PR.experience.lead)}</strong> <span class="k">Box headers written by us at Dash's request, awaiting approval</span></p><ul>${PR.experience.points.map((x, i) => `<li><strong>${esc(PR.experience.headers[i])}</strong> ${esc(x)}</li>`).join("")}</ul>`,
     lead(PR.commitment.lead, `${PR.commitment.headline} ${PR.commitment.body}`),
   ].join("")),
   sec("5", HW.title, `<p class="sub">The four parts are tabs (01 to 04), one shown at a time. Each part shows its step titles on the left and the active step's image on the right, with "Step 1 of 6" and a segmented bar above it and the step's text under it.</p>` + HW.parts.map((x) => `<h3>${esc(x.name)}</h3><p class="sub">${esc(x.line)}</p><ol>${x.steps.map((s, i) => `<li><strong>${esc(s.title)}</strong> ${esc(s.body)}<div class="vis-inline">${((z) => z.visual ? `Image (sample data): ${esc(z.alt)}` : `Image slot ${esc(z.id)}: ${esc(z.brief)}`)(C.IMAGE_SLOTS.find((z) => z.part === x.name && z.step === i + 1))}</div></li>`).join("")}</ol>`).join("")),
-  sec("6", T.title, [`<h3>${esc(T.headline)}</h3>`, T.qa.map((x) => lead(x.q, x.a)).join(""), slotNote(slots("Trust"))].join("")),
+  sec("6", T.title, [`<h3>${esc(T.headline)}</h3>`, T.qa.map((x) => lead(x.q, x.a) + (x.confirm ? p(`Added on 10 Dec 2026 at Dash's approval. ${x.confirm}.`) : "")).join(""), slotNote(slots("Trust"))].join("")),
   sec("", "Discovery call form", [
     `<h3>${esc(M.title)}</h3>`, p(M.intro),
-    kv("Fields", `${M.fields.name} · ${M.fields.email} · ${M.fields.timeline} · ${M.fields.role} · ${M.fields.mustShow} ${M.fields.optional}`),
+    kv("Fields", `${M.fields.name} · ${M.fields.email} · ${M.fields.firm} ${M.fields.optional} · ${M.fields.timeline} · ${M.fields.role} · ${M.fields.mustShow} ${M.fields.optional}`),
     kv(M.fields.timeline, M.timelines.join(" · ")), kv(M.fields.role, M.roles.join(" · ")),
     kv("Button", C.CTA.submit), kv("Privacy line", M.privacy),
     kv("When fields are missing", V.formErrors.join(" ")),
@@ -106,7 +106,7 @@ const body = [
     kv("Email fallback", `${M.email.title} ${M.email.followUp} (calendar route: ${M.email.calendar}) ${M.email.missing.replace("{email}", "dash@craftarc.ai")}`),
   ].join("")),
   sec("", "Review-mode badges (hidden from visitors)", `<ul>${V.badges.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`),
-  sec("", "Footer (unchanged from the earlier site)", [
+  sec("", "Footer (Product and Legal links changed on 10 Dec 2026)", [
     kv("Brand line", V.footer.sub), kv("Tagline", V.footer.tagline), kv("Family", V.footer.family),
     kv("Social", V.footer.social.join(" · ")),
     V.footer.cols.map((c) => kv(c.head, c.links.join(" · "))).join(""),
