@@ -142,12 +142,12 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
   .how-panel[data-active="false"] { display: block; visibility: hidden; opacity: 0; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
 }
 
-/* Hero (Dash, 1 Dec 2026): on desktop the video takes the height left after the headline, the bridge line, the four
-   parts and the buttons, so the whole hero fits the first screen (about 470px of the screen, header included).
-   It never gets narrower than 560px or wider than the content. */
+/* Hero (Dash, 1 Dec 2026): on desktop the video takes the height left after the headline, the line under it and the
+   four parts, so the whole hero fits the first screen. Since issue 034 the hero has no buttons and the four parts are
+   larger cards. It never gets narrower than 560px or wider than the content. */
 @media (min-width: 1024px) {
-  .hero-video { width: min(100%, max(560px, calc((100svh - 458px) * 16 / 9))); }
-  html:not([data-hero="board"]) .hero-video { width: min(100%, max(560px, calc((100svh - 466px) * 16 / 9))); }
+  .hero-video { width: min(100%, max(560px, calc((100svh - 474px) * 16 / 9))); }
+  html:not([data-hero="board"]) .hero-video { width: min(100%, max(560px, calc((100svh - 482px) * 16 / 9))); }
 }
 
 /* Headline test (Dash, 10 Dec 2026, src/lib/heroTest.ts): the <head> script sets data-hero on <html> before the page
@@ -158,39 +158,48 @@ html:not([data-hero="board"]) [data-hero-variant="board"],
 html[data-hero="board"] [data-hero-variant="bridge"] { display: none; }
 /* The short version's size is set on the headline itself, so its line box matches the text (issue 033). */
 html:not([data-hero="board"]) .hero-h1 { font-size: 2.6rem; }
-.hero-sub-short { font-size: 18px; }
-@media (min-width: 640px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.2rem; } .hero-sub-short { font-size: 20px; } }
-@media (min-width: 1024px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.5rem; } .hero-sub-short { font-size: 19px; } }
-@media (min-width: 1280px) { html:not([data-hero="board"]) .hero-h1 { font-size: 4.25rem; } }
+/* Issue 034 (Dash, 10 Dec 2026): the line under the short headline is more prominent but still a subtitle, in the
+   ink color, with "have" and "want" in capitals and bold. */
+.hero-sub-short { font-size: 19px; font-weight: 500; color: var(--color-ink); }
+.hero-sub-short .hero-em { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+@media (min-width: 640px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.2rem; } .hero-sub-short { font-size: 22px; } }
+@media (min-width: 1024px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.5rem; } .hero-sub-short { font-size: 23px; } }
+@media (min-width: 1280px) { html:not([data-hero="board"]) .hero-h1 { font-size: 4.25rem; } .hero-sub-short { font-size: 25px; } }
 
-/* Hero cycle (redesign of 2 Dec 2026): Define, Assess, Plan and Grow as steps 1 to 4 on one line under the video.
-   Each step lights up in turn every 1.8 seconds while the line fills, so the loop reads as a repeating cycle. Light
-   agentic theme (5 Dec 2026): 30px circles, and the lit step's name turns blue. The numbers come from CSS. With
+/* Hero cycle (redesign of 2 Dec 2026): Define, Assess, Plan and Grow as steps 1 to 4 under the video. Each step
+   lights up in turn every 1.8 seconds, so the loop reads as a repeating cycle. The numbers come from CSS. With
    reduced motion nothing moves and step 1 stays lit.
-   Issue 033 (Jason's review, comments 6 and 7): the names have no background box, and the lit circle's glow no longer
-   touches its name. The line is drawn in three pieces, each from a name to the next circle (desktop only), so it
-   never runs behind the text. Each piece fills while its step is lit. */
-.hero-cycle { position: relative; }
-.hero-cycle .cy-dot { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; position: relative; z-index: 1; }
+   Issue 033 (Jason's review, comments 6 and 7): no background box behind the names, and the lit circle's glow keeps
+   clear of its name.
+   Issue 034 (Dash, 10 Dec 2026: "Increase the size of the boxes and its prominence - feel lost near the video"): each
+   part is a white card with a larger number, name, icon and line. The lit card takes a brand-blue edge, and on desktop
+   a short line joins each card to the next and fills while its step is lit. Never a different hue per part. */
+.hero-cycle .cy-card { position: relative; padding: 18px 20px 20px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #e4e9f2, 0 18px 36px -26px rgba(24, 42, 79, 0.4); }
+.hero-cycle .cy-dot { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 15px; font-weight: 700; background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; position: relative; z-index: 1; }
 .hero-cycle .cy-dot::before { content: attr(data-n); }
-.hero-cycle .cy-name { padding-left: 14px; padding-right: 12px; }
+.hero-cycle .cy-name { padding-left: 14px; padding-right: 10px; }
+.hero-cycle .cy-icon { flex: none; color: #7a879f; }
 .hero-cycle .cy-link { display: none; }
 @media (min-width: 1024px) {
-  /* The piece runs across the gap between the columns (24px, gap-x-6) and stops at the next circle. */
-  .hero-cycle .cy-link { display: block; flex: 1 1 auto; min-width: 12px; height: 2px; margin-right: -24px; border-radius: 2px; background: #dce4f3; overflow: hidden; }
+  /* The line spans the 24px gap between two cards (gap-6), level with the number circles. */
+  .hero-cycle .cy-link { display: block; position: absolute; top: 35px; right: -24px; width: 24px; height: 2px; background: #dce4f3; overflow: hidden; }
   .hero-cycle .cy-link > i { display: block; height: 100%; width: 0; background: var(--color-brand); }
 }
+.hero-cycle li:first-child { box-shadow: 0 0 0 1.5px var(--color-brand), 0 22px 40px -26px rgba(36, 93, 229, 0.55); }
 .hero-cycle li:first-child .cy-dot { background: var(--color-brand); color: #fff; box-shadow: none; }
 .hero-cycle li:first-child .cy-name { color: var(--color-brand); }
 @media (prefers-reduced-motion: no-preference) {
+  .hero-cycle li { animation: cy-card 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
   .hero-cycle li .cy-dot { animation: cy-dot 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
   .hero-cycle li .cy-name { animation: cy-name 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
+  .hero-cycle li:first-child { box-shadow: 0 0 0 1px #e4e9f2, 0 18px 36px -26px rgba(24, 42, 79, 0.4); }
   .hero-cycle li:first-child .cy-dot { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; }
   .hero-cycle li:first-child .cy-name { color: var(--color-ink); }
   .hero-cycle li:nth-child(1) .cy-link > i { animation: cy-l1 7.2s linear infinite; }
   .hero-cycle li:nth-child(2) .cy-link > i { animation: cy-l2 7.2s linear infinite; }
   .hero-cycle li:nth-child(3) .cy-link > i { animation: cy-l3 7.2s linear infinite; }
 }
+@keyframes cy-card { 0%, 24% { box-shadow: 0 0 0 1.5px var(--color-brand), 0 22px 40px -26px rgba(36, 93, 229, 0.55); } 25%, 100% { box-shadow: 0 0 0 1px #e4e9f2, 0 18px 36px -26px rgba(24, 42, 79, 0.4); } }
 @keyframes cy-dot { 0%, 24% { background: var(--color-brand); color: #fff; box-shadow: 0 0 0 5px rgba(36, 93, 229, 0.16); transform: scale(1.06); } 25%, 100% { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; transform: none; } }
 @keyframes cy-name { 0%, 24% { color: var(--color-brand); } 25%, 100% { color: var(--color-ink); } }
 @keyframes cy-l1 { 0% { width: 0; } 25%, 100% { width: 100%; } }

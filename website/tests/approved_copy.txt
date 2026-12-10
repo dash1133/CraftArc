@@ -47,6 +47,8 @@ label: Plan
 Close the gap between the bench you need and the bench you have.
 label: Grow
 Prepare leaders for their next role, and spot who's off track.
+# Since issue 034 (Dash, 10 Dec 2026: "remove the book discovery and watch 60s button") this is only the label of the
+# hero film's play button, not a button of its own.
 label: Watch the 60s Story
 
 ## 2. Why now
@@ -249,7 +251,7 @@ Will people know AI is involved? Always, and not just as a label. Every communic
 
 ## Dash's own wording after the final copy (29 Nov 2026), not in the PDF
 # The call to action. Dash settled the final copy's open item ("Book a Briefing" or "Request a demo"):
-# "Request Discovery Call", in the navbar and the hero.
+# "Request Discovery Call", in the navbar (and in the hero until issue 034, 10 Dec 2026).
 dash: Request Discovery Call
 # The discovery call form's questions and options, as Dash wrote them (the ranges keep his en dash).
 dash: Need a solution by?
@@ -274,3 +276,5 @@ dash: The agent carries the standard, the relevant policies, and the certified l
 # the first of the two hero versions, and the final copy's headline and bridge line above are the second.
 dash: Bridge your leadership gap
 dash: Develop leaders you have into the leaders you want
+# Dash, 10 Dec 2026 (issue 034): "Develop leaders you HAVE into the leaders you WANT - make it more prominent - still a
+# subtitle". The words stay as above. The page sets "have" and "want" in capitals and bold.

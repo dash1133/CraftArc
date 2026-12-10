@@ -18,7 +18,9 @@
 export type PartName = "Define" | "Assess" | "Plan" | "Grow";
 
 /** Calls to action. Dash, 29 Nov 2026, settling the final copy's open item on button wording: "Request Discovery
- *  Call" replaces "Book a Briefing" in the navbar and the hero. Both open the discovery call form. */
+ *  Call" replaces "Book a Briefing". It opens the discovery call form. Since issue 034 (Dash, 10 Dec 2026: "remove the
+ *  book discovery and watch 60s button") it is in the navbar only, and "Watch the 60s Story" is only the label of the
+ *  hero film's play button. */
 export const CTA = {
   primary: "Request Discovery Call",
   watch: "Watch the 60s Story",
@@ -40,7 +42,9 @@ export const NAV = [
  *  Dash's own wording of 10 Dec 2026 ("Lets change it to - Bridge your leadership gap second line - Develop leaders
  *  you have into the leaders you want"), kept exactly as he wrote it. It is listed first, so it is the version shown
  *  without JavaScript, in search results and in link previews. "board" is the final copy's headline and bridge line.
- *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). */
+ *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). `emphasis` are the words of
+ *  the line under it that the page sets in capitals and bold: Dash, 10 Dec 2026, wrote "Develop leaders you HAVE into
+ *  the leaders you WANT - make it more prominent - still a subtitle" (issue 034). The words are unchanged. */
 export const HERO = {
   security: "SOC 2 Type 2",
   variants: [
@@ -49,12 +53,14 @@ export const HERO = {
       headline: "Bridge your leadership gap",
       highlight: "leadership gap",
       bridge: "Develop leaders you have into the leaders you want",
+      emphasis: ["have", "want"],
     },
     {
       id: "board",
       headline: "Can you show your board today how deep your bench really is?",
       highlight: "how deep your bench",
       bridge: "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:",
+      emphasis: [],
     },
   ],
 } as const;

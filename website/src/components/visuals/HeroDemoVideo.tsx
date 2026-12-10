@@ -57,12 +57,6 @@ export default function HeroDemoVideo({ src, poster, captionsSrc, videoPoster, l
     return () => io.disconnect();
   }, [autoplay, open]);
 
-  useEffect(() => {
-    const onWatch = () => setOpen(true);
-    window.addEventListener("craftarc:watch", onWatch);
-    return () => window.removeEventListener("craftarc:watch", onWatch);
-  }, []);
-
   return (
     <div id="video" data-anchor className="relative">
       <div className="relative rounded-[22px] bg-white p-2 shadow-[0_40px_80px_-36px_rgba(24,42,79,0.45)] ring-1 ring-[#dce4f3] sm:p-2.5">

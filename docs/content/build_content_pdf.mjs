@@ -77,10 +77,10 @@ const body = [
   sec("1", "Hero", [
     kv("Security label", `${H.security} (approved by Dash on 10 Dec 2026, in place of the final copy's "SOC 2 · ISO 27001")`),
     // The headline test (issue 031): both versions, in the order the page lists them.
-    H.variants.map((v, i) => `<p class="kv"><span>Headline test, version ${i + 1} (${esc(v.id)})${i === 0 ? ", shown first" : ""}</span></p><h3 class="big">${esc(v.headline)}</h3>${p(v.bridge)}`).join(""),
+    H.variants.map((v, i) => `<p class="kv"><span>Headline test, version ${i + 1} (${esc(v.id)})${i === 0 ? ", shown first" : ""}</span></p><h3 class="big">${esc(v.headline)}</h3>${p(v.bridge)}${v.emphasis.length ? `<p class="sub">Shown with ${v.emphasis.map((w) => `"${esc(w)}"`).join(" and ")} in capitals and bold (issue 034).</p>` : ""}`).join(""),
     slotNote(slots("Hero")),
     `<ul>${C.PARTS.map((x) => `<li><strong>${esc(x.name)}:</strong> ${esc(x.line)}</li>`).join("")}</ul>`,
-    kv("Buttons", `${C.CTA.primary} · ${C.CTA.watch}`),
+    kv("Buttons", `None since issue 034 (Dash, 10 Dec 2026). ${C.CTA.primary} is in the header, and "${C.CTA.watch}" is the label of the film's play button.`),
   ].join("")),
   sec("2", W.title, W.items.map((x) => lead(x.lead, x.body)).join("")),
   sec("3", D.title, `<p class="sub">One pain and its solution per slide, in one card. The slides move on every 6 seconds while the card is in view (Pause, hover and reduced motion stop them). Each outcome sits fixed above its slides, numbered 1 to 4, with a pair count (1/3, 2/3, 3/3), and shows without its final period.</p>` +

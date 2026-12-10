@@ -113,6 +113,9 @@ const HEADLINE = "Can you show your board today how deep your bench really is?";
 const BOARD_LINE = "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:";
 // The hero headline test (Dash, 10 Dec 2026): his new headline and line, then the final copy's.
 const HERO_VERSIONS = { bridge: ["Bridge your leadership gap", "Develop leaders you have into the leaders you want"], board: [HEADLINE, BOARD_LINE] };
+// How each version's line reads on screen: since issue 034 (Dash, 10 Dec 2026) "have" and "want" show in capitals.
+// The words in the page are unchanged (the hero test checks them).
+const HERO_SHOWN = { bridge: "Develop leaders you HAVE into the leaders you WANT", board: BOARD_LINE };
 const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Book a Briefing")
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
 const ROLES = ["Research", "Recommend", "Decide"];
@@ -168,30 +171,29 @@ await test("navbar: sticky, the five section names as links that land, and Reque
     await page.waitForFunction((h) => { const r = document.querySelector(h).getBoundingClientRect(); return Math.abs(r.top - 80) < 40; }, href, { timeout: 4000 });
   }
   eq((await page.textContent('header [data-cta="header"]')).trim(), CTA_PRIMARY, "header CTA wording (Dash, 29 Nov 2026)");
-  // Issue 033 (Jason's review, comments 1 and 4): Dash's CraftArc logo, and the header button in the hero's blue.
+  // Issue 033 (Jason's review, comments 1 and 4): Dash's CraftArc logo, and the header button in the brand blue.
   const look = await page.evaluate(() => {
     const img = document.querySelector('header a[href="#top"] img');
     return { logo: img.getAttribute("src"), loaded: img.complete && img.naturalWidth > 0,
-      header: getComputedStyle(document.querySelector('header [data-cta="header"]')).backgroundColor,
-      hero: getComputedStyle(document.querySelector('#top [data-cta="hero"]')).backgroundColor };
+      header: getComputedStyle(document.querySelector('header [data-cta="header"]')).backgroundColor };
   });
   eq(look.logo, "/brand/craftarc-logo.webp", "the CraftArc logo Dash sent, as on the app screens");
   assert(look.loaded, "the logo loads");
-  eq(look.header, look.hero, "the header button and the hero button share one color");
+  eq(look.header, "rgb(36, 93, 229)", "the header button in the brand blue");
   await openForm(page);
   await ctx.close();
 });
 
-await test("hero: security label, headline, bridge line, the four parts, and both buttons in the final wording", async () => {
+await test("hero: security label, headline, bridge line and the four parts in the final wording, no buttons (issue 034)", async () => {
   const { ctx, page } = await openPage();
   const labels = await page.locator("#top p").first();
   // Dash, 10 Dec 2026 (reader review, point 1): only SOC 2 Type 2 is confirmed, so ISO 27001 is gone.
   eq((await labels.innerText()).replace(/\s+/g, " ").trim(), "SOC 2 Type 2", "the security label Dash approved");
   eq(await page.locator("#top p").first().locator("[data-placeholder]").count(), 0, "nothing left to confirm in the label");
-  for (const [v, [h, line]] of Object.entries(HERO_VERSIONS)) {
+  for (const [v, [h]] of Object.entries(HERO_VERSIONS)) {
     await page.goto(`${BASE}/?hero=${v}`, { waitUntil: "load" });
     const top = await visibleText(page, "#top");
-    assert(top.includes(h) && top.includes(line), `the ${v} version's headline and line, verbatim`);
+    assert(top.includes(h) && top.includes(HERO_SHOWN[v]), `the ${v} version's headline and line, verbatim`);
   }
   const parts = await page.$$eval("#top ul > li", (els) => els.map((li) => [...li.querySelectorAll("p")].map((p) => p.textContent.trim())));
   eq(parts.map((p) => p[0]).join(" "), "Define Assess Plan Grow", "the four parts in hero order");
@@ -204,21 +206,46 @@ await test("hero: security label, headline, bridge line, the four parts, and bot
   }));
   assert(cyc.every((c) => c.bg === "rgba(0, 0, 0, 0)"), `no background behind the part names (${cyc.map((c) => c.bg).join(", ")})`);
   assert(cyc.every((c) => c.gap >= 12), `each name starts at least 12px after its circle (${cyc.map((c) => Math.round(c.gap)).join(", ")})`);
-  eq((await page.textContent('#top [data-cta="hero"]')).trim(), CTA_PRIMARY, "primary button (Dash, 29 Nov 2026)");
-  eq((await page.textContent('#top [data-cta="watch"]')).trim(), "Watch the 60s Story", "secondary button");
-  await page.click('#top [data-cta="hero"]');
-  await page.waitForSelector("#briefing[open]");
+  // Issue 034 (Dash, 10 Dec 2026): "remove the book discovery and watch 60s button". The header keeps Request
+  // Discovery Call, and the film's own Play with sound opens it with sound.
+  eq(await page.locator('#top [data-cta="hero"], #top [data-cta="watch"]').count(), 0, "no buttons under the four parts");
+  eq(await page.$$eval("#top button", (els) => els.filter((b) => !b.closest("#story") && b.dataset.cta !== "watch-pill").length), 0, "the hero's only button is the film's own (the lightbox aside)");
+  eq((await page.textContent('header [data-cta="header"]')).trim(), CTA_PRIMARY, "Request Discovery Call stays in the header");
+  // Issue 034: "Develop leaders you HAVE into the leaders you WANT - make it more prominent - still a subtitle". The
+  // words are unchanged, "have" and "want" show in capitals and bold, and the line stays well under the headline.
+  await page.goto(`${BASE}/?hero=bridge`, { waitUntil: "load" });
+  const sub = await page.evaluate(() => {
+    const line = document.querySelector('#top h1 + p [data-hero-variant="bridge"]');
+    const em = [...line.querySelectorAll("strong")];
+    return { text: line.textContent, em: em.map((e) => [e.textContent, getComputedStyle(e).textTransform, getComputedStyle(e).fontWeight].join(" ")),
+      size: parseFloat(getComputedStyle(line).fontSize), h1: parseFloat(getComputedStyle(document.querySelector("#top h1")).fontSize), color: getComputedStyle(line).color };
+  });
+  eq(sub.text, HERO_VERSIONS.bridge[1], "the line's words are unchanged");
+  eq(sub.em.join(" | "), "have uppercase 700 | want uppercase 700", "have and want in capitals and bold");
+  assert(sub.size >= 22 && sub.size <= sub.h1 * 0.45, `more prominent, still a subtitle (${sub.size}px under a ${sub.h1}px headline)`);
+  eq(sub.color, "rgb(24, 42, 79)", "in the ink color");
+  // Issue 034: "Increase the size of the boxes and its prominence - feel lost near the video". Each part is a white
+  // card, one size per row, with its number, name, icon and line, and the parts are never told apart by hue.
+  const cards = await page.$$eval("#top ul > li", (els) => els.map((li) => {
+    const r = li.getBoundingClientRect(); const cs = getComputedStyle(li);
+    return { h: Math.round(r.height), w: Math.round(r.width), bg: cs.backgroundColor, radius: parseFloat(cs.borderTopLeftRadius),
+      icon: !!li.querySelector("svg.cy-icon"), name: parseFloat(getComputedStyle(li.querySelector(".cy-name")).fontSize),
+      line: parseFloat(getComputedStyle(li.querySelector("p + p")).fontSize) };
+  }));
+  assert(cards.every((c) => c.bg === "rgb(255, 255, 255)" && c.radius >= 14 && c.icon), `white cards with rounded corners and an icon (${JSON.stringify(cards[0])})`);
+  assert(cards.every((c) => c.name >= 20 && c.line >= 15), `names of 20px or more, lines of 15px or more (${cards.map((c) => `${c.name}/${c.line}`).join(", ")})`);
+  assert(new Set(cards.map((c) => c.h)).size === 1 && cards.every((c) => c.h >= 120), `one card height, 120px or more (${cards.map((c) => c.h).join(", ")})`);
   await ctx.close();
 });
 
-await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, the four parts, then the buttons, and on desktop all of it in the first screen (Dash, 1 Dec), for both headline versions", async () => {
+await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, then the four parts, and on desktop all of it in the first screen (Dash, 1 Dec), for both headline versions", async () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }, { width: 390, height: 844 }]) for (const v of Object.keys(HERO_VERSIONS)) {
     const { ctx, page } = await openPage({ viewport, query: `?hero=${v}` });
     const h = await page.evaluate(() => {
       const top = document.getElementById("top");
       const els = {
         labels: top.querySelector("p"), h1: top.querySelector("h1"), bridge: top.querySelector("h1 + p"),
-        video: document.getElementById("video"), parts: top.querySelector('ul[aria-label="The four parts"]'), buttons: top.querySelector('[data-cta="hero"]'),
+        video: document.getElementById("video"), parts: top.querySelector('ul[aria-label="The four parts"]'),
       };
       const names = Object.keys(els);
       const domOrder = names.every((k, i) => i === 0 || (els[names[i - 1]].compareDocumentPosition(els[k]) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -231,21 +258,21 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
         domOrder, video: top.contains(els.video),
         y: names.map((k) => [k, Math.round(r[k].top), Math.round(r[k].bottom)]),
         frameW: frame.width, contentW: content.width - 2 * pad, h1Top: r.h1.top, bridgeBottom: r.bridge.bottom, videoTop: r.video.top,
-        buttonsBottom: Math.max(...[...top.querySelectorAll('[data-cta="hero"], [data-cta="watch"]')].map((e) => e.getBoundingClientRect().bottom)),
+        partsBottom: r.parts.bottom,
         h1Lines: Math.round(r.h1.height / parseFloat(getComputedStyle(els.h1).lineHeight)),
       };
     });
     const at = `at ${viewport.width}px (${v})`;
     assert(h.video, `the video slot sits inside the hero ${at}`);
-    assert(h.domOrder, `DOM order labels, h1, bridge, video, parts, buttons ${at}`);
+    assert(h.domOrder, `DOM order labels, h1, bridge, video, parts ${at}`);
     for (let i = 1; i < h.y.length; i++) {
       assert(h.y[i][1] >= h.y[i - 1][2] - 1, `${h.y[i][0]} sits under ${h.y[i - 1][0]} ${at} (${JSON.stringify(h.y)})`);
     }
     if (viewport.width < 1024) {
       assert(h.frameW >= h.contentW * 0.97, `on a phone the video is close to the content width ${at} (${Math.round(h.frameW)} of ${Math.round(h.contentW)}px)`);
     } else {
-      // Dash, 1 Dec 2026: "we need to see the video and the four boxes below that and the two buttons".
-      assert(h.h1Top > 64 && h.buttonsBottom <= viewport.height, `the whole hero, buttons included, in the first screen ${at} x ${viewport.height} (buttons end at ${Math.round(h.buttonsBottom)}px)`);
+      // Dash, 1 Dec 2026: "we need to see the video and the four boxes below that". The buttons went in issue 034.
+      assert(h.h1Top > 64 && h.partsBottom <= viewport.height - 8, `the whole hero, the four parts included, in the first screen ${at} x ${viewport.height} (the parts end at ${Math.round(h.partsBottom)}px)`);
       assert(h.frameW >= 560, `the video stays at least 560px wide ${at} (${Math.round(h.frameW)}px)`);
       eq(h.h1Lines, 1, `the headline on one line ${at}`);
       if (viewport.width === 1440) await page.screenshot({ path: path.join(SHOTS, `hero-first-screen-${v}.png`) });
@@ -254,7 +281,7 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
   }
 });
 
-await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by itself, muted, on a loop, with captions and the sample badge; Play with sound and Watch the 60s Story open the lightbox with sound; reduced motion keeps the still poster and its play button", async () => {
+await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by itself, muted, on a loop, with captions and the sample badge; Play with sound and the film itself open the lightbox with sound; reduced motion keeps the still poster and its play button", async () => {
   const { ctx, page, errors } = await openPage();
   const slot = page.locator('#video [data-slot="hero-video"]').first();
   const box = await slot.boundingBox();
@@ -276,7 +303,7 @@ await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by i
   const pill = page.locator('[data-cta="watch-pill"]');
   assert(await pill.isVisible(), "Play with sound is visible");
   eq((await pill.textContent()).trim(), "Play with sound", "its label");
-  await page.click('#top [data-cta="watch"]');
+  await page.click("#video [data-hero-film] video");
   await page.waitForSelector("#story[open]");
   const story = page.locator("#story [data-story-video]");
   await story.waitFor();
@@ -1187,7 +1214,7 @@ await test("step films on a phone (issue 031): the film fits the width, the soun
 // ---------------------------------------------------------------- discovery call form (Dash, 29 Nov 2026)
 await test("discovery call form: an accessible dialog that welcomes the visitor, focus on the name, Dash's questions as radio groups, Escape closes and returns focus", async () => {
   const { ctx, page } = await openPage();
-  await page.focus('#top [data-cta="hero"]');
+  await page.focus('header [data-cta="header"]');
   await page.keyboard.press("Enter");
   await page.waitForSelector("#briefing[open]");
   eq(await page.getAttribute("#briefing", "aria-modal"), "true", "aria-modal");
@@ -1217,12 +1244,12 @@ await test("discovery call form: an accessible dialog that welcomes the visitor,
   await ctx.close();
   // Escape closes and returns focus to the opener (a fresh page, so focus starts on the button).
   const again = await openPage();
-  await again.page.focus('#top [data-cta="hero"]');
+  await again.page.focus('header [data-cta="header"]');
   await again.page.keyboard.press("Enter");
   await again.page.waitForSelector("#briefing[open]");
   await again.page.keyboard.press("Escape");
   await again.page.waitForFunction(() => !document.getElementById("briefing").open);
-  eq(await again.page.evaluate(() => document.activeElement.getAttribute("data-cta")), "hero", "focus returns to the button that opened it");
+  eq(await again.page.evaluate(() => document.activeElement.getAttribute("data-cta")), "header", "focus returns to the button that opened it");
   await again.ctx.close();
 });
 
@@ -1322,7 +1349,8 @@ await test("hero headline test (Dash, 10 Dec 2026): ?hero shows a version, a new
     const { ctx, page, errors } = await openPage({ query: `?hero=${v}` });
     eq(await page.evaluate(() => document.documentElement.dataset.hero), v, `?hero=${v} picks that version`);
     eq((await page.locator("h1").innerText()).trim(), h, `the ${v} headline, and only it`);
-    eq((await page.locator("#top h1 + p").innerText()).trim(), line, `the ${v} line, and only it`);
+    eq((await page.locator("#top h1 + p").innerText()).trim(), HERO_SHOWN[v], `the ${v} line, and only it`);
+    eq((await page.locator(`#top h1 + p [data-hero-variant="${v}"]`).textContent()).trim(), line, `the ${v} line's words, unchanged`);
     eq(await page.evaluate(() => (window.dataLayer || []).filter((e) => e.event === "hero_view").map((e) => e.hero_variant).join()), v, "one hero_view with the version, for an analytics tool");
     await page.goto(`${BASE}/`, { waitUntil: "load" });
     eq(await page.evaluate(() => document.documentElement.dataset.hero), v, "the version is kept on the next visit");

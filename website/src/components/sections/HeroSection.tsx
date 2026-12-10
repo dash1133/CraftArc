@@ -1,16 +1,23 @@
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import { CTA, HERO, PARTS } from "@/content/copy";
+import { ShieldCheck } from "lucide-react";
+import { HERO, PARTS } from "@/content/copy";
 import { getSlot } from "@/content/imageSlots";
-import { BriefingButton } from "../BriefingModal";
 import HeroDemoVideo from "../visuals/HeroDemoVideo";
 import HeroTestBeacon from "../visuals/HeroTestBeacon";
-import WatchButton from "./WatchButton";
+import { PART_ICON } from "../visuals/ui";
 
 /** Sets one phrase of the headline in the brand blue (redesign of 2 Dec 2026). The words are unchanged. */
 function highlight(text: string, phrase: string) {
   const i = text.indexOf(phrase);
   if (i < 0) return text;
   return <>{text.slice(0, i)}<span className="text-brand">{phrase}</span>{text.slice(i + phrase.length)}</>;
+}
+
+/** Sets the given words of the line under the headline in capitals and bold (issue 034, Dash, 10 Dec 2026: "Develop
+ *  leaders you HAVE into the leaders you WANT"). The words themselves are unchanged. */
+function emphasize(text: string, words: readonly string[]) {
+  if (!words.length) return text;
+  return text.split(new RegExp(`\\b(${words.join("|")})\\b`)).map((part, i) =>
+    words.includes(part) ? <strong key={i} className="hero-em">{part}</strong> : part);
 }
 
 /** 1. Hero, top to bottom (Dash, 29 Nov 2026: "The video is central to the page", just below the bridge line): the
@@ -27,8 +34,13 @@ function highlight(text: string, phrase: string) {
  *  paints, and globals.css hides the other. The short "bridge" version is set larger. Review mode names the version.
  *  Issue 033 (Jason's review, comment 2, after the light agentic theme design): the short version is set larger again,
  *  closer to the design's headline, with the design's tighter letter spacing. It still fits one line on desktop.
- *  Until the 60-second film is ready, "Watch the 60s Story" plays the Assess step 1 film, which runs 60 seconds and
- *  whose still is already the poster (issue 031, from the reader review of 10 Dec 2026). */
+ *  Until the 60-second film is ready, the hero plays the Assess step 1 film, which runs 60 seconds and whose still is
+ *  already the poster (issue 031, from the reader review of 10 Dec 2026).
+ *  Issue 034 (Dash, 10 Dec 2026): no buttons in the hero ("remove the book discovery and watch 60s button"). Request
+ *  Discovery Call stays in the header, and the film's own "Play with sound" opens it with sound. The line under the
+ *  short headline is more prominent ("still a subtitle"), with "have" and "want" in capitals. The four parts are
+ *  larger white cards ("Increase the size of the boxes and its prominence - feel lost near the video"), each with its
+ *  number, name, icon and line. They still light up in turn, told apart by name and icon, never by hue. */
 export default function HeroSection() {
   const storySlot = getSlot("how-assess-1");
   const story = storySlot.film;
@@ -49,7 +61,7 @@ export default function HeroSection() {
           </h1>
           <p className="mx-auto mt-5 max-w-[880px] text-[16.5px] leading-relaxed text-ink-2 sm:text-[17px] lg:mt-3 lg:text-[16px] lg:leading-normal">
             {HERO.variants.map((v) => (
-              <span key={v.id} data-hero-variant={v.id} className={v.id === "bridge" ? "hero-sub-short" : undefined}>{v.bridge}</span>
+              <span key={v.id} data-hero-variant={v.id} className={v.id === "bridge" ? "hero-sub-short" : undefined}>{emphasize(v.bridge, v.emphasis)}</span>
             ))}
           </p>
           {HERO.variants.map((v) => (
@@ -62,22 +74,21 @@ export default function HeroSection() {
           <HeroDemoVideo src={story?.src} captionsSrc={story?.captions} videoPoster={story?.poster} label={storySlot.alt} interim />
         </div>
 
-        <ul className="hero-cycle mx-auto mt-10 grid max-w-[1136px] grid-cols-1 gap-x-6 gap-y-5 sm:mt-12 sm:grid-cols-2 lg:mt-5 lg:grid-cols-4" aria-label="The four parts">
-          {PARTS.map((p, i) => (
-            <li key={p.name} className="text-left" style={{ "--i": i } as React.CSSProperties}>
-              <p className="flex items-center text-[17px] font-bold text-ink lg:text-[16px]">
-                <span className="cy-dot" data-n={i + 1} aria-hidden="true" /><span className="cy-name font-display font-bold">{p.name}</span>
+        <ul className="hero-cycle mx-auto mt-10 grid max-w-[1136px] grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4 lg:gap-6" aria-label="The four parts">
+          {PARTS.map((p, i) => {
+            const Icon = PART_ICON[p.name];
+            return (
+              <li key={p.name} className="cy-card text-left" style={{ "--i": i } as React.CSSProperties}>
+                <p className="flex items-center text-[20px] font-bold text-ink lg:text-[21px]">
+                  <span className="cy-dot" data-n={i + 1} aria-hidden="true" /><span className="cy-name font-display font-bold">{p.name}</span>
+                  <Icon size={22} strokeWidth={1.75} className="cy-icon ml-auto" aria-hidden="true" />
+                </p>
+                <p className="mt-2.5 text-[15.5px] leading-snug text-[#3f4b63] lg:text-[15px]">{p.line}</p>
                 {i < PARTS.length - 1 && <span className="cy-link" aria-hidden="true"><i /></span>}
-              </p>
-              <p className="mt-1.5 pr-3 text-[15px] leading-snug text-[#55617a] lg:mt-1 lg:text-[13.5px]">{p.line}</p>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
-
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row lg:mt-5">
-          <BriefingButton from="hero" variant="brand" className="h-[52px] w-full gap-2.5 px-7 text-[16px] shadow-[0_12px_28px_-12px_rgba(36,93,229,0.7)] sm:w-auto">{CTA.primary}<ArrowRight size={17} strokeWidth={2} aria-hidden="true" /></BriefingButton>
-          <WatchButton>{CTA.watch}</WatchButton>
-        </div>
       </div>
     </section>
   );
