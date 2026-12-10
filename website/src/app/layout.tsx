@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { META } from "@/content/copy";
+import { HERO_TEST_SCRIPT } from "@/lib/heroTest";
 import "./globals.css";
 import "@/components/kit/kit.css";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-US" className={`${inter.variable} ${display.variable}`}>
+    <html lang="en-US" className={`${inter.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         {/* Review mode: ?review shows the placeholder badges that visitors never see. */}
         <script
@@ -28,6 +29,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: 'if (/[?&]review(=|&|$)/.test(location.search)) document.documentElement.classList.add("review");',
           }}
         />
+        {/* Headline test (src/lib/heroTest.ts): picks this visitor's version before the page paints. */}
+        <script dangerouslySetInnerHTML={{ __html: HERO_TEST_SCRIPT }} />
       </head>
       <body>
         {/* Where leads go: edit public/config.js (no rebuild needed). */}

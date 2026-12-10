@@ -76,7 +76,9 @@ const body = [
   ].join("")),
   sec("1", "Hero", [
     kv("Security labels", H.security.join(" · ")),
-    `<h3 class="big">${esc(H.headline)}</h3>`, p(H.bridge), slotNote(slots("Hero")),
+    // The headline test (issue 031): both versions, in the order the page lists them.
+    H.variants.map((v, i) => `<p class="kv"><span>Headline test, version ${i + 1} (${esc(v.id)})${i === 0 ? ", shown first" : ""}</span></p><h3 class="big">${esc(v.headline)}</h3>${p(v.bridge)}`).join(""),
+    slotNote(slots("Hero")),
     `<ul>${C.PARTS.map((x) => `<li><strong>${esc(x.name)}:</strong> ${esc(x.line)}</li>`).join("")}</ul>`,
     kv("Buttons", `${C.CTA.primary} · ${C.CTA.watch}`),
   ].join("")),

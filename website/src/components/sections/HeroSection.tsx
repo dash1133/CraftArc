@@ -1,7 +1,9 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { CTA, HERO, PARTS } from "@/content/copy";
+import { getSlot } from "@/content/imageSlots";
 import { BriefingButton } from "../BriefingModal";
 import HeroDemoVideo from "../visuals/HeroDemoVideo";
+import HeroTestBeacon from "../visuals/HeroTestBeacon";
 import WatchButton from "./WatchButton";
 
 /** Sets one phrase of the headline in the brand blue (redesign of 2 Dec 2026). The words are unchanged. */
@@ -19,9 +21,15 @@ function highlight(text: string, phrase: string) {
  *  design's look (the bold part names light up in turn, larger buttons). Its two-line headline is not used: Dash, 5 Dec
  *  2026, kept the rule that the whole hero fits the first screen with the headline on one line. The redesign's two-column hero is not used, because it
  *  would move the video beside the text instead of under the bridge line. On desktop the headline stays on one line
- *  (Dash, 1 Dec 2026), so its size is set to fit the content width. */
+ *  (Dash, 1 Dec 2026), so its size is set to fit the content width.
+ *  Headline test (Dash, 10 Dec 2026): the headline and the line under it hold both versions in HERO.variants, each in
+ *  a span marked data-hero-variant. The script in <head> (src/lib/heroTest.ts) picks one per visitor before the page
+ *  paints, and globals.css hides the other. The short "bridge" version is set larger. Review mode names the version.
+ *  Until the 60-second film is ready, "Watch the 60s Story" plays the Assess step 1 film, which runs 60 seconds and
+ *  whose still is already the poster (issue 031, from the reader review of 10 Dec 2026). */
 export default function HeroSection() {
   const [soc2, iso] = HERO.security;
+  const story = getSlot("how-assess-1").film;
   return (
     <section id="top" className="relative border-b border-slate-200 bg-canvas">
       <div className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000,transparent_85%)]" aria-hidden="true" />
@@ -34,12 +42,24 @@ export default function HeroSection() {
             <span data-placeholder="">{iso}</span>
             <span className="ph-badge">Confirm ISO 27001</span>
           </p>
-          <h1 className="mt-5 font-display text-[2.2rem] leading-[1.08] text-ink sm:text-[2.9rem] lg:mt-3 lg:whitespace-nowrap lg:text-[2rem] xl:text-[2.375rem]">{highlight(HERO.headline, "how deep your bench")}</h1>
-          <p className="mx-auto mt-5 max-w-[880px] text-[16.5px] leading-relaxed text-ink-2 sm:text-[17px] lg:mt-3 lg:text-[16px] lg:leading-normal">{HERO.bridge}</p>
+          <h1 className="mt-5 font-display text-[2.2rem] leading-[1.08] text-ink sm:text-[2.9rem] lg:mt-3 lg:whitespace-nowrap lg:text-[2rem] xl:text-[2.375rem]">
+            {HERO.variants.map((v) => (
+              <span key={v.id} data-hero-variant={v.id} className={v.id === "bridge" ? "hero-lead-short" : undefined}>{highlight(v.headline, v.highlight)}</span>
+            ))}
+          </h1>
+          <p className="mx-auto mt-5 max-w-[880px] text-[16.5px] leading-relaxed text-ink-2 sm:text-[17px] lg:mt-3 lg:text-[16px] lg:leading-normal">
+            {HERO.variants.map((v) => (
+              <span key={v.id} data-hero-variant={v.id} className={v.id === "bridge" ? "hero-sub-short" : undefined}>{v.bridge}</span>
+            ))}
+          </p>
+          {HERO.variants.map((v) => (
+            <span key={v.id} data-hero-variant={v.id} className="ph-badge mt-2">{`Headline test: the ${v.id === "bridge" ? "Bridge" : "Board"} version (add ?hero=${v.id === "bridge" ? "board" : "bridge"} for the other)`}</span>
+          ))}
+          <HeroTestBeacon />
         </div>
 
         <div className="hero-video mx-auto mt-8 max-w-[1136px] sm:mt-10 lg:mt-5" data-hero-video>
-          <HeroDemoVideo />
+          <HeroDemoVideo src={story?.src} captionsSrc={story?.captions} videoPoster={story?.poster} interim />
         </div>
 
         <ul className="hero-cycle mx-auto mt-10 grid max-w-[1136px] grid-cols-1 gap-x-6 gap-y-5 sm:mt-12 sm:grid-cols-2 lg:mt-5 lg:grid-cols-4" aria-label="The four parts">

@@ -109,6 +109,9 @@ const PAIRS = { "professional-services": [1, 3, 2, 1], "global-teams": [1, 4, 3,
 const STEPS = { Define: 6, Assess: 7, Plan: 4, Grow: 4 };
 const HERO_LINES = ["Set one clear standard for what great looks like at every level.", "Know each leader's strengths and gaps, based on evidence, not opinion.", "Close the gap between the bench you need and the bench you have.", "Prepare leaders for their next role, and spot who's off track."];
 const HEADLINE = "Can you show your board today how deep your bench really is?";
+const BOARD_LINE = "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:";
+// The hero headline test (Dash, 10 Dec 2026): his new headline and line, then the final copy's.
+const HERO_VERSIONS = { bridge: ["Bridge your leadership gap", "Develop leaders you have into the leaders you want"], board: [HEADLINE, BOARD_LINE] };
 const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Book a Briefing")
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
 const ROLES = ["Research", "Recommend", "Decide"];
@@ -125,11 +128,13 @@ const fromApproved = (text) => APPROVED.includes(text) || text.split(/(?<=[.!?])
 const visibleText = (page, sel) => page.locator(sel).first().evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
 
 // ---------------------------------------------------------------- page
-await test("page loads with no console errors, one h1 and the final copy's headline", async () => {
+await test("page loads with no console errors, one h1 showing one of the two approved headlines", async () => {
   const { ctx, page, errors } = await openPage();
   eq(await page.locator("h1").count(), 1, "h1 count");
-  eq((await page.textContent("h1")).trim(), HEADLINE, "h1 text");
-  assert(APPROVED.includes(HEADLINE), "headline is in the approved copy");
+  const h1 = (await page.locator("h1").innerText()).trim();
+  assert(Object.values(HERO_VERSIONS).some(([h]) => h === h1), `h1 shows one version: ${h1}`);
+  for (const [h, line] of Object.values(HERO_VERSIONS)) assert(APPROVED.includes(h) && APPROVED.includes(line), `"${h}" and its line are in the approved copy`);
+  eq(await page.title(), "CraftArc | Bridge your leadership gap", "the tab title uses the version shown first");
   assert((await page.title()).includes("CraftArc"), "title mentions CraftArc");
   const desc = await page.getAttribute('meta[name="description"]', "content");
   assert(desc && desc.length > 60 && desc.length < 170, `meta description length ${desc && desc.length}`);
@@ -170,8 +175,11 @@ await test("hero: security labels, headline, bridge line, the four parts, and bo
   const labels = await page.locator("#top p").first();
   eq((await labels.innerText()).replace(/\s+/g, " ").trim(), "SOC 2 · ISO 27001", "security labels as written");
   eq((await page.locator("#top [data-placeholder]").first().textContent()).trim(), "ISO 27001", "ISO 27001 is marked until Dash confirms it");
-  const bridge = "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:";
-  assert((await visibleText(page, "#top")).includes(bridge), "bridge line, verbatim");
+  for (const [v, [h, line]] of Object.entries(HERO_VERSIONS)) {
+    await page.goto(`${BASE}/?hero=${v}`, { waitUntil: "load" });
+    const top = await visibleText(page, "#top");
+    assert(top.includes(h) && top.includes(line), `the ${v} version's headline and line, verbatim`);
+  }
   const parts = await page.$$eval("#top ul > li", (els) => els.map((li) => [...li.querySelectorAll("p")].map((p) => p.textContent.trim())));
   eq(parts.map((p) => p[0]).join(" "), "Define Assess Plan Grow", "the four parts in hero order");
   eq(parts[1][1], "Know each leader's strengths and gaps, based on evidence, not opinion.", "Assess hero line");
@@ -182,9 +190,9 @@ await test("hero: security labels, headline, bridge line, the four parts, and bo
   await ctx.close();
 });
 
-await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, the four parts, then the buttons, and on desktop all of it in the first screen (Dash, 1 Dec)", async () => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }, { width: 390, height: 844 }]) {
-    const { ctx, page } = await openPage({ viewport });
+await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, the four parts, then the buttons, and on desktop all of it in the first screen (Dash, 1 Dec), for both headline versions", async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }, { width: 390, height: 844 }]) for (const v of Object.keys(HERO_VERSIONS)) {
+    const { ctx, page } = await openPage({ viewport, query: `?hero=${v}` });
     const h = await page.evaluate(() => {
       const top = document.getElementById("top");
       const els = {
@@ -206,7 +214,7 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
         h1Lines: Math.round(r.h1.height / parseFloat(getComputedStyle(els.h1).lineHeight)),
       };
     });
-    const at = `at ${viewport.width}px`;
+    const at = `at ${viewport.width}px (${v})`;
     assert(h.video, `the video slot sits inside the hero ${at}`);
     assert(h.domOrder, `DOM order labels, h1, bridge, video, parts, buttons ${at}`);
     for (let i = 1; i < h.y.length; i++) {
@@ -219,13 +227,13 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
       assert(h.h1Top > 64 && h.buttonsBottom <= viewport.height, `the whole hero, buttons included, in the first screen ${at} x ${viewport.height} (buttons end at ${Math.round(h.buttonsBottom)}px)`);
       assert(h.frameW >= 560, `the video stays at least 560px wide ${at} (${Math.round(h.frameW)}px)`);
       eq(h.h1Lines, 1, `the headline on one line ${at}`);
-      if (viewport.width === 1440) await page.screenshot({ path: path.join(SHOTS, "hero-first-screen.png") });
+      if (viewport.width === 1440) await page.screenshot({ path: path.join(SHOTS, `hero-first-screen-${v}.png`) });
     }
     await ctx.close();
   }
 });
 
-await test("hero video slot: 16:9 poster of the Self-assessment screen (sample data), the film still marked as a placeholder, Watch the 60s Story and the play button open the lightbox", async () => {
+await test("hero video slot: 16:9 poster of the Self-assessment screen (sample data), Watch the 60s Story and the play button open the lightbox, which plays the Assess step 1 film with captions until the 60-second film is ready", async () => {
   const { ctx, page } = await openPage();
   const slot = page.locator('#video [data-slot="hero-video"]').first();
   const box = await slot.boundingBox();
@@ -233,13 +241,18 @@ await test("hero video slot: 16:9 poster of the Self-assessment screen (sample d
   // Redesign of 2 Dec 2026: the poster is the real Self-assessment screen, held still, under the sample-data badge.
   eq(await slot.getAttribute("data-sample"), "", "the poster is a sample product view");
   eq(await slot.locator(".ck-step-sample").textContent(), "Illustrative Sample Data", "with the sample-data badge");
-  eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Placeholder: the 60-second film plays here when it is ready", "the film itself is still a placeholder");
-  eq(await page.locator("#video img, #video video, #story video").count(), 0, "no image or video file in the hero until the film is supplied");
+  eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Interim: the Assess step 1 film plays here until the 60-second film is ready", "the 60-second film is still an open item");
+  eq(await page.locator("#video img, #video video, #story video").count(), 0, "the poster is the live product view, and no video loads until the visitor asks");
   assert(await page.locator('[data-cta="watch-pill"]').isVisible(), "play button visible");
   eq(await page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "play button label");
   await page.click('#top [data-cta="watch"]');
   await page.waitForSelector("#story[open]");
-  assert(await page.locator('#story [data-slot="hero-video"]').isVisible(), "lightbox shows the same poster until a film is passed");
+  const story = page.locator("#story [data-story-video]");
+  await story.waitFor();
+  eq(await story.evaluate((v) => v.querySelector("source").getAttribute("src")), "/films/assess-1.mp4", "the lightbox plays the Assess step 1 film (60 seconds)");
+  eq(await story.evaluate((v) => [v.querySelector("track").getAttribute("src"), v.querySelector("track").default].join(" ")), "/films/assess-1.vtt true", "with its captions on");
+  await page.waitForFunction(() => document.querySelector("#story [data-story-video]").currentTime > 0.5, null, { timeout: 8000 });
+  await page.screenshot({ path: path.join(SHOTS, "hero-story-film.png") });
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.getElementById("story").open);
   await page.click('[data-cta="watch-pill"]');
@@ -834,7 +847,7 @@ await test("how it works on a phone: one column, the active step's image and tex
   }, id);
   let o = await order("how-plan-1");
   assert(o.shown && o.under && o.before, "step 1's image and text sit between its title and the next title");
-  assert(o.slotW >= 520 && o.frameScrolls, `the image keeps a readable width (${o.slotW}px) and scrolls sideways inside its frame`);
+  assert(o.slotW <= o.width && !o.frameScrolls, `the film fits the width (${o.slotW}px of ${o.width}px), with no sideways scroll in its frame (issue 031)`);
   assert(!(await page.locator("#how-plan-2-panel").isVisible()), "other steps are closed");
   await page.locator("#how-plan-3-title").scrollIntoViewIfNeeded();
   await page.click("#how-plan-3-title");
@@ -1060,15 +1073,35 @@ await test("Assess step 1 film: with reduced motion it shows the poster and wait
   await ctx.close();
 });
 
-await test("step films on a phone: the frame keeps 520px and scrolls sideways, and every film's sound button is in view", async () => {
+await test("step films show the line being spoken as a caption, in the silent loop too, with the speaker in bold (issue 031)", async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { ctx, page } = await openPage({ viewport });
+    await showFilm(page);
+    const cc = page.locator("#how-assess-1-panel [data-film-cc]");
+    await cc.waitFor({ timeout: 10000 });
+    eq(await cc.locator("b").textContent(), "CraftArc Agent", `the speaker in bold at ${viewport.width}px`);
+    assert((await cc.textContent()).includes("connect your email and calendar"), "the agent's first line");
+    eq(await page.evaluate(() => document.querySelector("#how-assess-1-panel [data-film-video]").textTracks[0].mode), "hidden", "the browser does not draw a second caption");
+    eq(await page.evaluate(() => document.querySelector("#how-assess-1-panel [data-film-video]").muted), true, "while the film plays as a silent loop");
+    const r = await page.evaluate(() => { const c = document.querySelector("#how-assess-1-panel [data-film-cc]").getBoundingClientRect(); const v = document.querySelector("#how-assess-1-panel [data-film-video]").getBoundingClientRect(); return c.left >= v.left && c.right <= v.right && c.bottom <= v.bottom; });
+    assert(r, "the caption sits inside the film");
+    await page.locator("#how-assess-1-panel [data-slot]").screenshot({ path: path.join(SHOTS, `film-caption-${viewport.width}.png`) });
+    await ctx.close();
+  }
+});
+
+await test("step films on a phone (issue 031): the film fits the width, its title has its own line, and every film's sound button is in view", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
   await showFilm(page);
   const r = await page.evaluate(() => {
     const v = document.querySelector("#how-assess-1-panel [data-film-video]").getBoundingClientRect();
     const b = document.querySelector("#how-assess-1-panel [data-film-sound]").getBoundingClientRect();
-    return { w: v.width, bRight: b.right, vw: innerWidth, sideways: document.documentElement.scrollWidth - innerWidth };
+    const t = document.querySelector("#how-assess-1-panel .ck-step-head b").getBoundingClientRect();
+    const fr = document.querySelector("#how-assess-1-panel .how-frame");
+    return { w: v.width, bRight: b.right, vw: innerWidth, sideways: document.documentElement.scrollWidth - innerWidth, titleW: t.width, titleAbove: t.bottom <= b.top + 1, frameScrolls: fr.scrollWidth > fr.clientWidth + 1 };
   });
-  assert(Math.abs(r.w - 520) < 2, `520px wide (${r.w})`);
+  assert(r.w >= 280 && r.w <= r.vw - 32 && !r.frameScrolls, `the film fits the width (${Math.round(r.w)}px), with no sideways scroll`);
+  assert(r.titleW > 100 && r.titleAbove, `the step title has its own line above the sound button (${Math.round(r.titleW)}px)`);
   assert(r.bRight <= r.vw, `the sound button is on screen (${r.bRight} of ${r.vw})`);
   eq(r.sideways, 0, "no sideways page scroll");
   // Every film, long titles too: the sound button starts inside the visible part of its frame.
@@ -1203,9 +1236,9 @@ await test("discovery call form: a valid request posts the full lead (name, emai
 
 // Routing (Dash, 29 Nov 2026): 1–3 months or Decide goes to the calendar, everything else to the 24-hour reply.
 const CAL = "https://calendar.example.com/craftarc/discovery";
-async function submitWith(over, config = TEST_CONFIG({ calendarUrl: CAL })) {
+async function submitWith(over, config = TEST_CONFIG({ calendarUrl: CAL }), query = "") {
   const before = leads.length;
-  const { ctx, page } = await openPage({ config });
+  const { ctx, page } = await openPage({ config, query });
   await openForm(page);
   await fillValid(page, over);
   await page.click("#bf-submit");
@@ -1217,6 +1250,42 @@ async function submitWith(over, config = TEST_CONFIG({ calendarUrl: CAL })) {
   });
   return { ctx, page, screen, lead: leads.length > before ? leads[leads.length - 1].body : null };
 }
+
+await test("hero headline test (Dash, 10 Dec 2026): ?hero shows a version, a new visitor gets one at random and keeps it, only that version shows, and the lead records it", async () => {
+  for (const [v, [h, line]] of Object.entries(HERO_VERSIONS)) {
+    const { ctx, page, errors } = await openPage({ query: `?hero=${v}` });
+    eq(await page.evaluate(() => document.documentElement.dataset.hero), v, `?hero=${v} picks that version`);
+    eq((await page.locator("h1").innerText()).trim(), h, `the ${v} headline, and only it`);
+    eq((await page.locator("#top h1 + p").innerText()).trim(), line, `the ${v} line, and only it`);
+    eq(await page.evaluate(() => (window.dataLayer || []).filter((e) => e.event === "hero_view").map((e) => e.hero_variant).join()), v, "one hero_view with the version, for an analytics tool");
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    eq(await page.evaluate(() => document.documentElement.dataset.hero), v, "the version is kept on the next visit");
+    eq(errors.length, 0, `console errors ${errors.join(" | ")}`);
+    await ctx.close();
+  }
+  const seen = new Set();
+  for (let i = 0; i < 24 && seen.size < 2; i++) {
+    const { ctx, page } = await openPage();
+    seen.add(await page.evaluate(() => document.documentElement.dataset.hero));
+    await ctx.close();
+  }
+  eq([...seen].sort().join(), "board,bridge", "new visitors get both versions");
+  const { ctx, lead } = await submitWith({ timeline: "6 months +", decision_role: "Research" }, TEST_CONFIG({ calendarUrl: CAL }), "?hero=board");
+  eq(lead.hero_variant, "board", "the discovery call request records the version seen");
+  await ctx.close();
+});
+
+await test("audience links (issue 031): ?tab= opens a Distinctive tab where the visitor lands, and #tab-id opens it and scrolls to the section", async () => {
+  const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 }, query: "?tab=global-teams" });
+  eq(await page.getAttribute("#tab-global-teams", "aria-selected"), "true", "?tab=global-teams opens Global Teams");
+  eq(await page.evaluate(() => Math.round(scrollY)), 0, "the visitor still lands at the top");
+  await page.goto(`${BASE}/#mergers-acquisitions`, { waitUntil: "load" });
+  await page.waitForFunction(() => document.getElementById("tab-mergers-acquisitions").getAttribute("aria-selected") === "true");
+  await page.waitForFunction(() => Math.abs(document.getElementById("distinctive").getBoundingClientRect().top - 80) < 60, null, { timeout: 4000 });
+  await page.evaluate(() => { location.hash = "fast-growth"; });
+  await page.waitForFunction(() => document.getElementById("tab-fast-growth").getAttribute("aria-selected") === "true");
+  await ctx.close();
+});
 
 await test("routing: a timeline of 1–3 months goes to the calendar step, which opens the calendar link in a new tab", async () => {
   const { ctx, page, screen, lead } = await submitWith({ timeline: "1–3 months", decision_role: "Research" });
@@ -1336,6 +1405,7 @@ await test("discovery call form: with only an email configured it opens a filled
     const url = decodeURIComponent(await page.evaluate(() => window.__lastMailto || ""));
     assert(url.startsWith("mailto:demo@example.com"), `mailto opened: ${url.slice(0, 60)}`);
     for (const part of [v.name, v.email, v.timeline, v.decision_role, v.must_show]) assert(url.includes(part), `the email carries "${part}"`);
+    assert(/Headline version seen: (bridge|board)/.test(url), "the email names the headline version the visitor saw");
     assert((await page.textContent("#bf-title")).includes("press send"), "asks the visitor to press send");
     assert((await page.textContent("#bf-thanks")).includes("demo@example.com"), "names the address in case the email app did not open");
     eq(await page.getAttribute("#bf-thanks", "data-screen"), screenWant, `email fallback, ${screenWant} route`);
@@ -1483,7 +1553,7 @@ await test("review mode: visitors see no labels, and ?review shows every badge",
   await pub.ctx.close();
   const rv = await openPage({ viewport: { width: 1440, height: 900 }, query: "?review" });
   const shown = await visible(rv.page, ".ph-badge");
-  for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Placeholder: the 60-second film plays here when it is ready"]) {
+  for (const b of ["Confirm ISO 27001", "Verify the ON Partners figure at source", "Draft", "Interim: the Assess step 1 film plays here until the 60-second film is ready", "Headline test: the "]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
   // No image slot is empty any more (redesign of 2 Dec 2026), so there is no slot id and brief left to show.

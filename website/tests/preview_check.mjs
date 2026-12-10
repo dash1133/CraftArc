@@ -87,7 +87,10 @@ await test("same page as the live site: the six sections, the headline and the f
   const ids = await p.$$eval("#main > section", (els) => els.map((e) => e.id));
   assert(ids.join(",") === liveIds.join(","), `sections ${ids.join(",")} vs live ${liveIds.join(",")}`);
   assert(ids.join(",") === "top,why-now,distinctive,proof,how,trust", `the final copy's six sections (${ids.join(",")})`);
-  assert((await p.textContent("h1")).trim() === "Can you show your board today how deep your bench really is?", "headline");
+  // The hero headline test (Dash, 10 Dec 2026): one of the two versions shows, picked before the page renders.
+  const h1 = (await p.locator("h1").innerText()).trim();
+  assert(["Bridge your leadership gap", "Can you show your board today how deep your bench really is?"].includes(h1), `headline: one of the two versions (${h1})`);
+  assert(["bridge", "board"].includes(await p.evaluate(() => document.documentElement.dataset.hero)), "the headline test picked a version");
   const fontOk = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px Inter") || [...document.fonts].some((f) => f.status === "loaded"); });
   assert(fontOk, "embedded fonts load");
   await ctx.close();
@@ -110,7 +113,9 @@ await test("everything works: video lightbox, use-case tabs and their slider, Ho
   const { ctx, p, errors } = await open();
   await p.click('[data-cta="watch-pill"]');
   await p.waitForSelector("#story[open]");
-  assert(await p.locator('#story [data-slot="hero-video"]').isVisible(), "lightbox shows the poster");
+  await p.waitForSelector("#story [data-story-video]");
+  assert((await p.$eval("#story [data-story-video] source", (e) => e.getAttribute("src"))) === "films/assess-1.mp4", "the lightbox plays the Assess step 1 film from the artifact's own files");
+  await p.waitForFunction(() => document.querySelector("#story [data-story-video]").readyState >= 1, null, { timeout: 8000 });
   await p.keyboard.press("Escape");
   await p.locator('#distinctive [role="tab"]').nth(2).click();
   assert(await p.locator("#panel-mergers-acquisitions").isVisible(), "Mergers & Acquisitions tab");

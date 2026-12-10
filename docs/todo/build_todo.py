@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "7 December 2026"
+DATE = "10 December 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
@@ -21,7 +21,9 @@ GROUPS = [
         ("Confirm ISO 27001, or drop it from the hero", "Only SOC 2 Type 2 is confirmed. The hero shows \"SOC 2 · ISO 27001\" as the final copy says, with ISO 27001 marked for the launch check (ledger flag 20).", B),
         ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request, when Proof had to fit one screen (since 5 Dec it no longer has to). The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
-        ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows its poster (the Self-assessment screen, sample data) and the lightbox shows the same poster. The film drops in with no design change.", B),
+        ("Supply the 60-second film", "Until it exists, the hero's 16:9 video slot shows its poster (the Self-assessment screen, sample data), and since 10 Dec the lightbox plays the Assess step 1 film (60 seconds, with captions) as a stand-in. The film drops in with no design change.", B),
+        ("Decide how to read the headline test", "Since 10 Dec the hero tests your \"Bridge your leadership gap\" against the final copy's question, half of new visitors each. Every request records the version seen. A conversion rate per version also needs page views per version, from an analytics tool, and adding one sends visitor data to a new service, so it is your call. Also decide when to end the test and which version stays.", P),
+        ("Decide the reader review's copy points", "From the review of 10 Dec as a PE partner, a consulting partner, an IT services leader and a law or accounting partner: who is behind CraftArc (About links to Proof today), what backs \"Built on the methods of leading management consulting firms\", the \"2027\" and \"1st\" Proof figures, and Trust answers on what the agent reads in email and on the EU AI Act. Each needs your wording.", P),
         ("Approve the four Proof figures", "Since the redesign of 2 Dec, \"$5B+\", \"4-year\", \"2027\" and \"1st\" sit with the Proof heading. Each restates a figure from the Proof text (ledger F04). They are our wording, so they need your OK, and the anchor client's OK for the Proof story covers them too.", P),
         ("Choose the slide speed in What makes us distinctive", "The redesigns of 2 and 5 Dec asked for a slide every 3 seconds. The site uses 6, because the longer pain and solution pairs take more than 3 seconds to read. Pause, hover and reduced motion stop it. Say if you want another speed, or no autoplay.", P),
         ("Confirm the redesigns' declined items", "Not applied, because they conflict with earlier decisions: the 2 Dec redesign's footer content, the inline contact section (no call-to-action band, the form opens in its dialog, your answer of 5 Dec), the two-column hero and the two-line headline (video under the bridge line, headline on one line), and blue pill part tags (parts told apart by name and icon). The navy footer look is applied, as you chose on 5 Dec. Say if any should change.", P),
@@ -44,7 +46,7 @@ GROUPS = [
         ("Connect a lead endpoint", "The service Dash picks, forwarding to dash@craftarc.ai, set as leadEndpoint in website/public/config.js (then rebuild and commit website/out), so requests arrive without the visitor's email app.", B),
         ("Turn on the calendar step", "Put Dash's booking link in calendarUrl in website/public/config.js, rebuild and commit website/out. The form's calendar step then opens it in a new tab.", B),
         ("Remove noindex and run the launch check", "Delete robots from src/app/layout.tsx and run website/tests/launch_check.py until it prints READY TO LAUNCH.", B),
-        ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted and calendar_click events the site already sends.", A),
+        ("Add analytics", "Google Tag Manager or the LinkedIn Insight Tag reads the cta_click, lead_submitted, calendar_click and hero_view events the site already sends. hero_view carries the headline version, so the tool gives a conversion rate per version. Dash decides first.", A),
     ]),
     ("Design", "The images and films for the page, on the ARC Visual System, Draft 6 (docs/visual_blend/ARC_Visual_System.html).", [
         ("Confirm the step-image frame from Draft 4", "Draft 4's section 9 drops the app's top bar, doc tabs and header status tag from the website images (issue 024). Keep it, or bring back the full app frame with one setting (SITE_FRAME in AppShell.tsx).", P),
@@ -75,7 +77,8 @@ LIVE = [
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
     "Product films (issues 026 to 030, 6 and 7 Dec): all 21 How it works steps as 16:9 films with the CraftArc logo, in the app's standard frame or, for the three that explain an idea, a concept frame, with zoom only on features and actions, and the voices of the CraftArc Agent and the people, each a silent loop with a sound button.",
     "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy with its words, links and anchors unchanged.",
-    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 55 browser tests pass.",
+    "Hero headline test (issue 031, 10 Dec): Dash's \"Bridge your leadership gap\" against the final copy's question, half and half, with the version recorded on every request. The 60s Story button plays the Assess step 1 film, the step films show captions, and films fit phone screens.",
+    "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 58 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]
 

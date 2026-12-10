@@ -257,3 +257,8 @@ dash: One thing this demo must show you?
 # sentence are unchanged and stay checked against the PDF above.
 dash: The leadership framework, the relevant policies, and the certified leadership discussions become a knowledge base, available as context in every self-assessment, every review, and every conversation the agent has across your organization.
 dash: The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.
+# The hero headline test (Dash, 10 Dec 2026: "Lets change it to - Bridge your leadership gap second line - Develop
+# leaders you have into the leaders you want"). His headline and the line under it, exactly as he wrote them. They are
+# the first of the two hero versions, and the final copy's headline and bridge line above are the second.
+dash: Bridge your leadership gap
+dash: Develop leaders you have into the leaders you want

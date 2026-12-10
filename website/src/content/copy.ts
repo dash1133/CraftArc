@@ -31,11 +31,28 @@ export const NAV = [
   { href: "#trust", label: "Trust" },
 ] as const;
 
-/** 1. Hero. The security labels sit above the headline. ISO 27001 is unconfirmed (open item), so the page marks it. */
+/** 1. Hero. The security labels sit above the headline. ISO 27001 is unconfirmed (open item), so the page marks it.
+ *  The headline and the line under it are an A/B test (Dash, 10 Dec 2026, see src/lib/heroTest.ts). "bridge" is
+ *  Dash's own wording of 10 Dec 2026 ("Lets change it to - Bridge your leadership gap second line - Develop leaders
+ *  you have into the leaders you want"), kept exactly as he wrote it. It is listed first, so it is the version shown
+ *  without JavaScript, in search results and in link previews. "board" is the final copy's headline and bridge line.
+ *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). */
 export const HERO = {
   security: ["SOC 2", "ISO 27001"] as const,
-  headline: "Can you show your board today how deep your bench really is?",
-  bridge: "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:",
+  variants: [
+    {
+      id: "bridge",
+      headline: "Bridge your leadership gap",
+      highlight: "leadership gap",
+      bridge: "Develop leaders you have into the leaders you want",
+    },
+    {
+      id: "board",
+      headline: "Can you show your board today how deep your bench really is?",
+      highlight: "how deep your bench",
+      bridge: "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:",
+    },
+  ],
 } as const;
 
 /** The four parts and their hero lines. How it works opens each part with the same line. */
@@ -603,8 +620,9 @@ export const MODAL = {
 export type Timeline = (typeof MODAL.timelines)[number];
 export type DecisionRole = (typeof MODAL.roles)[number];
 
-/** The browser tab title and search description, built only from the hero's own lines. */
+/** The browser tab title and search description, built only from the hero's own lines: the version shown first. */
+const [FIRST_HERO] = HERO.variants;
 export const META = {
-  title: `CraftArc | ${HERO.headline}`,
-  description: `${HERO.headline} ${HERO.bridge.split(". ")[0]}.`,
+  title: `CraftArc | ${FIRST_HERO.headline}`,
+  description: `${FIRST_HERO.headline}. ${FIRST_HERO.bridge}.`,
 } as const;

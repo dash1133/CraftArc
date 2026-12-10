@@ -3,7 +3,9 @@
 // (dash@craftarc.ai). With neither, the form says it is not connected (it never drops a lead silently).
 // Routing (Dash, 29 Nov 2026): a timeline of 1–3 months, or the role Decide, goes to the calendar (calendarUrl in
 // public/config.js). Every other lead, and the calendar route while no calendar link is set, gets the 24-hour reply.
+// Every lead also carries hero_variant, the headline version the visitor saw (the A/B test in heroTest.ts).
 import { MODAL, type DecisionRole, type Timeline } from "@/content/copy";
+import { heroVariant } from "./heroTest";
 
 // The answers, as the form shows them (Dash's wording, in copy.ts).
 const [SOON, MID, LATER, NO_DATE] = MODAL.timelines;
@@ -95,6 +97,7 @@ export function buildLead(input: LeadInput) {
     ...scoreLead({ ...input, email_type }),
     route: routeFor(input),
     source: "craftarc-website",
+    hero_variant: heroVariant(),
     page: window.location.href.split("#")[0],
     submitted_at: new Date().toISOString(),
     ...readAttribution(),
@@ -112,6 +115,7 @@ export function mailtoHref(lead: Lead, to: string) {
     `One thing this demo must show: ${lead.must_show || "(none)"}`,
     "",
     `Route: ${lead.route === "calendar" ? "calendar" : "reply within 24 hours"}, priority: ${lead.priority}`,
+    `Headline version seen: ${lead.hero_variant}`,
   ];
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`CraftArc discovery call request: ${lead.name}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }

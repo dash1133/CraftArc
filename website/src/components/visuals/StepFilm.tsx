@@ -5,6 +5,9 @@
 // silent loop while it is on screen and its step is the active one. The sound
 // button in the title bar (so it never covers the film) starts it again from the beginning with the agent's voice,
 // and when it ends it goes back to the silent loop.
+// Captions (issue 031): the line being spoken shows over the bottom of the film, in the silent loop too, so the films
+// can be followed without sound and on a phone, where the app's own text is too small to read. They come from the
+// film's .vtt track (kept hidden, so the browser does not draw its own), with the speaker's name in bold.
 // With reduced motion it shows the poster until the visitor presses the button. Like the other step images it carries
 // the step's title bar and the "Illustrative Sample Data" badge, and the slot is marked data-sample.
 import { useEffect, useRef, useState } from "react";
@@ -14,11 +17,30 @@ import type { PartName } from "@/content/copy";
 
 type Props = { part: PartName; step: number; film: { src: string; poster: string; captions: string }; label: string };
 
+/** "CraftArc Agent: Hello" as the name in bold, then the words. A cue without a name stays as it is. */
+function speaker(text: string) {
+  const m = /^([^:\n]{2,40}):\s+([\s\S]*)$/.exec(text);
+  return m ? <><b>{m[1]}</b> {m[2]}</> : text;
+}
+
 export default function StepFilm({ part, step, film, label }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const [sound, setSound] = useState(false);
   const inView = useRef(false);
   const reduce = useRef(false);
+  const [cue, setCue] = useState("");
+
+  useEffect(() => {
+    const t = video.current?.textTracks?.[0];
+    if (!t) return;
+    t.mode = "hidden";
+    const onCue = () => {
+      const c = t.activeCues?.[0] as VTTCue | undefined;
+      setCue(c ? c.text : "");
+    };
+    t.addEventListener("cuechange", onCue);
+    return () => t.removeEventListener("cuechange", onCue);
+  }, []);
 
   useEffect(() => {
     const v = video.current;
@@ -70,7 +92,7 @@ export default function StepFilm({ part, step, film, label }: Props) {
   return (
     <div className="ck flex h-full flex-col bg-white">
       <div className="ck-step-head">
-        <b className="max-sm:max-w-[140px]">{stepHeading(part, step).title}</b>
+        <b>{stepHeading(part, step).title}</b>
         <button
           type="button"
           onClick={toggle}
@@ -99,6 +121,7 @@ export default function StepFilm({ part, step, film, label }: Props) {
           <source src={film.src} type="video/mp4" />
           <track kind="captions" src={film.captions} srcLang="en" label="English" />
         </video>
+        {cue && <p className="film-cc" data-film-cc="" aria-hidden="true">{speaker(cue)}</p>}
       </div>
     </div>
   );

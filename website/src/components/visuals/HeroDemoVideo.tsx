@@ -7,13 +7,15 @@ import { getSlot } from "@/content/imageSlots";
 import ImageSlot from "./ImageSlot";
 import StepVisual from "./StepVisual";
 
-type Props = { src?: string; poster?: string; captionsSrc?: string };
+/** videoPoster: the lightbox video's own poster. interim: the film passed is a stand-in until the 60-second film is
+ *  ready (since issue 031, the Assess step 1 film), so review mode still marks the slot as a placeholder. */
+type Props = { src?: string; poster?: string; captionsSrc?: string; videoPoster?: string; interim?: boolean };
 
 /** The hero visual: a 16:9 video slot (copy: "the 60-second explainer video, with a poster frame until the film is
  *  ready"). The poster is image slot hero-video: since the redesign of 2 Dec 2026, the Self-assessment screen (Assess
  *  step 1, sample data) held still under a navy gradient, with a square-cornered play button. "Watch the 60s Story" and the play button open a lightbox, which
  *  plays the film once `src` (and `captionsSrc`) are passed, and shows the same poster until then. */
-export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
+export default function HeroDemoVideo({ src, poster, captionsSrc, videoPoster, interim }: Props) {
   const dlg = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -53,9 +55,9 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
           </button>
         </div>
       </div>
-      {!src && (
+      {(!src || interim) && (
         <p className="mt-3 text-center" data-placeholder="">
-          <span className="ph-badge">Placeholder: the 60-second film plays here when it is ready</span>
+          <span className="ph-badge">{src ? "Interim: the Assess step 1 film plays here until the 60-second film is ready" : "Placeholder: the 60-second film plays here when it is ready"}</span>
         </p>
       )}
 
@@ -73,7 +75,7 @@ export default function HeroDemoVideo({ src, poster, captionsSrc }: Props) {
         </button>
         {open && (src
           ? (
-            <video controls autoPlay playsInline poster={posterSrc} className="aspect-video w-full bg-black">
+            <video controls autoPlay playsInline poster={videoPoster ?? posterSrc} data-story-video="" className="aspect-video w-full bg-black">
               <source src={src} type="video/mp4" />
               {captionsSrc && <track kind="captions" src={captionsSrc} srcLang="en" label="English" default />}
             </video>

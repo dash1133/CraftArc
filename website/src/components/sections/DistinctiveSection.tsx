@@ -34,6 +34,23 @@ export default function DistinctiveSection() {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const n = DISTINCTIVE.tabs.length;
 
+  // Links for each audience (issue 031): ?tab=global-teams opens that tab where the visitor lands, and
+  // #global-teams (on arrival or later) opens it and brings the section into view. The ids are the tabs' own.
+  useEffect(() => {
+    const find = (id: string | null) => DISTINCTIVE.tabs.findIndex((t) => t.id === id);
+    const q = find(new URLSearchParams(window.location.search).get("tab"));
+    if (q >= 0) setActive(q);
+    const sync = () => {
+      const i = find(decodeURIComponent(window.location.hash.slice(1)));
+      if (i < 0) return;
+      setActive(i);
+      window.setTimeout(() => document.getElementById("distinctive")?.scrollIntoView({ block: "start" }), 40);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
   const onKey = (e: React.KeyboardEvent, i: number) => {
     let next = -1;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % n;

@@ -6,6 +6,12 @@ import { BriefingProvider } from "@/components/BriefingModal";
 import Navbar from "@/components/Navbar";
 import HomeMain from "@/components/HomeMain";
 import { FOOTER_HTML } from "@/content/footer";
+import { HERO_TEST_SCRIPT } from "@/lib/heroTest";
+
+// The headline test picks this visitor's version before the page renders, as the live site's <head> script does.
+const heroTest = document.createElement("script");
+heroTest.textContent = HERO_TEST_SCRIPT;
+document.head.appendChild(heroTest);
 
 // The footer is the live footer. Only its links to other pages are pointed at the matching part of
 // this single page, because the preview has no other pages.
