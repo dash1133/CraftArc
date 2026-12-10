@@ -167,7 +167,7 @@ function Skills({ t }: { t: number }) {
           return (
             <div key={s} style={{ display: "contents" }}>
               <div className="ck-fgrid-n" style={st}>{s}</div>
-              {LEVELS.map((l, j) => <div key={l} className="ck-fgrid-c" style={st}><span className="ck-blur">{filler(i * 2 + j)}. {filler(i + j + 3)}.</span></div>)}
+              {LEVELS.map((l, j) => <div key={l} className="ck-fgrid-c" style={st}><span className="ck-blur">{filler(i * 2 + j)}. {filler(i + j + 3)}. {filler(i + j * 2 + 5)}.</span></div>)}
             </div>
           );
         })}

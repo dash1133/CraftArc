@@ -60,6 +60,7 @@ export default function Scene({ t }: { t: number }) {
               placeholder="Tell me about your work this review period…"
               live
               orb={orbAt(tl, t, [[vEnd("lookup"), vStart("quote1")]])}
+              orbRoom={112}
             >
               <AgentTurn style={appear(t, 0)}>{line("ask")}</AgentTurn>
               {shown(t, at("you1", 200)) && <YouTurn initial={PERSON.initial} style={appear(t, at("you1", 200))}><Spoken tl={tl} t={t} id="you1" /></YouTurn>}

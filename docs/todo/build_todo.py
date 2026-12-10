@@ -34,6 +34,8 @@ GROUPS = [
         ("Confirm the 24-hour reply", "The form promises \"Our team will get back to you within 24 hours.\" Someone has to answer every request within a day (ledger flag 24).", P),
         ("Align the feedback wording", "Professional Services Box 2 and the draft tabs say \"ask for feedback at any time\", How it works says \"request a checkpoint\". The site keeps both as written (ledger flag 22).", P),
         ("Write tab header lines, if wanted", "The final copy has none for the four use-case tabs, so the tabs open straight into their boxes.", A),
+        ("Decide Jason's open points from his review", "Jason's review of 8 Dec 2026: blue pill part tags in What makes us distinctive (you declined them on 5 Dec, so they are not applied), and five films he marked for you: Assess step 5 (two versions of the same assessment), Assess steps 6 and 7 (why the agent's chat sits on the My review page), and Grow steps 3 and 4.", P),
+        ("Send the current social links, if they changed", "Jason called the footer's YouTube, LinkedIn and X links \"old Gen\". Since 10 Dec they are plain icons, but their addresses are unchanged (ledger flag 31).", A),
         ("Decide who builds CraftArc, on the page", "Reader review point 2, not yet approved: a short block in Proof, where the footer's About link lands, naming you and your background. It needs your surname, and a photo if you want one.", P),
     ]),
     ("Anchor client relationship", "The private equity firm that is the first paying client. The site never names it.", [
@@ -78,6 +80,7 @@ LIVE = [
     "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy.",
     "Hero headline test (issue 031, 10 Dec): Dash's \"Bridge your leadership gap\" against the final copy's question, half and half, with the version recorded on every request. The 60s Story button plays the Assess step 1 film, the step films show captions, and films fit phone screens.",
     "Reader review changes (issue 032, 10 Dec): the hero label reads SOC 2 Type 2, Proof shows three figures with Leaders first, Trust has three new answers (email and calendar, the EU AI Act, HR systems) marked to confirm, the form asks for the firm and what the call must cover, and the footer names the four parts.",
+    "Jason's review (issue 033, 10 Dec): the CraftArc logo in the header and footer, blue buttons, a highlighted SOC 2 label, a larger headline, the hero film playing by itself, aligned Why now cards, step films without a title bar, the AgenticPM mark and icon links in the footer, and eight films fixed.",
     "Discovery call form: a welcome, Dash's two questions, routing (1–3 months or Decide to the calendar, otherwise a reply within 24 hours), lead scoring and email fallback to dash@craftarc.ai. 58 browser tests pass.",
     "Copy lint: the page is checked against the final copy, line by line, in both directions.",
 ]

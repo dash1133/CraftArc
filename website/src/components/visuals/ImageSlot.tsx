@@ -12,7 +12,8 @@ type Props = {
   className?: string;
   eager?: boolean;
   /** A live product view from the visual kit, or a product film (How it works). It holds sample data, so the slot is
-   *  marked data-sample. A film sets its own height: the title bar, then the 16:9 video. */
+   *  marked data-sample. A film sets its own height: the row with its sound button and sample badge, then the 16:9
+   *  video, with no card around it (issue 033). */
   visual?: ReactNode;
 };
 
@@ -29,7 +30,7 @@ export default function ImageSlot({ id, src, alt, tone = "neutral", className = 
 
   if (visual) {
     return (
-      <figure data-slot={id} data-sample="" data-film={slot.visual === "film" ? "" : undefined} className={`relative m-0 overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-slate-200/80 ${className}`} style={slot.visual === "film" ? undefined : { aspectRatio }}>
+      <figure data-slot={id} data-sample="" data-film={slot.visual === "film" ? "" : undefined} className={`relative m-0 ${slot.visual === "film" ? "" : "overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-slate-200/80"} ${className}`} style={slot.visual === "film" ? undefined : { aspectRatio }}>
         {visual}
       </figure>
     );

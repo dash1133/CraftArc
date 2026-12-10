@@ -96,3 +96,7 @@
 .ck .cf-check-ic .ck-ico { width: 15px; height: 15px; }
 .ck .cf-check-ic.cf-busy { border-color: #245de5; border-top-color: #e4e9f2; animation: ck-spin .9s linear infinite; }
 .ck .cf-check-ic.cf-done { border-color: #245de5; background: #245de5; color: #fff; }
+
+/* A table header's sort or info icon stays on the header's line (Jason, 8 Dec 2026, Assess step 2): the site's base styles
+   make an svg a block, which dropped it under the title. */
+.ck .ck-m-th .ck-ico { display: inline-block; }

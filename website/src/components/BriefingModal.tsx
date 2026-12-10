@@ -290,7 +290,8 @@ function BriefingForm({ onClose }: { onClose: () => void }) {
 /** A button that opens the discovery call form. */
 export function BriefingButton({ from, children, variant = "dark", className = "" }: { from: string; children: React.ReactNode; variant?: "dark" | "light" | "brand"; className?: string }) {
   const { open } = useBriefing();
-  // Redesign of 2 Dec 2026: navy in the header, the app's blue as the hero's primary action, 8px corners.
+  // Redesign of 2 Dec 2026: the app's blue as the primary action, 8px corners. Since issue 033 (Jason's review,
+  // comment 4: "Button colors should be the same") the header's button is blue too.
   const styles = variant === "dark"
     ? "bg-ink text-white hover:bg-[#22396a]"
     : variant === "brand"

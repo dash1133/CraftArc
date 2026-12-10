@@ -168,6 +168,16 @@ await test("navbar: sticky, the five section names as links that land, and Reque
     await page.waitForFunction((h) => { const r = document.querySelector(h).getBoundingClientRect(); return Math.abs(r.top - 80) < 40; }, href, { timeout: 4000 });
   }
   eq((await page.textContent('header [data-cta="header"]')).trim(), CTA_PRIMARY, "header CTA wording (Dash, 29 Nov 2026)");
+  // Issue 033 (Jason's review, comments 1 and 4): Dash's CraftArc logo, and the header button in the hero's blue.
+  const look = await page.evaluate(() => {
+    const img = document.querySelector('header a[href="#top"] img');
+    return { logo: img.getAttribute("src"), loaded: img.complete && img.naturalWidth > 0,
+      header: getComputedStyle(document.querySelector('header [data-cta="header"]')).backgroundColor,
+      hero: getComputedStyle(document.querySelector('#top [data-cta="hero"]')).backgroundColor };
+  });
+  eq(look.logo, "/brand/craftarc-logo.webp", "the CraftArc logo Dash sent, as on the app screens");
+  assert(look.loaded, "the logo loads");
+  eq(look.header, look.hero, "the header button and the hero button share one color");
   await openForm(page);
   await ctx.close();
 });
@@ -186,6 +196,14 @@ await test("hero: security label, headline, bridge line, the four parts, and bot
   const parts = await page.$$eval("#top ul > li", (els) => els.map((li) => [...li.querySelectorAll("p")].map((p) => p.textContent.trim())));
   eq(parts.map((p) => p[0]).join(" "), "Define Assess Plan Grow", "the four parts in hero order");
   eq(parts[1][1], "Know each leader's strengths and gaps, based on evidence, not opinion.", "Assess hero line");
+  // Issue 033 (Jason's review, comments 6 and 7): no background box behind the part names, and the lit circle keeps
+  // clear of its name.
+  const cyc = await page.evaluate(() => [...document.querySelectorAll("#top .cy-name")].map((n) => {
+    const d = n.previousElementSibling.getBoundingClientRect();
+    return { bg: getComputedStyle(n).backgroundColor, gap: n.getBoundingClientRect().left + parseFloat(getComputedStyle(n).paddingLeft) - d.right };
+  }));
+  assert(cyc.every((c) => c.bg === "rgba(0, 0, 0, 0)"), `no background behind the part names (${cyc.map((c) => c.bg).join(", ")})`);
+  assert(cyc.every((c) => c.gap >= 12), `each name starts at least 12px after its circle (${cyc.map((c) => Math.round(c.gap)).join(", ")})`);
   eq((await page.textContent('#top [data-cta="hero"]')).trim(), CTA_PRIMARY, "primary button (Dash, 29 Nov 2026)");
   eq((await page.textContent('#top [data-cta="watch"]')).trim(), "Watch the 60s Story", "secondary button");
   await page.click('#top [data-cta="hero"]');
@@ -236,18 +254,28 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
   }
 });
 
-await test("hero video slot: 16:9 poster of the Self-assessment screen (sample data), Watch the 60s Story and the play button open the lightbox, which plays the Assess step 1 film with captions until the 60-second film is ready", async () => {
-  const { ctx, page } = await openPage();
+await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by itself, muted, on a loop, with captions and the sample badge; Play with sound and Watch the 60s Story open the lightbox with sound; reduced motion keeps the still poster and its play button", async () => {
+  const { ctx, page, errors } = await openPage();
   const slot = page.locator('#video [data-slot="hero-video"]').first();
   const box = await slot.boundingBox();
   assert(Math.abs(box.width / box.height - 16 / 9) < 0.02, `16:9 frame (${(box.width / box.height).toFixed(3)})`);
-  // Redesign of 2 Dec 2026: the poster is the real Self-assessment screen, held still, under the sample-data badge.
+  // Redesign of 2 Dec 2026: the poster under the film is the real Self-assessment screen, held still, as sample data.
   eq(await slot.getAttribute("data-sample"), "", "the poster is a sample product view");
-  eq(await slot.locator(".ck-step-sample").textContent(), "Illustrative Sample Data", "with the sample-data badge");
   eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Interim: the Assess step 1 film plays here until the 60-second film is ready", "the 60-second film is still an open item");
-  eq(await page.locator("#video img, #video video, #story video").count(), 0, "the poster is the live product view, and no video loads until the visitor asks");
-  assert(await page.locator('[data-cta="watch-pill"]').isVisible(), "play button visible");
-  eq(await page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "play button label");
+  // Jason's review, comment 5: "Video should be auto play". It plays by itself, muted, as browsers require.
+  const HF = "#video [data-hero-film] video";
+  await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.5; }, HF, { timeout: 15000 });
+  const f = await page.$eval(HF, (v) => ({ muted: v.muted, loop: v.loop, inline: v.hasAttribute("playsinline"), src: v.querySelector("source").getAttribute("src"),
+    track: v.querySelector("track").getAttribute("src"), label: v.getAttribute("aria-label") || "", sample: v.closest("[data-hero-film]").hasAttribute("data-sample") }));
+  eq(f.src, "/films/assess-1.mp4", "the Assess step 1 film (60 seconds) plays in the slot");
+  assert(f.muted && f.loop && f.inline, `muted, on a loop, inline (${JSON.stringify(f)})`);
+  eq(f.track, "/films/assess-1.vtt", "with its captions");
+  assert(f.label.startsWith("Sample film: ") && f.sample, "labelled as a sample film, in a data-sample frame");
+  eq(await page.locator("#video [data-hero-film] .film-sample").textContent(), "Illustrative Sample Data", "with the sample-data badge in view");
+  await page.waitForSelector("#video [data-hero-film] [data-film-cc] b", { timeout: 15000 });
+  const pill = page.locator('[data-cta="watch-pill"]');
+  assert(await pill.isVisible(), "Play with sound is visible");
+  eq((await pill.textContent()).trim(), "Play with sound", "its label");
   await page.click('#top [data-cta="watch"]');
   await page.waitForSelector("#story[open]");
   const story = page.locator("#story [data-story-video]");
@@ -255,15 +283,25 @@ await test("hero video slot: 16:9 poster of the Self-assessment screen (sample d
   eq(await story.evaluate((v) => v.querySelector("source").getAttribute("src")), "/films/assess-1.mp4", "the lightbox plays the Assess step 1 film (60 seconds)");
   eq(await story.evaluate((v) => [v.querySelector("track").getAttribute("src"), v.querySelector("track").default].join(" ")), "/films/assess-1.vtt true", "with its captions on");
   await page.waitForFunction(() => document.querySelector("#story [data-story-video]").currentTime > 0.5, null, { timeout: 8000 });
+  await page.waitForFunction((sel) => document.querySelector(sel).paused, HF, { timeout: 3000 });
   await page.screenshot({ path: path.join(SHOTS, "hero-story-film.png") });
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.getElementById("story").open);
+  await page.waitForFunction((sel) => !document.querySelector(sel).paused, HF, { timeout: 5000 });
   await page.click('[data-cta="watch-pill"]');
   await page.waitForSelector("#story[open]");
   await page.mouse.click(5, 5); // backdrop
   await page.waitForFunction(() => !document.getElementById("story").open);
-  eq(await page.evaluate(() => document.activeElement.getAttribute("data-cta")), "watch-pill", "focus returns to the play button");
+  eq(await page.evaluate(() => document.activeElement.getAttribute("data-cta")), "watch-pill", "focus returns to Play with sound");
+  assert(errors.length === 0, `no console errors (${errors.join(" | ")})`);
   await ctx.close();
+  // With reduced motion nothing plays by itself: the still poster, its badge and the play button.
+  const still = await openPage({ reducedMotion: "reduce" });
+  await still.page.waitForTimeout(500);
+  eq(await still.page.locator("#video video, #story video").count(), 0, "no film loads until the visitor asks");
+  eq(await still.page.locator('#video [data-slot="hero-video"] .ck-step-sample').textContent(), "Illustrative Sample Data", "the poster's sample-data badge");
+  eq(await still.page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "the play button's label");
+  await still.ctx.close();
 });
 
 await test("why now: three equal columns on desktop, stacked on phones, led by their opening lines, the ON Partners figure marked, no image", async () => {
@@ -281,6 +319,14 @@ await test("why now: three equal columns on desktop, stacked on phones, led by t
   eq((await page.textContent("#why-now p [data-placeholder]")).trim(),
     "94% of leaders say it's already changing the job (ON Partners, 2026 leadership report).", "figure marked until verified at source");
   eq(await page.locator("#why-now [data-slot], #why-now img").count(), 0, "no image slot in Why now");
+  // Issue 033 (Jason's review, comments 8 and 9): larger lead-ins, and the three pictures and paragraphs line up.
+  const row = await page.$$eval("#why-now [data-column]", (els) => els.map((e) => {
+    const pic = e.querySelector("[data-picture]").getBoundingClientRect();
+    return { size: parseFloat(getComputedStyle(e.querySelector("h3")).fontSize), picTop: Math.round(pic.top), picH: Math.round(pic.height), pTop: Math.round(e.querySelector(":scope > p").getBoundingClientRect().top) };
+  }));
+  assert(row.every((r) => r.size >= 26), `lead-ins at 26px or more (${row.map((r) => r.size).join(", ")})`);
+  assert(row.every((r) => r.picTop === row[0].picTop && r.picH === row[0].picH), `the three pictures share one top and one height (${row.map((r) => `${r.picTop}/${r.picH}`).join(", ")})`);
+  assert(row.every((r) => r.pTop === row[0].pTop), `the paragraphs start on one line (${row.map((r) => r.pTop).join(", ")})`);
   // Redesign of 2 Dec 2026: each card has its number, its lead-in, a small picture (hidden from screen readers), then the paragraph.
   const cards = await page.$$eval("#why-now [data-column]", (els) => els.map((e) => {
     const pic = e.querySelector('div[aria-hidden="true"]');
@@ -933,7 +979,7 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
   eq(empty.length, 0, "no slot is empty: the hero poster is the Self-assessment screen since the redesign of 2 Dec 2026");
   eq(await page.locator('#video [data-slot="hero-video"][data-sample] .ck-canvas[role="img"]').count(), 1, "the hero poster is a labelled sample view");
   // Issue 021: each step slot shows its product view from the visual kit, marked as sample data, with a label for
-  // screen readers (the registry's alt) and the "Illustrative Sample Data" badge in its title bar.
+  // screen readers (the registry's alt) and the "Illustrative Sample Data" badge (since issue 033, above the film).
   // Issue 026: Assess step 1 became a product film, labelled on the video ("Sample film: "). Since issue 029 all 21 steps
   // are films (Dash approved the pilot on 7 Dec 2026: "yes - please proceed").
   const steps = await page.$$eval('#how [data-slot^="how-"]', (els) => els.map((e) => {
@@ -941,7 +987,8 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
     const video = e.querySelector("video[data-film-video]");
     const labelled = video || canvas;
     return { id: e.dataset.slot, film: !!video, sample: e.hasAttribute("data-sample"), placeholder: e.hasAttribute("data-placeholder"), role: canvas && canvas.getAttribute("role"),
-      label: labelled ? labelled.getAttribute("aria-label") : "", badge: (e.querySelector(".ck-step-sample") || {}).textContent || "", title: (e.querySelector(".ck-step-head b") || {}).textContent || "" };
+      label: labelled ? labelled.getAttribute("aria-label") : "", badge: (e.querySelector(".film-sample, .ck-step-sample") || {}).textContent || "", title: (e.querySelector(".ck-step-head b") || {}).textContent || "",
+      titleBar: !!e.querySelector(".ck-step-head") };
   }));
   eq(steps.length, 21, "21 step slots");
   eq(steps.filter((s) => s.film).length, 21, "every step is a product film");
@@ -950,14 +997,16 @@ await test("image slots: 22 in the registry and on the page (the hero film and t
     if (s.film) assert(s.label.startsWith("Sample film: "), `${s.id}: the film is labelled for screen readers (${s.label})`);
     else assert(s.role === "img" && s.label.startsWith("Sample screens: "), `${s.id}: labelled for screen readers (${s.label})`);
     eq(s.badge, "Illustrative Sample Data", `${s.id}: the sample-data badge`);
-    assert(s.title.length > 3, `${s.id}: the step's title bar`);
+    // Issue 033 (Jason's review, comment 11): a film has no title bar. A still step image keeps its own.
+    if (s.film) assert(!s.titleBar, `${s.id}: no title bar over the film`);
+    else assert(s.title.length > 3, `${s.id}: the step's title bar`);
     assert(REGISTRY.includes(s.label), `${s.id}: its label is the registry's alt`);
   }
   // The film fills the slot's width, and the badge is visible.
   const fit = await page.evaluate(() => {
     const slot = document.querySelector('#how-define-1-panel [data-slot="how-define-1"]');
     const inner = slot.querySelector("video[data-film-video]");
-    const badge = slot.querySelector(".ck-step-sample").getBoundingClientRect();
+    const badge = slot.querySelector(".film-sample").getBoundingClientRect();
     return { slotW: slot.getBoundingClientRect().width, innerW: inner.getBoundingClientRect().width, badgeW: badge.width };
   });
   assert(Math.abs(fit.slotW - fit.innerW) < 2, `the film fills the slot's width (${fit.innerW} of ${fit.slotW})`);
@@ -997,7 +1046,7 @@ async function showFilm(page) {
   await page.locator(FILM).scrollIntoViewIfNeeded();
 }
 
-await test("Assess step 1 film: the standard frame at 16:9 with its title bar, poster, captions and files; a muted loop while on screen", async () => {
+await test("Assess step 1 film: the standard frame at 16:9, with no title bar or card around it (issue 033), its poster, captions and files; a muted loop while on screen", async () => {
   const { ctx, page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
   for (const f of ["/films/assess-1.mp4", "/films/assess-1.jpg", "/films/assess-1.vtt"]) {
     eq((await page.request.get(`${BASE}${f}`)).status(), 200, `${f} is served`);
@@ -1010,14 +1059,18 @@ await test("Assess step 1 film: the standard frame at 16:9 with its title bar, p
     const r = v.getBoundingClientRect();
     const fig = v.closest("[data-slot]");
     return { ratio: r.width / r.height, poster: v.getAttribute("poster"), src: v.querySelector("source").getAttribute("src"), track: v.querySelector('track[kind="captions"]').getAttribute("src"),
-      playsinline: v.hasAttribute("playsinline"), sample: fig.hasAttribute("data-sample"), film: fig.hasAttribute("data-film"), title: fig.querySelector(".ck-step-head b").textContent };
+      playsinline: v.hasAttribute("playsinline"), sample: fig.hasAttribute("data-sample"), film: fig.hasAttribute("data-film"), titleBar: !!fig.querySelector(".ck-step-head"),
+      card: getComputedStyle(fig).boxShadow !== "none" || getComputedStyle(fig).backgroundColor !== "rgba(0, 0, 0, 0)",
+      barAbove: fig.querySelector(".film-bar").getBoundingClientRect().bottom <= r.top + 1, badge: fig.querySelector(".film-bar .film-sample").textContent };
   });
   assert(Math.abs(box.ratio - 16 / 9) < 0.01, `the video is 16:9 (${box.ratio.toFixed(3)})`);
   eq(box.poster, "/films/assess-1.jpg", "poster");
   eq(box.src, "/films/assess-1.mp4", "video");
   eq(box.track, "/films/assess-1.vtt", "captions track");
   assert(box.playsinline && box.sample && box.film, "plays inline, in a data-sample slot marked as a film");
-  eq(box.title, "Self-assessment", "the step's title bar, as on the other step images");
+  assert(!box.titleBar && !box.card, "no title bar and no card around the film (Jason's review, comment 11)");
+  assert(box.barAbove, "the sound button and the sample badge sit in a row above the film");
+  eq(box.badge, "Illustrative Sample Data", "the sample-data badge");
   await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.8; }, FILM, { timeout: 15000 }); // it loads only when it plays
   const st = await filmState(page);
   assert(st.muted && st.loop && st.sound === "off", `a muted loop (${JSON.stringify(st)})`);
@@ -1100,18 +1153,18 @@ await test("step films show the line being spoken as a caption, in the silent lo
   }
 });
 
-await test("step films on a phone (issue 031): the film fits the width, its title has its own line, and every film's sound button is in view", async () => {
+await test("step films on a phone (issue 031): the film fits the width, the sound button and the sample badge sit on one row above it, and every film's sound button is in view", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 } });
   await showFilm(page);
   const r = await page.evaluate(() => {
     const v = document.querySelector("#how-assess-1-panel [data-film-video]").getBoundingClientRect();
     const b = document.querySelector("#how-assess-1-panel [data-film-sound]").getBoundingClientRect();
-    const t = document.querySelector("#how-assess-1-panel .ck-step-head b").getBoundingClientRect();
+    const g = document.querySelector("#how-assess-1-panel .film-sample").getBoundingClientRect();
     const fr = document.querySelector("#how-assess-1-panel .how-frame");
-    return { w: v.width, bRight: b.right, vw: innerWidth, sideways: document.documentElement.scrollWidth - innerWidth, titleW: t.width, titleAbove: t.bottom <= b.top + 1, frameScrolls: fr.scrollWidth > fr.clientWidth + 1 };
+    return { w: v.width, bRight: b.right, vw: innerWidth, sideways: document.documentElement.scrollWidth - innerWidth, oneRow: Math.abs(g.top - b.top) < 12, above: b.bottom <= v.top + 1, frameScrolls: fr.scrollWidth > fr.clientWidth + 1 };
   });
   assert(r.w >= 280 && r.w <= r.vw - 32 && !r.frameScrolls, `the film fits the width (${Math.round(r.w)}px), with no sideways scroll`);
-  assert(r.titleW > 100 && r.titleAbove, `the step title has its own line above the sound button (${Math.round(r.titleW)}px)`);
+  assert(r.oneRow && r.above, "the sound button and the sample badge share one row above the film");
   assert(r.bRight <= r.vw, `the sound button is on screen (${r.bRight} of ${r.vw})`);
   eq(r.sideways, 0, "no sideways page scroll");
   // Every film, long titles too: the sound button starts inside the visible part of its frame.
@@ -1503,6 +1556,16 @@ await test("footer: matches tests/footer.snapshot.html, names the four parts, sa
   eq(f.heads.join(","), "Product,Company,Get Started,Legal", "column headings");
   eq(f.bg, "rgb(17, 30, 58)", "navy background (Dash, 5 Dec 2026)");
   eq(f.cols, 4, "four link columns on desktop");
+  // Issue 033 (Jason's review, comments 12 to 14): Dash's logo in its light version, the AgenticPM mark, plain icons.
+  const g = await page.evaluate(() => {
+    const img = document.querySelector(".footer-logo img");
+    return { logo: img.getAttribute("src"), loaded: img.complete && img.naturalWidth > 0, mark: !!document.querySelector(".footer-family .apm-mark svg"),
+      social: [...document.querySelectorAll(".footer-social a")].map((a) => `${a.getAttribute("aria-label")}|${a.textContent.trim()}|${a.querySelectorAll("svg").length}`) };
+  });
+  eq(g.logo, "brand/craftarc-logo-light.webp", "the CraftArc logo, light version for the navy");
+  assert(g.loaded, "the logo loads");
+  assert(g.mark, "the AgenticPM mark beside the family line");
+  eq(g.social.join(","), "AgenticPM on YouTube||1,AgenticPM on LinkedIn||1,AgenticPM on X||1", "three social links as labelled icons, no text");
   await ctx.close();
 });
 

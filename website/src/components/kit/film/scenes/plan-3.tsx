@@ -44,6 +44,11 @@ const LEVERS = [
   { t: "Borrowing", v: 1, where: "Staffing plan" },
 ];
 const COMBINED = [{ l: "0 to 1", v: 0.03 }, { l: "2", v: 0.09 }, { l: "3", v: 0.14 }, { l: "4", v: 0.19 }];
+/** The chart's value scale: bars stand on a baseline at 0, with light gridlines every 0.05 up to 0.20 (Jason, 8 Dec
+ *  2026: without them the bars looked as if they floated). */
+const SCALE = [0, 0.05, 0.1, 0.15, 0.2];
+const SCALE_MAX = 0.2;
+const PLOT_H = 132;
 
 /** The insight card of Leadership insights, as in the step image: the question, the agent's read with its next action,
  *  the evidence, and a follow-up. The read opens at `readAt`, as in the app: it slides open above the evidence. */
@@ -127,17 +132,26 @@ export default function Scene({ t }: { t: number }) {
                 action="Encourage plans that combine them" t={t} readAt={sayAt("partly", "People who combine")}
                 foot="171 person-years · correlation, not cause" style={appear(t, at("combined"))}
               >
-                <div data-cam="combined" className="f-plan-3-cols">
-                  {COMBINED.map((c, i) => {
-                    const from = at("combined", 500 + i * 220);
-                    return (
-                      <div key={c.l}>
-                        <b className="ck-tnum" style={appear(t, from + 500)}>+{c.v.toFixed(2)}</b>
-                        <span style={{ height: (c.v / 0.19) * 118 * grow(t, from), background: i === 3 ? "var(--ck-blue)" : "#90a1b9" }} />
-                        <em>{c.l} kinds</em>
-                      </div>
-                    );
-                  })}
+                <div data-cam="combined" className="f-plan-3-chart">
+                  <div className="f-plan-3-plot" style={{ height: PLOT_H }}>
+                    {SCALE.map((v) => (
+                      <i key={v} className={`f-plan-3-grid ${v === 0 ? "f-plan-3-base" : ""}`} style={{ bottom: (v / SCALE_MAX) * PLOT_H }}>
+                        <em>{v === 0 ? "0" : `+${v.toFixed(2)}`}</em>
+                      </i>
+                    ))}
+                    <div className="f-plan-3-bars">
+                      {COMBINED.map((c, i) => {
+                        const from = at("combined", 500 + i * 220);
+                        return (
+                          <div key={c.l}>
+                            <b className="ck-tnum" style={appear(t, from + 500)}>+{c.v.toFixed(2)}</b>
+                            <span style={{ height: (c.v / SCALE_MAX) * PLOT_H * grow(t, from), background: i === 3 ? "var(--ck-blue)" : "#90a1b9" }} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="f-plan-3-xl">{COMBINED.map((c) => <em key={c.l}>{c.l} kinds</em>)}</div>
                 </div>
               </Insight>
             )}

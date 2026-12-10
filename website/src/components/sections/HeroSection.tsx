@@ -25,22 +25,26 @@ function highlight(text: string, phrase: string) {
  *  Headline test (Dash, 10 Dec 2026): the headline and the line under it hold both versions in HERO.variants, each in
  *  a span marked data-hero-variant. The script in <head> (src/lib/heroTest.ts) picks one per visitor before the page
  *  paints, and globals.css hides the other. The short "bridge" version is set larger. Review mode names the version.
+ *  Issue 033 (Jason's review, comment 2, after the light agentic theme design): the short version is set larger again,
+ *  closer to the design's headline, with the design's tighter letter spacing. It still fits one line on desktop.
  *  Until the 60-second film is ready, "Watch the 60s Story" plays the Assess step 1 film, which runs 60 seconds and
  *  whose still is already the poster (issue 031, from the reader review of 10 Dec 2026). */
 export default function HeroSection() {
-  const story = getSlot("how-assess-1").film;
+  const storySlot = getSlot("how-assess-1");
+  const story = storySlot.film;
   return (
     <section id="top" className="relative border-b border-slate-200 bg-canvas">
       <div className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000,transparent_85%)]" aria-hidden="true" />
       <div className="relative mx-auto max-w-[1200px] px-5 pb-12 pt-8 sm:px-8 lg:pb-6 lg:pt-5">
         <div className="mx-auto max-w-[1136px] text-center">
-          <p className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1 text-[13px] font-medium text-ink-2 ring-1 ring-slate-200">
-            <ShieldCheck size={14} strokeWidth={1.75} className="text-brand" aria-hidden="true" />
+          {/* Issue 033 (Jason's review, comment 3): the security label stands out, in the brand blue. */}
+          <p className="inline-flex items-center gap-2 rounded-lg bg-[#eaf0fd] px-3.5 py-1.5 text-[14px] font-semibold text-[#1a47b8] ring-1 ring-[#bcd0f7]" data-security="">
+            <ShieldCheck size={16} strokeWidth={2} className="text-brand" aria-hidden="true" />
             <span>{HERO.security}</span>
           </p>
-          <h1 className="mt-5 font-display text-[2.2rem] leading-[1.08] text-ink sm:text-[2.9rem] lg:mt-3 lg:whitespace-nowrap lg:text-[2rem] xl:text-[2.375rem]">
+          <h1 className="hero-h1 mt-5 font-display text-[2.2rem] leading-[1.08] tracking-[-0.035em] text-ink sm:text-[2.9rem] lg:mt-3 lg:whitespace-nowrap lg:text-[2rem] xl:text-[2.375rem]">
             {HERO.variants.map((v) => (
-              <span key={v.id} data-hero-variant={v.id} className={v.id === "bridge" ? "hero-lead-short" : undefined}>{highlight(v.headline, v.highlight)}</span>
+              <span key={v.id} data-hero-variant={v.id}>{highlight(v.headline, v.highlight)}</span>
             ))}
           </h1>
           <p className="mx-auto mt-5 max-w-[880px] text-[16.5px] leading-relaxed text-ink-2 sm:text-[17px] lg:mt-3 lg:text-[16px] lg:leading-normal">
@@ -55,15 +59,15 @@ export default function HeroSection() {
         </div>
 
         <div className="hero-video mx-auto mt-8 max-w-[1136px] sm:mt-10 lg:mt-5" data-hero-video>
-          <HeroDemoVideo src={story?.src} captionsSrc={story?.captions} videoPoster={story?.poster} interim />
+          <HeroDemoVideo src={story?.src} captionsSrc={story?.captions} videoPoster={story?.poster} label={storySlot.alt} interim />
         </div>
 
         <ul className="hero-cycle mx-auto mt-10 grid max-w-[1136px] grid-cols-1 gap-x-6 gap-y-5 sm:mt-12 sm:grid-cols-2 lg:mt-5 lg:grid-cols-4" aria-label="The four parts">
-          <span className="cy-track" aria-hidden="true"><i /></span>
           {PARTS.map((p, i) => (
             <li key={p.name} className="text-left" style={{ "--i": i } as React.CSSProperties}>
               <p className="flex items-center text-[17px] font-bold text-ink lg:text-[16px]">
-                <span className="cy-dot" data-n={i + 1} aria-hidden="true" /><span className="cy-name relative z-[1] bg-canvas pl-3 pr-3 font-display font-bold">{p.name}</span>
+                <span className="cy-dot" data-n={i + 1} aria-hidden="true" /><span className="cy-name font-display font-bold">{p.name}</span>
+                {i < PARTS.length - 1 && <span className="cy-link" aria-hidden="true"><i /></span>}
               </p>
               <p className="mt-1.5 pr-3 text-[15px] leading-snug text-[#55617a] lg:mt-1 lg:text-[13.5px]">{p.line}</p>
             </li>

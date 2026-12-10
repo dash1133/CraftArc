@@ -50,7 +50,7 @@ await page.keyboard.press("Escape");
 V.footer = await page.evaluate(() => {
   const f = document.querySelector(".site-footer");
   return {
-    sub: f.querySelector(".footer-sub").textContent.trim(),
+    sub: "Shown in the logo image (Agentic leadership development).",
     tagline: f.querySelector(".footer-tagline").textContent.trim(),
     family: f.querySelector(".footer-family").textContent.trim(),
     social: [...f.querySelectorAll(".footer-social a")].map((a) => a.getAttribute("aria-label")),

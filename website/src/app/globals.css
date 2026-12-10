@@ -103,10 +103,25 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 .film-cc { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; padding: 6px 12px; border-radius: 8px; background: rgba(17, 30, 58, 0.86); color: #fff; font-size: 14px; line-height: 1.4; text-align: center; pointer-events: none; }
 .film-cc b { font-weight: 700; color: #ffd8b5; }
 @media (max-width: 639px) { .film-cc { font-size: 11.5px; padding: 4px 8px; bottom: 4%; max-width: 94%; } }
-/* A film's title bar on a phone: the step's title on its own line, then the sound button and the sample badge. */
+/* A step film (issue 033, Jason's comment 11): no title bar and no card. A plain row above the film holds the sound
+   button and the sample badge, and the film shows on its own with rounded corners and a soft shadow. */
+.film-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.film-sample { flex: none; font-size: 12px; font-weight: 600; line-height: 1; color: #45526e; background: #e9eef7; border-radius: 8px; padding: 7px 10px; }
+.film-box { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px #e4e9f2, 0 24px 60px -30px rgba(24, 42, 79, 0.4); background: #eef2f7; }
 @media (max-width: 639px) {
-  [data-film] .ck .ck-step-head { flex-wrap: wrap; row-gap: 7px; padding: 10px 12px; }
-  [data-film] .ck .ck-step-head b { flex: 1 0 100%; }
+  .film-bar [data-film-sound] { padding: 5px 9px; font-size: 12px; }
+  .film-sample { font-size: 11px; padding: 6px 8px; }
+}
+/* The hero film (issue 033, Jason's comment 5): it plays by itself, muted, over the still poster. "Play with sound"
+   sits bottom left and the sample badge bottom right, with the captions between them. On a phone both move to the
+   top corners, so the captions can use the full width. */
+.hero-film .hero-film-sound { position: absolute; left: 14px; bottom: 14px; }
+.hero-film .hero-film-badge { position: absolute; right: 14px; bottom: 14px; box-shadow: 0 6px 18px -8px rgba(17, 30, 58, 0.4); }
+.hero-film .hero-cc { max-width: 52%; bottom: 14px; }
+@media (max-width: 639px) {
+  .hero-film .hero-film-sound { top: 8px; bottom: auto; left: 8px; padding: 5px 8px; font-size: 11.5px; }
+  .hero-film .hero-film-badge { top: 8px; bottom: auto; right: 8px; padding: 5px 7px; font-size: 10.5px; }
+  .hero-film .hero-cc { max-width: 96%; bottom: 6px; padding: 3px 7px; font-size: 10.5px; line-height: 1.3; }
 }
 /* How it works, one part (HowItWorksSection). In the page each step title is followed by its panel (image and text).
    Phones: one column, and only the active step's panel shows, under its title.
@@ -131,8 +146,8 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    parts and the buttons, so the whole hero fits the first screen (about 470px of the screen, header included).
    It never gets narrower than 560px or wider than the content. */
 @media (min-width: 1024px) {
-  .hero-video { width: min(100%, max(560px, calc((100svh - 452px) * 16 / 9))); }
-  html:not([data-hero="board"]) .hero-video { width: min(100%, max(560px, calc((100svh - 436px) * 16 / 9))); }
+  .hero-video { width: min(100%, max(560px, calc((100svh - 458px) * 16 / 9))); }
+  html:not([data-hero="board"]) .hero-video { width: min(100%, max(560px, calc((100svh - 466px) * 16 / 9))); }
 }
 
 /* Headline test (Dash, 10 Dec 2026, src/lib/heroTest.ts): the <head> script sets data-hero on <html> before the page
@@ -141,21 +156,30 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    desktop. */
 html:not([data-hero="board"]) [data-hero-variant="board"],
 html[data-hero="board"] [data-hero-variant="bridge"] { display: none; }
-.hero-lead-short { font-size: 2.6rem; }
+/* The short version's size is set on the headline itself, so its line box matches the text (issue 033). */
+html:not([data-hero="board"]) .hero-h1 { font-size: 2.6rem; }
 .hero-sub-short { font-size: 18px; }
-@media (min-width: 640px) { .hero-lead-short { font-size: 3.2rem; } .hero-sub-short { font-size: 20px; } }
-@media (min-width: 1024px) { .hero-lead-short { font-size: 3rem; } .hero-sub-short { font-size: 19px; } }
-@media (min-width: 1280px) { .hero-lead-short { font-size: 3.4rem; } }
+@media (min-width: 640px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.2rem; } .hero-sub-short { font-size: 20px; } }
+@media (min-width: 1024px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.5rem; } .hero-sub-short { font-size: 19px; } }
+@media (min-width: 1280px) { html:not([data-hero="board"]) .hero-h1 { font-size: 4.25rem; } }
 
 /* Hero cycle (redesign of 2 Dec 2026): Define, Assess, Plan and Grow as steps 1 to 4 on one line under the video.
    Each step lights up in turn every 1.8 seconds while the line fills, so the loop reads as a repeating cycle. Light
    agentic theme (5 Dec 2026): 30px circles, and the lit step's name turns blue. The numbers come from CSS. With
-   reduced motion nothing moves and step 1 stays lit. */
+   reduced motion nothing moves and step 1 stays lit.
+   Issue 033 (Jason's review, comments 6 and 7): the names have no background box, and the lit circle's glow no longer
+   touches its name. The line is drawn in three pieces, each from a name to the next circle (desktop only), so it
+   never runs behind the text. Each piece fills while its step is lit. */
 .hero-cycle { position: relative; }
 .hero-cycle .cy-dot { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; position: relative; z-index: 1; }
 .hero-cycle .cy-dot::before { content: attr(data-n); }
-.hero-cycle .cy-track { position: absolute; left: 15px; right: calc(25% - 15px); top: 14px; height: 2px; border-radius: 2px; background: #dce4f3; overflow: hidden; }
-.hero-cycle .cy-track > i { display: block; height: 100%; width: 0; background: var(--color-brand); }
+.hero-cycle .cy-name { padding-left: 14px; padding-right: 12px; }
+.hero-cycle .cy-link { display: none; }
+@media (min-width: 1024px) {
+  /* The piece runs across the gap between the columns (24px, gap-x-6) and stops at the next circle. */
+  .hero-cycle .cy-link { display: block; flex: 1 1 auto; min-width: 12px; height: 2px; margin-right: -24px; border-radius: 2px; background: #dce4f3; overflow: hidden; }
+  .hero-cycle .cy-link > i { display: block; height: 100%; width: 0; background: var(--color-brand); }
+}
 .hero-cycle li:first-child .cy-dot { background: var(--color-brand); color: #fff; box-shadow: none; }
 .hero-cycle li:first-child .cy-name { color: var(--color-brand); }
 @media (prefers-reduced-motion: no-preference) {
@@ -163,12 +187,15 @@ html[data-hero="board"] [data-hero-variant="bridge"] { display: none; }
   .hero-cycle li .cy-name { animation: cy-name 7.2s infinite; animation-delay: calc(var(--i) * 1.8s); }
   .hero-cycle li:first-child .cy-dot { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; }
   .hero-cycle li:first-child .cy-name { color: var(--color-ink); }
-  .hero-cycle .cy-track > i { animation: cy-fill 7.2s linear infinite; }
+  .hero-cycle li:nth-child(1) .cy-link > i { animation: cy-l1 7.2s linear infinite; }
+  .hero-cycle li:nth-child(2) .cy-link > i { animation: cy-l2 7.2s linear infinite; }
+  .hero-cycle li:nth-child(3) .cy-link > i { animation: cy-l3 7.2s linear infinite; }
 }
-@keyframes cy-dot { 0%, 24% { background: var(--color-brand); color: #fff; box-shadow: 0 0 0 6px rgba(36, 93, 229, 0.16); transform: scale(1.1); } 25%, 100% { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; transform: none; } }
+@keyframes cy-dot { 0%, 24% { background: var(--color-brand); color: #fff; box-shadow: 0 0 0 5px rgba(36, 93, 229, 0.16); transform: scale(1.06); } 25%, 100% { background: #fff; color: #55617a; box-shadow: inset 0 0 0 1.5px #c9d6f2; transform: none; } }
 @keyframes cy-name { 0%, 24% { color: var(--color-brand); } 25%, 100% { color: var(--color-ink); } }
-@keyframes cy-fill { 0% { width: 0; } 75% { width: 100%; } 100% { width: 100%; } }
-@media (max-width: 1023px) { .hero-cycle .cy-track { display: none; } .hero-cycle .cy-name { background: transparent; } }
+@keyframes cy-l1 { 0% { width: 0; } 25%, 100% { width: 100%; } }
+@keyframes cy-l2 { 0%, 25% { width: 0; } 50%, 100% { width: 100%; } }
+@keyframes cy-l3 { 0%, 50% { width: 0; } 75%, 100% { width: 100%; } }
 
 /* What makes us distinctive: one pain and its solution per slide (DistinctiveSection). Native horizontal scroll with
    snap points and one card in view at every width (Dash, 1 Dec 2026: no card cut off at the edge). The 8px side padding (px-2 on the track) gives the
@@ -236,32 +263,26 @@ dialog { margin: auto; }
 }
 
 /* ---------- footer ----------
-   The markup is unchanged (src/content/footer.ts, tests/footer.snapshot.html): same words, links and anchors.
+   The markup is in src/content/footer.ts (tests/footer.snapshot.html).
    Light agentic theme (5 Dec 2026, Dash chose the navy footer): navy background, white headings, light blue accents,
-   and the copyright under the privacy note. The logo and the wordmark sit on one line, with the line under them. */
+   and the copyright under the privacy note. Issue 033 (Jason's review, comments 12 to 14): Dash's logo in its light
+   version, the AgenticPM mark beside the family line, and the social links as plain one-color icons. */
 .site-footer { background: #111e3a; color: #c9d3e8; font-size: 1rem; }
 .footer-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 2fr); gap: 48px; padding-top: 64px; padding-bottom: 44px; }
-.footer-logo { display: inline-grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; row-gap: 14px; text-decoration: none; }
-.footer-logo img { width: 32px; height: 32px; border-radius: 8px; }
-.footer-lockup { display: contents; }
-.footer-lockup .wordmark { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.14em; line-height: 1.1; }
-.site-footer .w-craft, .site-footer .w-arc { color: #fff; }
-.footer-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9db8ff; }
-.footer-tagline { margin: 14px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #fff; }
+.footer-logo { display: inline-block; text-decoration: none; }
+.footer-logo img { display: block; height: 44px; width: auto; }
+.footer-tagline { margin: 20px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #fff; }
 .footer-tagline .hl { color: inherit; }
-.footer-family { margin: 14px 0 18px; font-size: 14px; color: #c9d3e8; }
+.footer-family { margin: 14px 0 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #c9d3e8; }
 .footer-family a { color: #9db8ff; text-decoration: underline; text-underline-offset: 2px; }
 .footer-family a:hover { color: #fff; }
-.footer-social { list-style: none; padding: 0; margin: 0; display: flex; align-items: center; }
-.footer-social li + li { border-left: 1px solid rgba(255, 255, 255, 0.14); }
-.footer-social a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; text-decoration: none; font-weight: 600; font-size: 0.875rem; color: #c9d3e8; }
-.footer-social li:first-child a { padding-left: 0; }
-.footer-social svg { height: 18px; width: auto; display: block; }
-.footer-social .soc-x svg { height: 22px; }
-.footer-social .soc-x svg rect { fill: #fff; }
-.footer-social .soc-x svg path { fill: #111e3a; }
-.footer-social .soc-li span { color: inherit; }
-.footer-social a:hover { color: #fff; }
+/* The AgenticPM mark as its design system draws it: the white glyph on the AgenticPM blue, in a rounded square. */
+.apm-mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #0045d1; }
+.apm-mark svg { width: 15px; height: auto; display: block; }
+.footer-social { list-style: none; padding: 0; margin: 0 0 0 -8px; display: flex; align-items: center; gap: 4px; }
+.footer-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #aebbd6; transition: color 0.15s ease, background-color 0.15s ease; }
+.footer-social a:hover, .footer-social a:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.footer-social svg { width: 20px; height: 20px; display: block; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .footer-head { font-size: 13px; font-weight: 700; color: #fff; margin: 0 0 8px; }
 .footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }

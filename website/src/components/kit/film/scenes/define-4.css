@@ -14,8 +14,11 @@
 .ck .f-define-4-lang { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid #e4e9f2; font-size: 15px; font-weight: 600; color: #55617a; }
 .ck .f-define-4-lang .ck-ico { width: 15px; height: 15px; }
 .ck .f-define-4-lang-on { border-color: #245de5; background: #eef3fd; color: #245de5; }
-.ck .f-define-4-ask { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; border-radius: 14px; background: #f1f5f9; font-size: 18px; line-height: 1.4; color: #182a4f; }
-.ck .f-define-4-ask .ck-orb { --d: 24px; margin-top: 1px; }
+/* The agent's turn mirrors the person's: its orb sits outside the bubble, on the left, at the bubble's foot, as the
+   person's avatar sits outside theirs on the right (Jason, 8 Dec 2026). */
+.ck .f-define-4-ask { display: flex; justify-content: flex-start; align-items: flex-end; gap: 10px; }
+.ck .f-define-4-ask > span { max-width: 360px; padding: 12px 14px; border-radius: 14px; background: #f1f5f9; font-size: 18px; line-height: 1.4; color: #182a4f; }
+.ck .f-define-4-ask > .ck-orb { --d: 28px; flex: none; }
 .ck .f-define-4-you { display: flex; justify-content: flex-end; align-items: flex-end; gap: 10px; }
 .ck .f-define-4-you > span { max-width: 340px; padding: 12px 14px; border-radius: 14px; background: #eaf1fd; font-size: 18px; line-height: 1.4; color: #182a4f; }
 .ck .f-define-4-you > i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #245de5; color: #fff; font-style: normal; font-size: 13px; font-weight: 600; }

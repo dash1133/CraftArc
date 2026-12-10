@@ -8,11 +8,11 @@ import StepVisual from "../visuals/StepVisual";
 import StepFilm from "../visuals/StepFilm";
 import { PartIcon } from "../visuals/ui";
 
-// The unchanged footer links to these anchors (Review Cycle, Leadership Cockpit, Development Arc).
+// Older links land on these anchors (the footer's Review Cycle, Leadership Cockpit and Development Arc until issue 032).
 /** A step slot's picture: its product film (Assess step 1, the pilot of 6 Dec 2026) or its live product view. */
 function slotVisual(id: ReturnType<typeof stepSlotId>) {
   const slot = getSlot(id);
-  if (slot.visual === "film" && slot.film && slot.part && slot.step) return <StepFilm part={slot.part} step={slot.step} film={slot.film} label={slot.alt ?? ""} />;
+  if (slot.visual === "film" && slot.film) return <StepFilm film={slot.film} label={slot.alt ?? ""} />;
   return slot.visual ? <StepVisual id={id} label={slot.alt ?? ""} /> : undefined;
 }
 
@@ -187,7 +187,8 @@ function PartPanel({ part, shown }: { part: HowPart; shown: boolean }) {
               >
                 <figure className="m-0">
                   <div className="how-frame">
-                    <ImageSlot id={id} className="shadow-[0_24px_60px_-30px_rgba(24,42,79,0.4)]" visual={slotVisual(id)} />
+                    {/* A film carries its own shadow on the video (issue 033): no card around it. */}
+                    <ImageSlot id={id} className={getSlot(id).visual === "film" ? "" : "shadow-[0_24px_60px_-30px_rgba(24,42,79,0.4)]"} visual={slotVisual(id)} />
                   </div>
                   <figcaption className="mt-4 text-[15px] leading-[1.65] text-[#45526e] sm:text-[16px]">{s.body}</figcaption>
                 </figure>

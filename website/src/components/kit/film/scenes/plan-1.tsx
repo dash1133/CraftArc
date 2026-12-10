@@ -35,7 +35,10 @@ const TREND = { years: ["FY24", "FY25", "FY26"], lines: [
   { label: "Principal", v: [27, 22, 18], color: "#90a1b9", w: 1.5 },
   { label: "MD", v: [21, 7, 0], color: "#cad5e2", w: 1.5 },
 ] };
-const LABEL_DY: Record<string, number> = { All: -6, Principal: 2.5, MD: 2, Partner: 0 };
+const LABEL_DY: Record<string, number> = { All: -5, Principal: 2.5, MD: 2.5, Partner: 0 };
+/** The trend chart's type, in its viewBox units: about the size of the card's own text once drawn (Jason, 8 Dec 2026:
+ *  the chart's labels read larger than the card around them). */
+const CHART_FONT = 6.4;
 
 /** The answer card: the question, the agent's read with its next action, the evidence, and a follow-up. */
 function Insight({ title, q, yr, read, action, foot, style, children }: {
@@ -101,21 +104,21 @@ function Heat({ t, from }: { t: number; from: number }) {
 }
 
 function Trend({ t, from }: { t: number; from: number }) {
-  const W = 300, H = 84, x0 = 30, x1 = 226, y0 = 5, y1 = 60;
+  const W = 300, H = 96, x0 = 26, x1 = 232, y0 = 6, y1 = 76;
   const X = (i: number) => x0 + (i / 2) * (x1 - x0);
   const Y = (v: number) => y1 - (v / 100) * (y1 - y0);
   const p = Math.min(1, Math.max(0, (t - from) / 1400));
   const drawn = 1 - Math.pow(1 - p, 3);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={440} role="img" aria-label="Share below target by level, FY24 to FY26">
-      {[0, 40, 80].map((v) => <g key={v}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={Y(v) + 3} fontSize="8" textAnchor="end" fill="#62748e" fontFamily="Inter, sans-serif">{v}%</text></g>)}
+      {[0, 40, 80].map((v) => <g key={v}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={Y(v) + 2.2} fontSize={CHART_FONT} textAnchor="end" fill="#62748e" fontFamily="Inter, sans-serif">{v}%</text></g>)}
       {TREND.lines.map((l) => (
         <g key={l.label}>
           <polyline points={l.v.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={l.color} strokeWidth={l.w} strokeLinejoin="round" style={{ strokeDasharray: 400, strokeDashoffset: 400 * (1 - drawn) }} />
-          <text x={X(2) + 6} y={Y(l.v[2]) + 3 + LABEL_DY[l.label]} fontSize="8.5" fill={l.label === "MD" ? "#90a1b9" : l.color} fontWeight={l.label === "All" ? 700 : 500} fontFamily="Inter, sans-serif" style={{ opacity: Math.max(0, (p - 0.7) / 0.3) }}>{l.label} {l.v[2]}%</text>
+          <text x={X(2) + 6} y={Y(l.v[2]) + 2.2 + LABEL_DY[l.label]} fontSize={CHART_FONT} fill={l.label === "MD" ? "#90a1b9" : l.color} fontWeight={l.label === "All" ? 700 : 500} fontFamily="Inter, sans-serif" style={{ opacity: Math.max(0, (p - 0.7) / 0.3) }}>{l.label} {l.v[2]}%</text>
         </g>
       ))}
-      {TREND.years.map((y, i) => <text key={y} x={X(i)} y={H - 4} fontSize="8.5" textAnchor="middle" fill="#62748e" fontFamily="Inter, sans-serif">{y}</text>)}
+      {TREND.years.map((y, i) => <text key={y} x={X(i)} y={H - 6} fontSize={CHART_FONT} textAnchor="middle" fill="#62748e" fontFamily="Inter, sans-serif">{y}</text>)}
     </svg>
   );
 }

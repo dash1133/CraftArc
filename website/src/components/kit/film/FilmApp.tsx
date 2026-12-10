@@ -208,10 +208,13 @@ export const ORB_H = 84;
  *  (`ORB_H`, plus `TRAY_H` while the replies show), the orb rises above the replies while they show, and an older turn
  *  cut at the top fades out rather than ending hard.
  *  `width` is in the kit's pixels (600 for a conversation on its own, centered; about 400 beside a work panel). */
-export function AgentColumn({ t, width = 600, placeholder, live = false, orb, orbStyle, replies, menu, plusTap, voiceTap, side, children }: {
+export function AgentColumn({ t, width = 600, placeholder, live = false, orb, orbStyle, orbRoom = ORB_H, replies, menu, plusTap, voiceTap, side, children }: {
   t: number; width?: number; placeholder: string; live?: boolean;
   /** The orb's state while voice is live, and its style (such as `appear(...)`). */
   orb?: OrbState; orbStyle?: CSSProperties;
+  /** The room the conversation keeps clear for the orb (ORB_H by default). A conversation that fills the column down to
+   *  the orb gives it more, so the orb's ring and label never touch the newest turn (Jason, 8 Dec 2026, Define step 3). */
+  orbRoom?: number;
   /** Quick replies docked on the composer: the options, the one picked, and their style (such as `appear(...)`). */
   replies?: { options: string[]; picked?: number; style?: CSSProperties };
   menu?: { node: ReactNode; style?: CSSProperties };
@@ -225,7 +228,7 @@ export function AgentColumn({ t, width = 600, placeholder, live = false, orb, or
   const lift = replies ? Math.min(1, Math.max(0, Number(replies.style?.opacity ?? 1))) : 0;
   return (
     <div className={`film-col ${side ? "film-side" : ""}`} style={{ width }}>
-      <div className="film-feed film-scroll" style={{ paddingBottom: (orb ? ORB_H : 8) + TRAY_H * lift }}>
+      <div className="film-feed film-scroll" style={{ paddingBottom: (orb ? orbRoom : 8) + TRAY_H * lift }}>
         {children}
         <div className="film-fill" />
       </div>

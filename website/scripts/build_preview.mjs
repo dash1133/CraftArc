@@ -48,8 +48,11 @@ let js = result.outputFiles[0].text
   .replaceAll("assets/img/logo-mark.svg", logo)
   .replaceAll("</script", "<\\/script");
 
-// Brand images (the CraftArc logo in the app frame) are embedded like the logo above.
-js = js.replace(/"\/brand\/([\w.-]+\.webp)"/g, (_, f) => `"data:image/webp;base64,${readFileSync(join(SITE, "public", "brand", f)).toString("base64")}"`);
+// Brand images (the CraftArc logo in the header and the app frame, its light version in the footer, issue 033) are
+// embedded like the logo above. The footer's markup refers to its file without the leading slash.
+const brandUri = (f) => `data:image/webp;base64,${readFileSync(join(SITE, "public", "brand", f)).toString("base64")}`;
+js = js.replace(/(?<![/\w])brand\/craftarc-logo-light\.webp/g, brandUri("craftarc-logo-light.webp"));
+js = js.replace(/"\/brand\/([\w.-]+\.webp)"/g, (_, f) => `"${brandUri(f)}"`);
 
 // The step films (issue 026): the poster and the captions are embedded, so they always load (the artifact host does
 // not serve .vtt files). The video is published beside the page as the artifact's own file, at films/<name>, so the

@@ -2,8 +2,9 @@
    bars); in the app, the framework grid and its skills, at the work panel's size. */
 .ck .f-define-1-head { display: inline-flex; align-items: baseline; gap: 8px; font-weight: 400; color: var(--ck-muted); font-size: 10.5px; }
 .ck .f-define-1-head b { font-size: 11.5px; font-weight: 600; color: var(--ck-ink); }
-.ck .f-define-1-view { height: 100%; display: grid; align-content: center; justify-items: center; }
-.ck .f-define-1-box { width: 100%; height: 372px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 4px 8px; }
+.ck .f-define-1-view { height: 100%; display: grid; align-content: start; justify-items: center; }
+/* Top-aligned, as in the app, with rows tall enough to fill the panel (Jason, 8 Dec 2026: no band of white space). */
+.ck .f-define-1-box { width: 100%; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 12px 8px 4px; }
 .ck .f-define-1-gt { display: grid; gap: 1px; margin-bottom: 4px; }
 .ck .f-define-1-gt b { font-size: 14px; color: var(--ck-ink); }
 .ck .f-define-1-gt span { font-size: 11.5px; color: var(--ck-ink-2); }
@@ -12,11 +13,14 @@
 .ck .f-define-1-grid.ck-fgrid { grid-template-columns: 200px repeat(3, minmax(0, 1fr)); font-size: 12px; }
 .ck .f-define-1-grid .ck-fgrid-h { padding: 6px 10px; font-size: 10px; }
 .ck .f-define-1-grid .ck-fgrid-g { padding: 3px 10px; font-size: 9.5px; }
-.ck .f-define-1-grid .ck-fgrid-n, .ck .f-define-1-grid .ck-fgrid-c { height: 32px; padding: 0 10px; }
-.ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-n, .ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-c { height: auto; padding: 12px 10px; line-height: 1.45; }
+.ck .f-define-1-grid .ck-fgrid-n, .ck .f-define-1-grid .ck-fgrid-c { height: 42px; padding: 0 10px; }
+.ck .f-define-1-grid .ck-fgrid-g { padding: 5px 10px; }
+.ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-n, .ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-c { height: auto; padding: 18px 10px; line-height: 1.55; }
+.ck .f-define-1-grid.ck-fgrid-tall .ck-fgrid-n { align-items: flex-start; }
 .ck .f-define-1-mini { display: grid; grid-template-columns: 228px repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 0; align-items: center; }
 .ck .f-define-1-mh { font-size: 14px; font-weight: 600; color: #55617a; padding-bottom: 8px; }
 .ck .f-define-1-mg { grid-column: 1 / -1; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a97ad; padding: 10px 0 2px; border-top: 1px solid #e4e9f2; }
 .ck .f-define-1-mn { font-size: 16.5px; font-weight: 500; color: #182a4f; height: 38px; display: flex; align-items: center; white-space: nowrap; }
 .ck .f-define-1-mc { height: 38px; display: flex; align-items: center; }
 .ck .f-define-1-mc i { display: block; height: 10px; border-radius: 5px; background: #dfe7f5; }
+.ck .f-define-1-grid.ck-fgrid-tall .ck-blur { -webkit-line-clamp: 3; }

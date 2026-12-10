@@ -7,21 +7,24 @@ import { WHY_NOW } from "@/content/copy";
  *  nothing is added to the copy, and they are hidden from screen readers, which read the paragraph. Light agentic
  *  theme (5 Dec 2026): taller cards with a larger picture panel, as in the design. Dash, 5 Dec 2026, let Why now grow
  *  (the 1 Dec rule that it nearly shares a screen with What makes us distinctive no longer applies). The numbers come
- *  from CSS. */
+ *  from CSS.
+ *  Issue 033 (Jason's review of 8 Dec 2026, comments 8 and 9): larger lead-ins, and on desktop the three cards share
+ *  one row grid (CSS subgrid), so the lead-ins, the pictures and the paragraphs line up across the cards and the three
+ *  pictures have the same height. */
 export default function WhyNowSection() {
   return (
     <section id="why-now" className="bg-white">
       <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-[104px]">
         <h2 className="font-display text-[2.3rem] leading-[1.12] text-ink sm:text-[2.75rem]">{WHY_NOW.title}</h2>
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-6" data-columns>
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto] lg:gap-x-6 lg:gap-y-0" data-columns>
           {WHY_NOW.items.map((it, i) => {
             const verify = "verify" in it ? it.verify : null;
             const [before, after] = verify ? it.body.split(verify.text) : [it.body, ""];
             return (
-              <article key={it.lead} data-column className="lift flex flex-col rounded-[20px] border border-[#e4e9f2] bg-canvas p-3">
+              <article key={it.lead} data-column className="lift flex flex-col rounded-[20px] border border-[#e4e9f2] bg-canvas p-3 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
                 <div className="px-2 pb-[18px] pt-3">
                   <span className="why-n font-display text-[15px] font-bold text-accent" data-n={`0${i + 1}`} aria-hidden="true" />
-                  <h3 data-lead className="mt-2 min-h-[2.5em] font-display text-[1.375rem] leading-[1.25] text-ink">{it.lead}</h3>
+                  <h3 data-lead className="mt-2 font-display text-[1.5rem] leading-[1.2] text-ink lg:text-[1.75rem]">{it.lead}</h3>
                 </div>
                 <div data-picture className="dots-light flex min-h-[236px] flex-col justify-center rounded-[14px] border border-[#edf1f7] bg-white p-5" aria-hidden="true">
                   {i === 0 && <Asked />}

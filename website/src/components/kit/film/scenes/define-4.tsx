@@ -84,7 +84,7 @@ export default function Scene({ t }: { t: number }) {
                 <span className={`f-define-4-lang ${active === i ? "f-define-4-lang-on" : ""}`}><Globe className="ck-ico" aria-hidden="true" />{p.lang}</span>
               </div>
               {shown(t, at(p.ask)) && (
-                <div className="f-define-4-ask" style={appear(t, at(p.ask))}><span className="ck-orb" aria-hidden="true" />{line(p.ask)}</div>
+                <div className="f-define-4-ask" style={appear(t, at(p.ask))}><i className="ck-orb" aria-hidden="true" /><span>{line(p.ask)}</span></div>
               )}
               {shown(t, at(p.you, 200)) && (
                 <div className="f-define-4-you" style={appear(t, at(p.you, 200))}><span><Spoken tl={tl} t={t} id={p.you} /></span><i aria-hidden="true">{p.initial}</i></div>
