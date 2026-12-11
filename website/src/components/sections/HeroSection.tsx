@@ -31,7 +31,10 @@ function emphasize(text: string, words: readonly string[]) {
  *  (Dash, 1 Dec 2026), so its size is set to fit the content width.
  *  Headline test (Dash, 10 Dec 2026): the headline and the line under it hold both versions in HERO.variants, each in
  *  a span marked data-hero-variant. The script in <head> (src/lib/heroTest.ts) picks one per visitor before the page
- *  paints, and globals.css hides the other. The short "bridge" version is set larger. Review mode names the version.
+ *  paints, and globals.css hides the others. The short "bridge" version is set larger. Review mode names the version.
+ *  Issue 036 (Dash, 11 Dec 2026): a third version, "develop", with Dash's headline "Develop the leaders you have into
+ *  the leaders you want" and the line "Bridge the leadership gap efficiently through AI". Its line takes the short
+ *  version's prominent style, and its longer headline is sized to stay on one line on desktop.
  *  Issue 033 (Jason's review, comment 2, after the light agentic theme design): the short version is set larger again,
  *  closer to the design's headline, with the design's tighter letter spacing. It still fits one line on desktop.
  *  Until the 60-second film is ready, the hero plays the Assess step 1 film, which runs 60 seconds and whose still is
@@ -62,11 +65,11 @@ export default function HeroSection() {
           </h1>
           <p className="mx-auto mt-5 max-w-[880px] text-[16.5px] leading-relaxed text-ink-2 sm:text-[17px] lg:mt-3 lg:text-[16px] lg:leading-normal">
             {HERO.variants.map((v) => (
-              <span key={v.id} data-hero-variant={v.id} className={v.id === "bridge" ? "hero-sub-short" : undefined}>{emphasize(v.bridge, v.emphasis)}</span>
+              <span key={v.id} data-hero-variant={v.id} className={v.id === "board" ? undefined : "hero-sub-short"}>{emphasize(v.bridge, v.emphasis)}</span>
             ))}
           </p>
           {HERO.variants.map((v) => (
-            <span key={v.id} data-hero-variant={v.id} className="ph-badge mt-2">{`Headline test: the ${v.id === "bridge" ? "Bridge" : "Board"} version (add ?hero=${v.id === "bridge" ? "board" : "bridge"} for the other)`}</span>
+            <span key={v.id} data-hero-variant={v.id} className="ph-badge mt-2">{`Headline test: the ${v.id[0].toUpperCase()}${v.id.slice(1)} version (add ${HERO.variants.filter((o) => o.id !== v.id).map((o) => `?hero=${o.id}`).join(" or ")} for another)`}</span>
           ))}
           <HeroTestBeacon />
         </div>

@@ -279,3 +279,8 @@ dash: Develop leaders you have into the leaders you want
 # Dash, 10 Dec 2026 (issue 034): "Develop leaders you HAVE into the leaders you WANT - make it more prominent - still a
 # subtitle", then (issue 035) "wanted emphasis and not capitals, switch to bold - leaders you have and leaders you
 # want". The words stay as above. The page sets those two phrases in bold.
+# The third hero version (Dash, 11 Dec 2026, issue 036: "alternate title - Develop the leaders you have into the
+# leaders you want tagline Bridge the leadership gap efficiently through AI"). His headline and the line under it,
+# exactly as he wrote them.
+dash: Develop the leaders you have into the leaders you want
+dash: Bridge the leadership gap efficiently through AI

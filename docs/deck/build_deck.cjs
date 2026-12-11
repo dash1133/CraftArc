@@ -40,6 +40,7 @@ const COPY = loadCopy();
 const { HERO, PARTS, WHY_NOW, DISTINCTIVE, PROOF, HOW, TRUST, CTA } = COPY;
 const BRIDGE = HERO.variants.find((v) => v.id === "bridge");
 const BOARD = HERO.variants.find((v) => v.id === "board");
+const DEVELOP = HERO.variants.find((v) => v.id === "develop");
 const PS = DISTINCTIVE.tabs.find((t) => t.id === "professional-services");
 
 // First sentence, or the first n sentences, of a verbatim paragraph.
@@ -242,9 +243,10 @@ async function main() {
       s.addText(p.line, { x: x + 0.22, y: cy + 0.82, w: cw - 0.44, h: 0.9, fontSize: 12.5, color: T.ink, valign: "top", margin: 0, isTextBox: true, objectName: `part ${p.name} line` });
     });
     s.addNotes(notes(
-      "Hero, as on the website (craftarc.ai). The page runs a headline test with two versions.",
+      "Hero, as on the website (craftarc.ai). The page runs a headline test with three versions.",
       `Version shown first (bridge): ${BRIDGE.headline}. ${BRIDGE.bridge}.`,
-      `The other version (board, from the final copy): ${BOARD.headline} ${BOARD.bridge}`,
+      `Second version (board, from the final copy): ${BOARD.headline} ${BOARD.bridge}`,
+      `Third version (develop, Dash, 11 Dec 2026): ${DEVELOP.headline}. ${DEVELOP.bridge}.`,
       `Security label: ${HERO.security}.`,
       PARTS.map((p, i) => `${i + 1}. ${p.name}: ${p.line}`).join("\n"),
       `Call to action on the site: ${CTA.primary}. The hero film plays in the video slot, with ${CTA.watch} as its play button.`,

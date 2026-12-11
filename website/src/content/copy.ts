@@ -45,7 +45,10 @@ export const NAV = [
  *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). `emphasis` are the phrases of
  *  the line under it that the page sets in bold. Dash, 10 Dec 2026: "Develop leaders you HAVE into the leaders you WANT
  *  - make it more prominent - still a subtitle" (issue 034), then "wanted emphasis and not capitals, switch to bold -
- *  leaders you have and leaders you want" (issue 035). The words are unchanged. */
+ *  leaders you have and leaders you want" (issue 035). The words are unchanged.
+ *  "develop" is Dash's third version, added on 11 Dec 2026 (issue 036): "alternate title - Develop the leaders you have
+ *  into the leaders you want tagline Bridge the leadership gap efficiently through AI". Both lines are kept exactly as
+ *  he wrote them. The page sets "the leaders you want" in the brand blue, like the other versions' highlights. */
 export const HERO = {
   security: "SOC 2 Type 2",
   variants: [
@@ -61,6 +64,13 @@ export const HERO = {
       headline: "Can you show your board today how deep your bench really is?",
       highlight: "how deep your bench",
       bridge: "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:",
+      emphasis: [],
+    },
+    {
+      id: "develop",
+      headline: "Develop the leaders you have into the leaders you want",
+      highlight: "the leaders you want",
+      bridge: "Bridge the leadership gap efficiently through AI",
       emphasis: [],
     },
   ],

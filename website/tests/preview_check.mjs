@@ -87,10 +87,11 @@ await test("same page as the live site: the six sections, the headline and the f
   const ids = await p.$$eval("#main > section", (els) => els.map((e) => e.id));
   assert(ids.join(",") === liveIds.join(","), `sections ${ids.join(",")} vs live ${liveIds.join(",")}`);
   assert(ids.join(",") === "top,why-now,distinctive,proof,how,trust", `the final copy's six sections (${ids.join(",")})`);
-  // The hero headline test (Dash, 10 Dec 2026): one of the two versions shows, picked before the page renders.
+  // The hero headline test (Dash, 10 Dec 2026, a third version since issue 036): one version shows, picked before the
+  // page renders.
   const h1 = (await p.locator("h1").innerText()).trim();
-  assert(["Bridge your leadership gap", "Can you show your board today how deep your bench really is?"].includes(h1), `headline: one of the two versions (${h1})`);
-  assert(["bridge", "board"].includes(await p.evaluate(() => document.documentElement.dataset.hero)), "the headline test picked a version");
+  assert(["Bridge your leadership gap", "Can you show your board today how deep your bench really is?", "Develop the leaders you have into the leaders you want"].includes(h1), `headline: one of the three versions (${h1})`);
+  assert(["bridge", "board", "develop"].includes(await p.evaluate(() => document.documentElement.dataset.hero)), "the headline test picked a version");
   const fontOk = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px Inter") || [...document.fonts].some((f) => f.status === "loaded"); });
   assert(fontOk, "embedded fonts load");
   await ctx.close();

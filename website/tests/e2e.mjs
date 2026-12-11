@@ -111,11 +111,13 @@ const STEPS = { Define: 6, Assess: 7, Plan: 4, Grow: 4 };
 const HERO_LINES = ["Set one clear standard for what great looks like at every level.", "Know each leader's strengths and gaps, based on evidence, not opinion.", "Close the gap between the bench you need and the bench you have.", "Prepare leaders for their next role, and spot who's off track."];
 const HEADLINE = "Can you show your board today how deep your bench really is?";
 const BOARD_LINE = "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:";
-// The hero headline test (Dash, 10 Dec 2026): his new headline and line, then the final copy's.
-const HERO_VERSIONS = { bridge: ["Bridge your leadership gap", "Develop leaders you have into the leaders you want"], board: [HEADLINE, BOARD_LINE] };
+// The hero headline test (Dash, 10 Dec 2026): his new headline and line, then the final copy's, then (issue 036,
+// Dash, 11 Dec 2026) his third version.
+const DEVELOP = ["Develop the leaders you have into the leaders you want", "Bridge the leadership gap efficiently through AI"];
+const HERO_VERSIONS = { bridge: ["Bridge your leadership gap", "Develop leaders you have into the leaders you want"], board: [HEADLINE, BOARD_LINE], develop: DEVELOP };
 // How each version's line reads on screen. Issue 034 showed "have" and "want" in capitals, and issue 035 (Dash,
 // 10 Dec 2026: "wanted emphasis and not capitals") went back to the words as written, with two phrases in bold.
-const HERO_SHOWN = { bridge: "Develop leaders you have into the leaders you want", board: BOARD_LINE };
+const HERO_SHOWN = { bridge: "Develop leaders you have into the leaders you want", board: BOARD_LINE, develop: DEVELOP[1] };
 const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Book a Briefing")
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
 const ROLES = ["Research", "Recommend", "Decide"];
@@ -182,6 +184,13 @@ await test("navbar: sticky, the five section names as links that land, and Reque
   eq(look.header, "rgb(36, 93, 229)", "the header button in the brand blue");
   await openForm(page);
   await ctx.close();
+  // Issue 036: the logo, the five links and the button fit at every desktop and tablet width, with no sideways scroll.
+  for (const width of [1024, 1100, 1280]) {
+    const { ctx: c2, page: p2 } = await openPage({ viewport: { width, height: 800 } });
+    const fit = await p2.evaluate(() => ({ sw: document.documentElement.scrollWidth, btn: Math.round(document.querySelector('header [data-cta="header"]').getBoundingClientRect().right) }));
+    assert(fit.sw === width && fit.btn <= width, `the header fits at ${width}px (page ${fit.sw}px, button ends at ${fit.btn}px)`);
+    await c2.close();
+  }
 });
 
 await test("hero: security label, headline, bridge line and the four parts in the final wording, no buttons (issue 034)", async () => {
@@ -225,6 +234,17 @@ await test("hero: security label, headline, bridge line and the four parts in th
   eq(sub.em.join(" | "), "leaders you have none 700 | leaders you want none 700", "the two phrases in bold, no capitals");
   assert(sub.size >= 22 && sub.size <= sub.h1 * 0.45, `more prominent, still a subtitle (${sub.size}px under a ${sub.h1}px headline)`);
   eq(sub.color, "rgb(24, 42, 79)", "in the ink color");
+  // Issue 036 (Dash, 11 Dec 2026): the third version's line takes the same prominent style, and its longer headline
+  // stays on one line on desktop.
+  await page.goto(`${BASE}/?hero=develop`, { waitUntil: "load" });
+  const dev = await page.evaluate(() => {
+    const line = document.querySelector('#top h1 + p [data-hero-variant="develop"]'); const h1 = document.querySelector("#top h1");
+    return { size: parseFloat(getComputedStyle(line).fontSize), h1: parseFloat(getComputedStyle(h1).fontSize), color: getComputedStyle(line).color,
+      lines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), over: h1.scrollWidth - h1.clientWidth };
+  });
+  assert(dev.size >= 22 && dev.size <= dev.h1 * 0.6, `the develop line is prominent, still a subtitle (${dev.size}px under a ${dev.h1}px headline)`);
+  eq(dev.color, "rgb(24, 42, 79)", "the develop line in the ink color");
+  assert(dev.lines === 1 && dev.over <= 0, `the develop headline on one line, nothing cut (${dev.lines} lines, ${dev.over}px over)`);
   // Issue 034: "Increase the size of the boxes and its prominence - feel lost near the video". Each part is a white
   // card, one size per row, with its number, name, icon and line, and the parts are never told apart by hue.
   const cards = await page.$$eval("#top ul > li", (els) => els.map((li) => {
@@ -239,7 +259,7 @@ await test("hero: security label, headline, bridge line and the four parts in th
   await ctx.close();
 });
 
-await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, then the four parts, and on desktop all of it in the first screen (Dash, 1 Dec), for both headline versions", async () => {
+await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video slot, then the four parts, and on desktop all of it in the first screen (Dash, 1 Dec), for every headline version", async () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 845 }, { width: 390, height: 844 }]) for (const v of Object.keys(HERO_VERSIONS)) {
     const { ctx, page } = await openPage({ viewport, query: `?hero=${v}` });
     const h = await page.evaluate(() => {
@@ -278,6 +298,19 @@ await test("hero order (Dash, 29 Nov): labels, headline, bridge line, the video 
       eq(h.h1Lines, 1, `the headline on one line ${at}`);
       if (viewport.width === 1440) await page.screenshot({ path: path.join(SHOTS, `hero-first-screen-${v}.png`) });
     }
+    await ctx.close();
+  }
+});
+
+await test("hero film corners (issue 036): where the film is narrow, Play with sound and the sample badge sit at the top, clear of the captions; where it is wide, at the bottom", async () => {
+  for (const [width, height, top] of [[1024, 768, true], [1280, 800, true], [1440, 900, false]]) {
+    const { ctx, page } = await openPage({ viewport: { width, height } });
+    const r = await page.evaluate(() => {
+      const f = document.querySelector(".hero-film").getBoundingClientRect();
+      const mid = f.top + f.height / 2;
+      return { w: Math.round(f.width), badge: document.querySelector(".hero-film-badge").getBoundingClientRect().bottom < mid, sound: document.querySelector(".hero-film-sound").getBoundingClientRect().bottom < mid };
+    });
+    eq(`${r.badge} ${r.sound}`, `${top} ${top}`, `at ${width}px (film ${r.w}px wide) the badge and the sound button sit at the ${top ? "top" : "bottom"}`);
     await ctx.close();
   }
 });
@@ -1359,12 +1392,12 @@ await test("hero headline test (Dash, 10 Dec 2026): ?hero shows a version, a new
     await ctx.close();
   }
   const seen = new Set();
-  for (let i = 0; i < 24 && seen.size < 2; i++) {
+  for (let i = 0; i < 60 && seen.size < 3; i++) {
     const { ctx, page } = await openPage();
     seen.add(await page.evaluate(() => document.documentElement.dataset.hero));
     await ctx.close();
   }
-  eq([...seen].sort().join(), "board,bridge", "new visitors get both versions");
+  eq([...seen].sort().join(), "board,bridge,develop", "new visitors get all three versions");
   const { ctx, lead } = await submitWith({ timeline: "6 months +", decision_role: "Research" }, TEST_CONFIG({ calendarUrl: CAL }), "?hero=board");
   eq(lead.hero_variant, "board", "the discovery call request records the version seen");
   await ctx.close();
@@ -1500,7 +1533,7 @@ await test("discovery call form: with only an email configured it opens a filled
     const url = decodeURIComponent(await page.evaluate(() => window.__lastMailto || ""));
     assert(url.startsWith("mailto:demo@example.com"), `mailto opened: ${url.slice(0, 60)}`);
     for (const part of [v.name, v.email, `Firm: ${v.firm}`, v.timeline, v.decision_role, `One thing this call must cover: ${v.must_show}`]) assert(url.includes(part), `the email carries "${part}"`);
-    assert(/Headline version seen: (bridge|board)/.test(url), "the email names the headline version the visitor saw");
+    assert(/Headline version seen: (bridge|board|develop)/.test(url), "the email names the headline version the visitor saw");
     assert((await page.textContent("#bf-title")).includes("press send"), "asks the visitor to press send");
     assert((await page.textContent("#bf-thanks")).includes("demo@example.com"), "names the address in case the email app did not open");
     eq(await page.getAttribute("#bf-thanks", "data-screen"), screenWant, `email fallback, ${screenWant} route`);

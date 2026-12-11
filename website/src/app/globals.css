@@ -118,6 +118,13 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 .hero-film .hero-film-sound { position: absolute; left: 14px; bottom: 14px; }
 .hero-film .hero-film-badge { position: absolute; right: 14px; bottom: 14px; box-shadow: 0 6px 18px -8px rgba(17, 30, 58, 0.4); }
 .hero-film .hero-cc { max-width: 52%; bottom: 14px; }
+/* Issue 036: where the film is narrow (560 to 719px wide, on desktops of 1024 to 1300px), the caption ran into the
+   sample badge, so both corner items move to the top there too. */
+.hero-film { container: hero-film / inline-size; }
+@container hero-film (max-width: 719px) {
+  .hero-film .hero-film-sound, .hero-film .hero-film-badge { top: 10px; bottom: auto; }
+  .hero-film .hero-cc { max-width: 92%; }
+}
 @media (max-width: 639px) {
   .hero-film .hero-film-sound { top: 8px; bottom: auto; left: 8px; padding: 5px 8px; font-size: 11.5px; }
   .hero-film .hero-film-badge { top: 8px; bottom: auto; right: 8px; padding: 5px 7px; font-size: 10.5px; }
@@ -144,27 +151,46 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
 
 /* Hero (Dash, 1 Dec 2026): on desktop the video takes the height left after the headline, the line under it and the
    four parts, so the whole hero fits the first screen. Since issue 034 the hero has no buttons and the four parts are
-   larger cards. It never gets narrower than 560px or wider than the content. */
+   larger cards. It never gets narrower than 560px or wider than the content. Each headline version has its own
+   height, so each has its own sum (issue 036). */
 @media (min-width: 1024px) {
   .hero-video { width: min(100%, max(560px, calc((100svh - 474px) * 16 / 9))); }
-  html:not([data-hero="board"]) .hero-video { width: min(100%, max(560px, calc((100svh - 482px) * 16 / 9))); }
+  html:not([data-hero="board"]):not([data-hero="develop"]) .hero-video { width: min(100%, max(560px, calc((100svh - 482px) * 16 / 9))); }
+  html[data-hero="develop"] .hero-video { width: min(100%, max(560px, calc((100svh - 462px) * 16 / 9))); }
 }
 
 /* Headline test (Dash, 10 Dec 2026, src/lib/heroTest.ts): the <head> script sets data-hero on <html> before the page
    paints, and only that version shows. Without the script, the first version ("bridge") shows. The short version's
    headline and line are set larger than the final copy's long question, and the headline still fits one line on
-   desktop. */
-html:not([data-hero="board"]) [data-hero-variant="board"],
-html[data-hero="board"] [data-hero-variant="bridge"] { display: none; }
+   desktop. Issue 036 (Dash, 11 Dec 2026) adds a third version, "develop". */
+html:not([data-hero="board"]):not([data-hero="develop"]) [data-hero-variant]:not([data-hero-variant="bridge"]),
+html[data-hero="board"] [data-hero-variant]:not([data-hero-variant="board"]),
+html[data-hero="develop"] [data-hero-variant]:not([data-hero-variant="develop"]) { display: none; }
 /* The short version's size is set on the headline itself, so its line box matches the text (issue 033). */
-html:not([data-hero="board"]) .hero-h1 { font-size: 2.6rem; }
+html:not([data-hero="board"]):not([data-hero="develop"]) .hero-h1 { font-size: 2.6rem; }
+/* The develop headline is longer than "Bridge your leadership gap" and shorter than the board question. Its size sits
+   between the two, so it stays on one line on desktop. */
+html[data-hero="develop"] .hero-h1 { font-size: 2.2rem; }
 /* Issue 034 (Dash, 10 Dec 2026): the line under the short headline is more prominent but still a subtitle, in the
-   ink color. Issue 035: "leaders you have" and "leaders you want" in bold, with no capitals. */
+   ink color. Issue 035: "leaders you have" and "leaders you want" in bold, with no capitals. Issue 036: the develop
+   version's line takes the same style. */
 .hero-sub-short { font-size: 19px; font-weight: 400; color: var(--color-ink); }
 .hero-sub-short .hero-em { font-weight: 700; }
-@media (min-width: 640px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.2rem; } .hero-sub-short { font-size: 22px; } }
-@media (min-width: 1024px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.5rem; } .hero-sub-short { font-size: 23px; } }
-@media (min-width: 1280px) { html:not([data-hero="board"]) .hero-h1 { font-size: 4.25rem; } .hero-sub-short { font-size: 25px; } }
+@media (min-width: 640px) {
+  html:not([data-hero="board"]):not([data-hero="develop"]) .hero-h1 { font-size: 3.2rem; }
+  html[data-hero="develop"] .hero-h1 { font-size: 2.75rem; }
+  .hero-sub-short { font-size: 22px; }
+}
+@media (min-width: 1024px) {
+  html:not([data-hero="board"]):not([data-hero="develop"]) .hero-h1 { font-size: 3.5rem; }
+  html[data-hero="develop"] .hero-h1 { font-size: 2.3rem; }
+  .hero-sub-short { font-size: 23px; }
+}
+@media (min-width: 1280px) {
+  html:not([data-hero="board"]):not([data-hero="develop"]) .hero-h1 { font-size: 4.25rem; }
+  html[data-hero="develop"] .hero-h1 { font-size: 2.7rem; }
+  .hero-sub-short { font-size: 25px; }
+}
 
 /* Hero cycle (redesign of 2 Dec 2026): Define, Assess, Plan and Grow as steps 1 to 4 under the video. Each step
    lights up in turn every 1.8 seconds, so the loop reads as a repeating cycle. The numbers come from CSS. With
