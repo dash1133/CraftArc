@@ -76,6 +76,7 @@ LIVE = [
     "Layout from Dash's feedback of 29 Nov (issue 018): the video under the hero's bridge line, Why now in three columns, a slider of numbered outcomes in each use-case tab, and Trust as an accordion.",
     "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
+    "Dynamic hero (issue 038, 11 Dec): a returning visitor sees the next headline on each visit, and every request records the headline at the click, the visit number and the earlier visits' headlines.",
     "How it works, Option C (issue 037, 11 Dec): the active step's title and text in a navy band joined to the top of its film, and captions off while a film plays with sound, with a CC button to turn them on.",
     "Product films (issues 026 to 030, 6 and 7 Dec): all 21 How it works steps as 16:9 films with the CraftArc logo, in the app's standard frame or, for the three that explain an idea, a concept frame, with zoom only on features and actions, and the voices of the CraftArc Agent and the people, each a silent loop with a sound button.",
     "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy.",

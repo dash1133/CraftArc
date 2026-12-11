@@ -1425,16 +1425,16 @@ async function submitWith(over, config = TEST_CONFIG({ calendarUrl: CAL }), quer
   return { ctx, page, screen, lead: leads.length > before ? leads[leads.length - 1].body : null };
 }
 
-await test("hero headline test (Dash, 10 Dec 2026): ?hero shows a version, a new visitor gets one at random and keeps it, only that version shows, and the lead records it", async () => {
+await test("hero headline test (Dash, 10 Dec 2026): ?hero shows a version, a new visitor gets one at random and keeps it for the visit, only that version shows, and the lead records it", async () => {
   for (const [v, [h, line]] of Object.entries(HERO_VERSIONS)) {
     const { ctx, page, errors } = await openPage({ query: `?hero=${v}` });
     eq(await page.evaluate(() => document.documentElement.dataset.hero), v, `?hero=${v} picks that version`);
     eq((await page.locator("h1").innerText()).trim(), h, `the ${v} headline, and only it`);
     eq((await page.locator("#top h1 + p").innerText()).trim(), HERO_SHOWN[v], `the ${v} line, and only it`);
     eq((await page.locator(`#top h1 + p [data-hero-variant="${v}"]`).textContent()).trim(), line, `the ${v} line's words, unchanged`);
-    eq(await page.evaluate(() => (window.dataLayer || []).filter((e) => e.event === "hero_view").map((e) => e.hero_variant).join()), v, "one hero_view with the version, for an analytics tool");
+    eq(await page.evaluate(() => (window.dataLayer || []).filter((e) => e.event === "hero_view").map((e) => `${e.hero_variant} ${e.hero_visit}`).join()), `${v} 1`, "one hero_view with the version and the visit number, for an analytics tool");
     await page.goto(`${BASE}/`, { waitUntil: "load" });
-    eq(await page.evaluate(() => document.documentElement.dataset.hero), v, "the version is kept on the next visit");
+    eq(await page.evaluate(() => document.documentElement.dataset.hero), v, "the version is kept for the rest of the visit");
     eq(errors.length, 0, `console errors ${errors.join(" | ")}`);
     await ctx.close();
   }
@@ -1447,6 +1447,90 @@ await test("hero headline test (Dash, 10 Dec 2026): ?hero shows a version, a new
   eq([...seen].sort().join(), "board,bridge,develop", "new visitors get all three versions");
   const { ctx, lead } = await submitWith({ timeline: "6 months +", decision_role: "Research" }, TEST_CONFIG({ calendarUrl: CAL }), "?hero=board");
   eq(lead.hero_variant, "board", "the discovery call request records the version seen");
+  await ctx.close();
+});
+
+// The dynamic hero (issue 038, Dash, 11 Dec 2026: "We need to keep the content fresh").
+const HERO_KEY = "craftarc_hero";
+const heroState = (page) => page.evaluate((k) => ({ v: document.documentElement.dataset.hero, visit: document.documentElement.dataset.heroVisit,
+  before: document.documentElement.dataset.heroBefore, h1: document.querySelector("#top h1").innerText.trim(), stored: JSON.parse(localStorage.getItem(k)) }), HERO_KEY);
+/** Moves the visitor's last activity back by `min` minutes, as if they had been away. */
+const awayFor = (page, min) => page.evaluate(([k, m]) => { const s = JSON.parse(localStorage.getItem(k)); s.at -= m * 60000; localStorage.setItem(k, JSON.stringify(s)); }, [HERO_KEY, min]);
+const HERO_ORDER = Object.keys(HERO_VERSIONS);
+/** A return visit in a new tab. A reload would not do: leaving a page marks the visit as still going. */
+async function newTab(ctx, query = "", config = TEST_CONFIG()) {
+  const p = await ctx.newPage();
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
+  await p.route("**/config.js", (r) => r.fulfill({ contentType: "text/javascript", body: config }));
+  await p.goto(`${BASE}/${query}`, { waitUntil: "load" });
+  await p.waitForTimeout(250); // hydration
+  return p;
+}
+
+await test("dynamic hero (issue 038): the first visit gets a version at random, each later visit the next one in turn, and the version holds through a visit", async () => {
+  let { ctx, page, errors } = await openPage();
+  let st = await heroState(page);
+  const first = st.v;
+  assert(HERO_ORDER.includes(first), `a version on the first visit (${first})`);
+  eq(`${st.visit}|${st.before}`, "1|", "visit 1, with no earlier visits");
+  eq(st.h1, HERO_VERSIONS[first][0], "its headline shows");
+  await page.reload({ waitUntil: "load" });
+  eq((await heroState(page)).v, first, "a reload keeps the headline");
+  await awayFor(page, 10);
+  let tab = await newTab(ctx);
+  st = await heroState(tab);
+  eq(`${st.v}|${st.visit}`, `${first}|1`, "back within 30 minutes: the same visit, the same headline");
+  await tab.close();
+  const seen = [first];
+  for (let visit = 2; visit <= 4; visit++) {
+    await awayFor(page, 31);
+    tab = await newTab(ctx);
+    await page.close();
+    page = tab;
+    st = await heroState(page);
+    const want = HERO_ORDER[(HERO_ORDER.indexOf(seen[seen.length - 1]) + 1) % HERO_ORDER.length];
+    eq(`${st.v}|${st.visit}`, `${want}|${visit}`, `after 31 minutes away: visit ${visit} shows the next version in turn`);
+    eq(st.h1, HERO_VERSIONS[want][0], `visit ${visit}: its headline, and only it`);
+    eq(st.before, seen.join(" "), `visit ${visit}: the earlier visits' versions, oldest first`);
+    seen.push(want);
+  }
+  eq([...new Set(seen.slice(0, 3))].sort().join(), "board,bridge,develop", "three visits show all three headlines");
+  // Leaving the tab marks the visit as still going, so the 30 minutes count from then.
+  await awayFor(page, 50);
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  tab = await newTab(ctx);
+  eq((await heroState(tab)).v, seen[seen.length - 1], "the visitor left the page just now: still the same visit");
+  await tab.close();
+  // A campaign or review link shows its version for that visit, and the turn goes on from it.
+  await page.goto(`${BASE}/?hero=board`, { waitUntil: "load" });
+  eq((await heroState(page)).v, "board", "?hero=board shows Board in the middle of a visit");
+  await awayFor(page, 31);
+  tab = await newTab(ctx);
+  eq((await heroState(tab)).v, HERO_ORDER[(HERO_ORDER.indexOf("board") + 1) % HERO_ORDER.length], "the next visit goes on from it");
+  eq(errors.length, 0, `console errors ${errors.join(" | ")}`);
+  await ctx.close();
+  // A visitor from before issue 038 has only a version id stored: they move on to the next version.
+  const old = await openPage();
+  await old.page.evaluate((k) => localStorage.setItem(k, "board"), HERO_KEY);
+  await old.page.reload({ waitUntil: "load" });
+  const o = await heroState(old.page);
+  eq(`${o.v}|${o.visit}|${o.before}`, `${HERO_ORDER[(HERO_ORDER.indexOf("board") + 1) % HERO_ORDER.length]}|2|board`, "an earlier visitor's stored version counts as their first visit");
+  await old.ctx.close();
+});
+
+await test("dynamic hero (issue 038): the discovery call request records the headline at the click, its words, the visit number and the earlier visits' headlines", async () => {
+  const before = leads.length;
+  const { ctx, page: first } = await openPage({ config: TEST_CONFIG({ calendarUrl: CAL }) });
+  await first.evaluate((k) => localStorage.setItem(k, JSON.stringify({ v: "board", at: Date.now() - 31 * 60000, h: ["bridge", "board"], n: 2 })), HERO_KEY);
+  const page = await newTab(ctx, "", TEST_CONFIG({ calendarUrl: CAL }));
+  await openForm(page);
+  await fillValid(page, { timeline: "6 months +", decision_role: "Research" });
+  await page.click("#bf-submit");
+  await page.waitForSelector("#bf-thanks", { timeout: 5000 });
+  assert(leads.length > before, "the lead arrived");
+  const lead = leads[leads.length - 1].body;
+  eq(`${lead.hero_variant}|${lead.hero_headline}|${lead.hero_visit}|${(lead.hero_earlier || []).join(",")}`,
+    "develop|Develop the leaders you have into the leaders you want|3|bridge,board", "the headline at the click, its words, visit 3, and visits 1 and 2");
   await ctx.close();
 });
 
@@ -1580,7 +1664,9 @@ await test("discovery call form: with only an email configured it opens a filled
     const url = decodeURIComponent(await page.evaluate(() => window.__lastMailto || ""));
     assert(url.startsWith("mailto:demo@example.com"), `mailto opened: ${url.slice(0, 60)}`);
     for (const part of [v.name, v.email, `Firm: ${v.firm}`, v.timeline, v.decision_role, `One thing this call must cover: ${v.must_show}`]) assert(url.includes(part), `the email carries "${part}"`);
-    assert(/Headline version seen: (bridge|board|develop)/.test(url), "the email names the headline version the visitor saw");
+    const shown = await page.evaluate(() => document.documentElement.dataset.hero);
+    assert(url.includes(`Headline at click (visit 1): "${HERO_VERSIONS[shown][0]}"`), "the email quotes the headline on screen at the click, in its words (issue 038)");
+    assert(url.includes("Headlines on earlier visits: (none)"), "and the earlier visits' headlines (none on a first visit)");
     assert((await page.textContent("#bf-title")).includes("press send"), "asks the visitor to press send");
     assert((await page.textContent("#bf-thanks")).includes("demo@example.com"), "names the address in case the email app did not open");
     eq(await page.getAttribute("#bf-thanks", "data-screen"), screenWant, `email fallback, ${screenWant} route`);

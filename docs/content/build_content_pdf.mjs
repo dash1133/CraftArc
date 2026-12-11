@@ -77,7 +77,7 @@ const body = [
   sec("1", "Hero", [
     kv("Security label", `${H.security} (approved by Dash on 10 Dec 2026, in place of the final copy's "SOC 2 · ISO 27001")`),
     // The headline test (issue 031, three versions since issue 036): every version, in the order the page lists them.
-    H.variants.map((v, i) => `<p class="kv"><span>Headline test, version ${i + 1} (${esc(v.id)})${i === 0 ? ", shown first" : ""}</span></p><h3 class="big">${esc(v.headline)}</h3>${p(v.bridge)}${v.emphasis.length ? `<p class="sub">Shown with ${v.emphasis.map((w) => `"${esc(w)}"`).join(" and ")} in bold (issues 034 and 035).</p>` : ""}`).join(""),
+    H.variants.map((v, i) => `<p class="kv"><span>Headline test, version ${i + 1} (${esc(v.id)})${i === 0 ? ", shown first" : ""}</span></p><h3 class="big">${esc(v.headline)}</h3>${p(v.bridge)}${v.emphasis.length ? `<p class="sub">Shown with ${v.emphasis.map((w) => `"${esc(w)}"`).join(" and ")} in bold (issues 034 and 035).</p>` : ""}`).join("") + `<p class="sub">Since issue 038 the hero changes from visit to visit. The first visit gets a version at random, and each later visit shows the next one in turn.</p>`,
     slotNote(slots("Hero")),
     `<ul>${C.PARTS.map((x) => `<li><strong>${esc(x.name)}:</strong> ${esc(x.line)}</li>`).join("")}</ul>`,
     kv("Buttons", `None since issue 034 (Dash, 10 Dec 2026). ${C.CTA.primary} is in the header, and "${C.CTA.watch}" is the label of the film's play button.`),

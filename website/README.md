@@ -140,13 +140,15 @@ Dash, 10 Dec 2026, asked for the headline and the line under it to be A/B tested
 
 How it works (`src/lib/heroTest.ts`):
 
-- A script in the page head picks a version, a third each, before the page paints. It sets it on `<html>` as `data-hero`, and `globals.css` hides the other versions.
-- The pick is kept in the browser (`localStorage`, key `craftarc_hero`), so a visitor always sees the same version.
-- `?hero=bridge`, `?hero=board` or `?hero=develop` in the address shows that version (and keeps it). Use it to review a version and in campaign links.
-- Every discovery call request carries `hero_variant`, in the JSON lead and as a line in the email.
-- Each page view pushes `{ event: "hero_view", hero_variant }` to `window.dataLayer`. Nothing reads it today.
+- A script in the page head picks a version before the page paints. It sets it on `<html>` as `data-hero`, and `globals.css` hides the other versions.
+- Since issue 038 the hero is dynamic (Dash, 11 Dec 2026: "We need to keep the content fresh"). A visitor's first visit gets a version at random, a third each. Each later visit shows the next version in turn (bridge, board, develop, then bridge again), so a returning visitor sees every headline. The version holds through a visit, reloads included.
+- A visit ends after 30 minutes away. The time counts from the last page load or from when the visitor last left the page or its tab (`touchHeroVisit`, called by `HeroTestBeacon`).
+- The browser keeps `{ v, at, h, n }` in `localStorage` (key `craftarc_hero`): this visit's version, the last activity, one version per visit (the last 12) and the visit count. A visitor from before issue 038 has only a version id stored, which counts as their first visit.
+- `?hero=bridge`, `?hero=board` or `?hero=develop` in the address shows that version for the visit, and the next visit goes on from it. Use it to review a version and in campaign links.
+- Every discovery call request carries the headline on screen at the click: `hero_variant`, its words (`hero_headline`), the visit number (`hero_visit`) and the versions of earlier visits (`hero_earlier`, oldest first). The email quotes the headlines in their words.
+- Each page view pushes `{ event: "hero_view", hero_variant, hero_visit }` to `window.dataLayer`. Nothing reads it today.
 
-To read the test: count requests by version. A conversion rate also needs page views by version, which needs an analytics tool (an open item for Dash). To end the test, leave one version in `HERO.variants`. To add a version, add an entry, its lines to `tests/approved_copy.txt` as `dash:` lines, and its id to the CSS rules in `globals.css` (the hide rule, and its own headline size and video sum, so the hero still fits the first screen).
+To read the test: count requests by the headline at the click, and look at the earlier visits' headlines for returning visitors. A conversion rate also needs page views by version, which needs an analytics tool (an open item for Dash). To end the test, leave one version in `HERO.variants`. To add a version, add an entry, its lines to `tests/approved_copy.txt` as `dash:` lines, and its id to the CSS rules in `globals.css` (the hide rule, and its own headline size and video sum, so the hero still fits the first screen).
 
 ### Audience links (issue 031)
 

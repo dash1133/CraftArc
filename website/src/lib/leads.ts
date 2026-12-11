@@ -3,9 +3,10 @@
 // (dash@craftarc.ai). With neither, the form says it is not connected (it never drops a lead silently).
 // Routing (Dash, 29 Nov 2026): a timeline of 1–3 months, or the role Decide, goes to the calendar (calendarUrl in
 // public/config.js). Every other lead, and the calendar route while no calendar link is set, gets the 24-hour reply.
-// Every lead also carries hero_variant, the headline version the visitor saw (the A/B test in heroTest.ts).
+// Every lead also carries the dynamic hero (heroTest.ts): the headline on screen at the click (hero_variant and its
+// words), the visit number, and the headlines of the visitor's earlier visits.
 import { MODAL, type DecisionRole, type Timeline } from "@/content/copy";
-import { heroVariant } from "./heroTest";
+import { heroEarlier, heroHeadline, heroVariant, heroVisit } from "./heroTest";
 
 // The answers, as the form shows them (Dash's wording, in copy.ts).
 const [SOON, MID, LATER, NO_DATE] = MODAL.timelines;
@@ -97,7 +98,12 @@ export function buildLead(input: LeadInput) {
     ...scoreLead({ ...input, email_type }),
     route: routeFor(input),
     source: "craftarc-website",
+    // The dynamic hero (issue 038): the version on screen at the click, its words, the visit number, and the versions
+    // of the visitor's earlier visits, oldest first.
     hero_variant: heroVariant(),
+    hero_headline: heroHeadline(heroVariant()),
+    hero_visit: heroVisit(),
+    hero_earlier: heroEarlier(),
     page: window.location.href.split("#")[0],
     submitted_at: new Date().toISOString(),
     ...readAttribution(),
@@ -116,7 +122,8 @@ export function mailtoHref(lead: Lead, to: string) {
     `One thing this call must cover: ${lead.must_show || "(none)"}`,
     "",
     `Route: ${lead.route === "calendar" ? "calendar" : "reply within 24 hours"}, priority: ${lead.priority}`,
-    `Headline version seen: ${lead.hero_variant}`,
+    `Headline at click (visit ${lead.hero_visit}): "${lead.hero_headline}"`,
+    `Headlines on earlier visits: ${lead.hero_earlier.length ? lead.hero_earlier.map((id) => `"${heroHeadline(id)}"`).join(", ") : "(none)"}`,
   ];
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`CraftArc discovery call request: ${lead.name}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }

@@ -30,8 +30,9 @@ function emphasize(text: string, words: readonly string[]) {
  *  would move the video beside the text instead of under the bridge line. On desktop the headline stays on one line
  *  (Dash, 1 Dec 2026), so its size is set to fit the content width.
  *  Headline test (Dash, 10 Dec 2026): the headline and the line under it hold both versions in HERO.variants, each in
- *  a span marked data-hero-variant. The script in <head> (src/lib/heroTest.ts) picks one per visitor before the page
- *  paints, and globals.css hides the others. The short "bridge" version is set larger. Review mode names the version.
+ *  a span marked data-hero-variant. The script in <head> (src/lib/heroTest.ts) picks one before the page paints, and
+ *  globals.css hides the others. Since issue 038 the hero is dynamic: a returning visitor sees the next version on each
+ *  visit. The short "bridge" version is set larger. Review mode names the version.
  *  Issue 036 (Dash, 11 Dec 2026): a third version, "develop", with Dash's headline "Develop the leaders you have into
  *  the leaders you want" and the line "Bridge the leadership gap efficiently through AI". Its line takes the short
  *  version's prominent style, and its longer headline is sized to stay on one line on desktop.
