@@ -342,7 +342,7 @@ await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by i
   const story = page.locator("#story [data-story-video]");
   await story.waitFor();
   eq(await story.evaluate((v) => v.querySelector("source").getAttribute("src")), "/films/assess-1.mp4", "the lightbox plays the Assess step 1 film (60 seconds)");
-  eq(await story.evaluate((v) => [v.querySelector("track").getAttribute("src"), v.querySelector("track").default].join(" ")), "/films/assess-1.vtt true", "with its captions on");
+  eq(await story.evaluate((v) => [v.querySelector("track").getAttribute("src"), v.querySelector("track").default, v.hasAttribute("controls")].join(" ")), "/films/assess-1.vtt false true", "with sound its captions start off, and the player's controls turn them on (issue 037)");
   await page.waitForFunction(() => document.querySelector("#story [data-story-video]").currentTime > 0.5, null, { timeout: 8000 });
   await page.waitForFunction((sel) => document.querySelector(sel).paused, HF, { timeout: 3000 });
   await page.screenshot({ path: path.join(SHOTS, "hero-story-film.png") });
@@ -831,12 +831,14 @@ await test("how it works: four part tabs in hero order (01 to 04), one part show
       const panel = document.getElementById(`${x}-panel`);
       return { button: !!b && b.tagName === "BUTTON" && b.dataset.step === x, controls: b && b.getAttribute("aria-controls") === `${x}-panel`,
         labelled: panel && panel.getAttribute("aria-labelledby") === `${x}-title`, slots: panel ? panel.querySelectorAll(`[data-slot="${x}"]`).length : 0,
-        title: b ? b.textContent.trim() : "", caption: panel ? panel.querySelector("figcaption").textContent.trim() : "" };
+        title: b ? b.textContent.trim() : "", caption: panel ? panel.querySelector("[data-step-text]").textContent.trim() : "",
+        band: panel ? panel.querySelector(".how-band-title").textContent.trim() : "", bandHidden: panel ? panel.querySelector(".how-band-title").getAttribute("aria-hidden") : "" };
     }, id);
     assert(s.button && s.controls && s.labelled, `${id}: a title button that controls its own panel`);
     eq(s.slots, 1, `${id}: its own image slot in its panel`);
     assert(SLOT_IDS.includes(id), `${id} is in the registry`);
-    assert(fromApproved(`${s.title} ${s.caption}`), `${id}: the title and the text under the image are the copy's step, word for word`);
+    assert(fromApproved(`${s.title} ${s.caption}`), `${id}: the title and the step's text are the copy's step, word for word`);
+    eq(`${s.band}|${s.bandHidden}`, `${s.title}|true`, `${id}: the band above the film repeats the step title for sighted readers only (issue 037)`);
   }
   // The footer linked to these until 10 Dec 2026. They stay, so older links still open the right part.
   for (const [anchor, part] of [["review-cycle", "how-assess"], ["cockpit", "how-plan"], ["development-arc", "how-grow"]]) {
@@ -875,7 +877,7 @@ await test("how it works: a link to a part, or to a footer anchor on it, opens t
   await ctx.close();
 });
 
-await test("how it works on desktop: titles on the left, the active step's image on the right with its place in the part and its text under it, step 1 first, a click or the keyboard swaps them", async () => {
+await test("how it works on desktop: titles on the left, the active step's film on the right under a navy band with its title and text (Option C, issue 037), its place in the part above the titles, step 1 first, a click or the keyboard swaps them", async () => {
   const { ctx, page } = await openPage({ viewport: { width: 1440, height: 900 } });
   for (const part of Object.keys(STEPS)) {
     await page.click(`#tab-how-${part.toLowerCase()}`);
@@ -889,12 +891,23 @@ await test("how it works on desktop: titles on the left, the active step's image
     const b = document.getElementById("how-define-2-title").getBoundingClientRect();
     const panel = document.getElementById("how-define-1-panel");
     const img = panel.querySelector("[data-slot]").getBoundingClientRect();
-    const cap = panel.querySelector("figcaption").getBoundingClientRect();
     const pos = document.querySelector('[data-part="Define"] .how-pos').getBoundingClientRect();
-    return { titleRight: b.right, imgLeft: img.left, imgTop: img.top, imgBottom: img.bottom, capTop: cap.top, capLeft: cap.left, posBottom: pos.bottom, posRight: pos.right, t1Top: t1.top };
+    const band = panel.querySelector(".how-band");
+    const br = band.getBoundingClientRect();
+    const card = panel.querySelector(".how-card").getBoundingClientRect();
+    const bar = panel.querySelector(".film-bar").getBoundingClientRect();
+    const vid = panel.querySelector("[data-film-video]").getBoundingClientRect();
+    const title = panel.querySelector(".how-band-title");
+    return { titleRight: b.right, imgLeft: img.left, imgTop: img.top, imgBottom: img.bottom, posBottom: pos.bottom, posRight: pos.right, t1Top: t1.top,
+      bandTop: br.top, bandBottom: br.bottom, bandLeft: br.left, bandRight: br.right, cardTop: card.top, cardLeft: card.left, cardRight: card.right, cardBottom: card.bottom,
+      barTop: bar.top, vidTop: vid.top, vidBottom: vid.bottom, bandBg: getComputedStyle(band).backgroundColor, titleShown: title.checkVisibility(), titleColor: getComputedStyle(title).color,
+      textColor: getComputedStyle(panel.querySelector("[data-step-text]")).color };
   });
-  assert(geo.titleRight <= geo.imgLeft, "the titles sit to the left of the image");
-  assert(geo.capTop >= geo.imgBottom && Math.abs(geo.capLeft - geo.imgLeft) < 2, "the step's text sits under the image, as its caption");
+  assert(geo.titleRight <= geo.cardLeft, "the titles sit to the left of the step's card");
+  eq(geo.bandBg, "rgb(24, 42, 79)", "the band is navy");
+  assert(Math.abs(geo.bandTop - geo.cardTop) < 2 && Math.abs(geo.bandLeft - geo.cardLeft) < 2 && Math.abs(geo.bandRight - geo.cardRight) < 2, "the band runs across the top of the card");
+  assert(geo.bandBottom <= geo.barTop && geo.barTop < geo.vidTop && geo.vidBottom <= geo.cardBottom, "the film, with its sound button and badge, sits under the band, inside the same card");
+  assert(geo.titleShown && geo.titleColor === "rgb(255, 255, 255)" && geo.textColor === "rgb(213, 221, 239)", "the band shows the step title in white and its text in light slate");
   assert(geo.posBottom <= geo.t1Top && geo.posRight <= geo.imgLeft, "the step's place in its part sits above the step titles (light agentic theme, 5 Dec 2026)");
   const place = (id) => page.evaluate((x) => {
     const root = document.getElementById(`${x}-panel`).closest("[data-part]");
@@ -909,14 +922,14 @@ await test("how it works on desktop: titles on the left, the active step's image
     return shown.length === 1 && shown[0].dataset.stepPanel === x;
   }, [part, id], { timeout: 3000 });
   await page.click("#how-define-4-title");
-  assert(await page.locator("#how-define-4-panel figcaption").isVisible(), "the chosen step shows at once");
+  assert(await page.locator("#how-define-4-panel [data-step-text]").isVisible(), "the chosen step shows at once");
   await settled("Define", "how-define-4");
   let st = await howState(page, "Define");
   eq(`${st.step}|${st.shown}|${st.expanded}`, "how-define-4|how-define-4|how-define-4", "a click on title 4 shows step 4's image and text");
   eq(st.height, before, "the part keeps its height when the step changes");
   pl = await place("how-define-4");
   eq(`${pl.label}|${pl.filled}`, '"Define · Step 4 of 6"|111100', "step 4 reads Step 4 of 6, with four segments filled");
-  eq((await page.textContent("#how-define-4-panel figcaption")).trim(), "The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.", "step 4's text under its image");
+  eq((await page.textContent("#how-define-4-panel [data-step-text]")).trim(), "The agent carries the standard, the relevant policies, and the certified leadership discussions into every language, reliably.", "step 4's text in the band above its film");
   await page.click("#tab-how-assess");
   await page.focus("#how-assess-1-title");
   await page.keyboard.press("ArrowDown");
@@ -959,7 +972,10 @@ await test("how it works on a phone: one column, the active step's image and tex
       slotW: Math.round(panel.querySelector("[data-slot]").getBoundingClientRect().width), frameScrolls: frame.scrollWidth > frame.clientWidth };
   }, id);
   let o = await order("how-plan-1");
-  assert(o.shown && o.under && o.before, "step 1's image and text sit between its title and the next title");
+  assert(o.shown && o.under && o.before, "step 1's film and text sit between its title and the next title");
+  const band = await page.evaluate(() => { const p = document.getElementById("how-plan-1-panel"); return { title: p.querySelector(".how-band-title").checkVisibility(), text: p.querySelector("[data-step-text]").checkVisibility(),
+    above: p.querySelector(".how-band").getBoundingClientRect().bottom <= p.querySelector(".film-bar").getBoundingClientRect().top }; });
+  assert(!band.title && band.text && band.above, "on a phone the band shows the step's text alone, above the film, because the title button sits right above it (issue 037)");
   assert(o.slotW <= o.width && !o.frameScrolls, `the film fits the width (${o.slotW}px of ${o.width}px), with no sideways scroll in its frame (issue 031)`);
   assert(!(await page.locator("#how-plan-2-panel").isVisible()), "other steps are closed");
   await page.locator("#how-plan-3-title").scrollIntoViewIfNeeded();
@@ -1107,7 +1123,7 @@ async function showFilm(page) {
   await page.locator(FILM).scrollIntoViewIfNeeded();
 }
 
-await test("Assess step 1 film: the standard frame at 16:9, with no title bar or card around it (issue 033), its poster, captions and files; a muted loop while on screen", async () => {
+await test("Assess step 1 film: the standard frame at 16:9, with no title bar of its own (issue 033), its poster, captions and files; a muted loop while on screen", async () => {
   const { ctx, page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
   for (const f of ["/films/assess-1.mp4", "/films/assess-1.jpg", "/films/assess-1.vtt"]) {
     eq((await page.request.get(`${BASE}${f}`)).status(), 200, `${f} is served`);
@@ -1129,7 +1145,7 @@ await test("Assess step 1 film: the standard frame at 16:9, with no title bar or
   eq(box.src, "/films/assess-1.mp4", "video");
   eq(box.track, "/films/assess-1.vtt", "captions track");
   assert(box.playsinline && box.sample && box.film, "plays inline, in a data-sample slot marked as a film");
-  assert(!box.titleBar && !box.card, "no title bar and no card around the film (Jason's review, comment 11)");
+  assert(!box.titleBar && !box.card, "no title bar on the film and no second card around it (Jason's review, comment 11; the step's card holds it since issue 037)");
   assert(box.barAbove, "the sound button and the sample badge sit in a row above the film");
   eq(box.badge, "Illustrative Sample Data", "the sample-data badge");
   await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.8; }, FILM, { timeout: 15000 }); // it loads only when it plays
@@ -1210,6 +1226,37 @@ await test("step films show the line being spoken as a caption, in the silent lo
     const r = await page.evaluate(() => { const c = document.querySelector("#how-assess-1-panel [data-film-cc]").getBoundingClientRect(); const v = document.querySelector("#how-assess-1-panel [data-film-video]").getBoundingClientRect(); return c.left >= v.left && c.right <= v.right && c.bottom <= v.bottom; });
     assert(r, "the caption sits inside the film");
     await page.locator("#how-assess-1-panel [data-slot]").screenshot({ path: path.join(SHOTS, `film-caption-${viewport.width}.png`) });
+    await ctx.close();
+  }
+});
+
+await test("step films with sound (issue 037, Dash: \"switch off CC in the play mode\"): the captions go off, a CC button beside Sound off turns them on, and the silent loop shows them again", async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { ctx, page } = await openPage({ viewport });
+    await showFilm(page);
+    await page.locator("#how-assess-1-panel [data-film-cc]").waitFor({ timeout: 10000 });
+    eq(await page.locator("#how-assess-1-panel [data-film-cc-toggle]").count(), 0, `no CC button in the silent loop at ${viewport.width}px, where the captions always show`);
+    await page.click("#how-assess-1-panel [data-film-sound]");
+    await page.waitForFunction((sel) => { const v = document.querySelector(sel); return !v.paused && !v.muted && v.currentTime > 1.5; }, FILM, { timeout: 8000 });
+    eq(await page.locator("#how-assess-1-panel [data-film-cc]").count(), 0, "with sound, no caption over the film");
+    const cc = page.locator("#how-assess-1-panel [data-film-cc-toggle]");
+    eq(`${(await cc.textContent()).trim()}|${await cc.getAttribute("aria-pressed")}|${await cc.getAttribute("aria-label")}`, "CC|false|CC captions", "a CC button, not pressed");
+    const row = await page.evaluate(() => { const p = document.getElementById("how-assess-1-panel"); const r = (s) => p.querySelector(s).getBoundingClientRect();
+      return { a: r("[data-film-sound]"), b: r("[data-film-cc-toggle]"), g: r(".film-sample"), v: r("[data-film-video]") }; });
+    assert(Math.abs(row.a.top - row.b.top) < 6 && row.b.left >= row.a.right && row.b.bottom <= row.v.top + 1, "the CC button sits beside Sound off, above the film");
+    assert(row.g.right <= viewport.width && (row.b.right <= row.g.left || row.g.top >= row.b.bottom), "and clear of the sample badge");
+    await cc.click();
+    eq(await cc.getAttribute("aria-pressed"), "true", "pressed, it shows");
+    await page.locator("#how-assess-1-panel [data-film-cc]").waitFor({ timeout: 10000 });
+    await page.locator("#how-assess-1-panel [data-slot]").screenshot({ path: path.join(SHOTS, `film-sound-cc-${viewport.width}.png`) });
+    await cc.click();
+    await page.waitForFunction(() => !document.querySelector("#how-assess-1-panel [data-film-cc]"), null, { timeout: 3000 });
+    await page.click("#how-assess-1-panel [data-film-sound]");
+    await page.locator("#how-assess-1-panel [data-film-cc]").waitFor({ timeout: 10000 });
+    eq(await page.locator("#how-assess-1-panel [data-film-cc-toggle]").count(), 0, "Sound off: back to the silent loop, with its captions and no CC button");
+    await page.click("#how-assess-1-panel [data-film-sound]");
+    await page.waitForFunction((sel) => !document.querySelector(sel).muted, FILM, { timeout: 5000 });
+    eq(await page.locator("#how-assess-1-panel [data-film-cc-toggle]").getAttribute("aria-pressed"), "false", "each play with sound starts with the captions off");
     await ctx.close();
   }
 });

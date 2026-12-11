@@ -107,10 +107,20 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
    button and the sample badge, and the film shows on its own with rounded corners and a soft shadow. */
 .film-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .film-sample { flex: none; font-size: 12px; font-weight: 600; line-height: 1; color: #45526e; background: #e9eef7; border-radius: 8px; padding: 7px 10px; }
+/* Issue 037: with sound the captions are off, and the CC button beside Sound off turns them on (pressed: filled). */
+.film-ctl { display: inline-flex; align-items: center; gap: 8px; }
+.film-cc-btn { flex: none; min-width: 34px; padding: 5px 8px; border-radius: 8px; border: 1px solid #bfd3fb; background: #fff; color: #0045d1; font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: 0.04em; }
+.film-cc-btn:hover { border-color: #245de5; }
+.film-cc-btn[aria-pressed="true"] { background: #245de5; border-color: #245de5; color: #fff; }
+.film-cc-btn:focus-visible { outline: 2px solid #245de5; outline-offset: 2px; }
 .film-box { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px #e4e9f2, 0 24px 60px -30px rgba(24, 42, 79, 0.4); background: #eef2f7; }
 @media (max-width: 639px) {
+  .film-bar { gap: 8px; }
   .film-bar [data-film-sound] { padding: 5px 9px; font-size: 12px; }
   .film-sample { font-size: 11px; padding: 6px 8px; }
+  .film-ctl { gap: 6px; }
+  .film-cc-btn { min-width: 30px; padding: 4px 6px; font-size: 11px; }
+  .how-card .how-frame { padding: 8px; }
 }
 /* The hero film (issue 033, Jason's comment 5): it plays by itself, muted, over the still poster. "Play with sound"
    sits bottom left and the sample badge bottom right, with the captions between them. On a phone both move to the
@@ -147,6 +157,22 @@ section[id], [data-anchor] { scroll-margin-top: 80px; }
   /* The chosen step shows at once and fades in. The one it replaces fades out, then hides. */
   .how-panel { grid-column: 2; grid-row: 1 / -1; padding: 0; transition: opacity 0.35s ease, visibility 0s linear 0s; }
   .how-panel[data-active="false"] { display: block; visibility: hidden; opacity: 0; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
+}
+
+/* How it works, Option C (issue 037, Dash, 11 Dec 2026): the active step's title and text sit in a navy band joined to
+   the top of its film, so the two read as one card. The list of step titles stays on the left. On a phone the title
+   is the button right above the card, so the band shows the text alone. The film inside keeps a thin ring only. */
+.how-card { margin: 0; overflow: hidden; border-radius: 18px; border: 1px solid #e4e9f2; background: #fff; box-shadow: 0 24px 60px -30px rgba(24, 42, 79, 0.45); }
+.how-band { background: #182a4f; color: #fff; padding: 22px 26px 20px; }
+.how-band-title { margin: 0 0 8px; font-size: 23px; line-height: 1.2; font-weight: 700; color: #fff; }
+.how-band-text { margin: 0; font-size: 16px; line-height: 1.6; color: #d5ddef; }
+.how-card .how-frame { margin: 0; padding: 14px 16px 16px; }
+.how-card .film-box { border-radius: 10px; box-shadow: 0 0 0 1px #e4e9f2; }
+@media (max-width: 1023px) {
+  .how-band { padding: 16px; }
+  .how-band-title { display: none; }
+  .how-band-text { font-size: 14.5px; }
+  .how-card .how-frame { padding: 10px; }
 }
 
 /* Hero (Dash, 1 Dec 2026): on desktop the video takes the height left after the headline, the line under it and the

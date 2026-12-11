@@ -130,7 +130,9 @@ export default function HeroDemoVideo({ src, poster, captionsSrc, videoPoster, l
           ? (
             <video controls autoPlay playsInline poster={videoPoster ?? posterSrc} data-story-video="" className="aspect-video w-full bg-black">
               <source src={src} type="video/mp4" />
-              {captionsSrc && <track kind="captions" src={captionsSrc} srcLang="en" label="English" default />}
+              {/* With sound the captions start off (issue 037, Dash: "switch off CC in the play mode"). The player's own CC
+                  button turns them on. */}
+              {captionsSrc && <track kind="captions" src={captionsSrc} srcLang="en" label="English" />}
             </video>
           )
           : <ImageSlot id="hero-video" src={posterSrc} tone="dark" className="rounded-none" visual={posterSrc ? undefined : <StepVisual id="hero-video" label={getSlot("hero-video").alt ?? ""} still />} />)}

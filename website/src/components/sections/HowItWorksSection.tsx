@@ -20,13 +20,15 @@ const FOOTER_ANCHOR: Partial<Record<PartName, string>> = { Assess: "review-cycle
 
 /** 5. How it works: the four parts in hero order. Dash, 29 Nov 2026: each part is a two-part panel, its numbered step
  *  titles on the left (one active) and the active step's image on the right with the step's text under it as its
- *  caption. On phones the active step opens under its title. Redesign of 2 Dec 2026: the parts are tabs (01 Define to
+ *  caption (above it since issue 037). On phones the active step opens under its title. Redesign of 2 Dec 2026: the parts are tabs (01 Define to
  *  04 Grow, numbers from CSS) beside the heading, one part shows at a time, and each step shows where it sits in its
  *  part ("Step 1 of 6", from CSS) with a segmented bar. The hidden parts stay in the HTML, so the copy lint and the
  *  image registry still see all 21 steps. A link to a part or to one of the footer's anchors (#review-cycle,
  *  #cockpit, #development-arc) opens that part's tab. Light agentic theme (5 Dec 2026): the heading above four part
  *  cards (number, name and hero line, the selected one in navy with an orange edge), a wider panel, the step's place
- *  ("Define · Step 1 of 6") and its bar above the step titles, and the titles as boxed buttons. */
+ *  ("Define · Step 1 of 6") and its bar above the step titles, and the titles as boxed buttons. Option C (issue 037,
+ *  Dash, 11 Dec 2026): the active step's title and text sit in a navy band joined to the top of its film, one card,
+ *  and the list of titles stays on the left. */
 export default function HowItWorksSection() {
   const [part, setPart] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -185,12 +187,18 @@ function PartPanel({ part, shown }: { part: HowPart; shown: boolean }) {
                 data-active={on ? "true" : "false"}
                 className="how-panel"
               >
-                <figure className="m-0">
+                {/* Option C (issue 037, Dash, 11 Dec 2026): the step's title and text in a navy band joined to the top of
+                    its film, one card. The band repeats the title for sighted readers only, because the panel is
+                    already labelled by its title button. On a phone the title button sits right above, so the band
+                    shows the text alone (CSS). */}
+                <figure className="how-card">
+                  <figcaption className="how-band">
+                    <p className="how-band-title font-display" aria-hidden="true">{s.title}</p>
+                    <p className="how-band-text" data-step-text="">{s.body}</p>
+                  </figcaption>
                   <div className="how-frame">
-                    {/* A film carries its own shadow on the video (issue 033): no card around it. */}
                     <ImageSlot id={id} className={getSlot(id).visual === "film" ? "" : "shadow-[0_24px_60px_-30px_rgba(24,42,79,0.4)]"} visual={slotVisual(id)} />
                   </div>
-                  <figcaption className="mt-4 text-[15px] leading-[1.65] text-[#45526e] sm:text-[16px]">{s.body}</figcaption>
                 </figure>
               </div>
             </Fragment>
