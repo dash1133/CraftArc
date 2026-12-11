@@ -113,9 +113,9 @@ const HEADLINE = "Can you show your board today how deep your bench really is?";
 const BOARD_LINE = "CraftArc can, without drowning your leaders in process. Built on the methods of leading management consulting firms, its AI agent holds the dialogues, applies your standard consistently, acts as a sounding board, and looks around the corners of your data, to help you:";
 // The hero headline test (Dash, 10 Dec 2026): his new headline and line, then the final copy's.
 const HERO_VERSIONS = { bridge: ["Bridge your leadership gap", "Develop leaders you have into the leaders you want"], board: [HEADLINE, BOARD_LINE] };
-// How each version's line reads on screen: since issue 034 (Dash, 10 Dec 2026) "have" and "want" show in capitals.
-// The words in the page are unchanged (the hero test checks them).
-const HERO_SHOWN = { bridge: "Develop leaders you HAVE into the leaders you WANT", board: BOARD_LINE };
+// How each version's line reads on screen. Issue 034 showed "have" and "want" in capitals, and issue 035 (Dash,
+// 10 Dec 2026: "wanted emphasis and not capitals") went back to the words as written, with two phrases in bold.
+const HERO_SHOWN = { bridge: "Develop leaders you have into the leaders you want", board: BOARD_LINE };
 const CTA_PRIMARY = "Request Discovery Call"; // Dash, 29 Nov 2026 (replaces "Book a Briefing")
 const TIMELINES = ["1–3 months", "3–6 months", "6 months +", "No date"];
 const ROLES = ["Research", "Recommend", "Decide"];
@@ -211,8 +211,9 @@ await test("hero: security label, headline, bridge line and the four parts in th
   eq(await page.locator('#top [data-cta="hero"], #top [data-cta="watch"]').count(), 0, "no buttons under the four parts");
   eq(await page.$$eval("#top button", (els) => els.filter((b) => !b.closest("#story") && b.dataset.cta !== "watch-pill").length), 0, "the hero's only button is the film's own (the lightbox aside)");
   eq((await page.textContent('header [data-cta="header"]')).trim(), CTA_PRIMARY, "Request Discovery Call stays in the header");
-  // Issue 034: "Develop leaders you HAVE into the leaders you WANT - make it more prominent - still a subtitle". The
-  // words are unchanged, "have" and "want" show in capitals and bold, and the line stays well under the headline.
+  // Issue 034: "Develop leaders you HAVE into the leaders you WANT - make it more prominent - still a subtitle". Issue
+  // 035: "wanted emphasis and not capitals, switch to bold - leaders you have and leaders you want". The words are
+  // unchanged, the two phrases are bold with no capitals, and the line stays well under the headline.
   await page.goto(`${BASE}/?hero=bridge`, { waitUntil: "load" });
   const sub = await page.evaluate(() => {
     const line = document.querySelector('#top h1 + p [data-hero-variant="bridge"]');
@@ -221,7 +222,7 @@ await test("hero: security label, headline, bridge line and the four parts in th
       size: parseFloat(getComputedStyle(line).fontSize), h1: parseFloat(getComputedStyle(document.querySelector("#top h1")).fontSize), color: getComputedStyle(line).color };
   });
   eq(sub.text, HERO_VERSIONS.bridge[1], "the line's words are unchanged");
-  eq(sub.em.join(" | "), "have uppercase 700 | want uppercase 700", "have and want in capitals and bold");
+  eq(sub.em.join(" | "), "leaders you have none 700 | leaders you want none 700", "the two phrases in bold, no capitals");
   assert(sub.size >= 22 && sub.size <= sub.h1 * 0.45, `more prominent, still a subtitle (${sub.size}px under a ${sub.h1}px headline)`);
   eq(sub.color, "rgb(24, 42, 79)", "in the ink color");
   // Issue 034: "Increase the size of the boxes and its prominence - feel lost near the video". Each part is a white

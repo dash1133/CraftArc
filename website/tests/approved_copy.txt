@@ -277,4 +277,5 @@ dash: The agent carries the standard, the relevant policies, and the certified l
 dash: Bridge your leadership gap
 dash: Develop leaders you have into the leaders you want
 # Dash, 10 Dec 2026 (issue 034): "Develop leaders you HAVE into the leaders you WANT - make it more prominent - still a
-# subtitle". The words stay as above. The page sets "have" and "want" in capitals and bold.
+# subtitle", then (issue 035) "wanted emphasis and not capitals, switch to bold - leaders you have and leaders you
+# want". The words stay as above. The page sets those two phrases in bold.

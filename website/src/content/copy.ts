@@ -42,9 +42,10 @@ export const NAV = [
  *  Dash's own wording of 10 Dec 2026 ("Lets change it to - Bridge your leadership gap second line - Develop leaders
  *  you have into the leaders you want"), kept exactly as he wrote it. It is listed first, so it is the version shown
  *  without JavaScript, in search results and in link previews. "board" is the final copy's headline and bridge line.
- *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). `emphasis` are the words of
- *  the line under it that the page sets in capitals and bold: Dash, 10 Dec 2026, wrote "Develop leaders you HAVE into
- *  the leaders you WANT - make it more prominent - still a subtitle" (issue 034). The words are unchanged. */
+ *  `highlight` is the phrase the page sets in the brand blue (the words are unchanged). `emphasis` are the phrases of
+ *  the line under it that the page sets in bold. Dash, 10 Dec 2026: "Develop leaders you HAVE into the leaders you WANT
+ *  - make it more prominent - still a subtitle" (issue 034), then "wanted emphasis and not capitals, switch to bold -
+ *  leaders you have and leaders you want" (issue 035). The words are unchanged. */
 export const HERO = {
   security: "SOC 2 Type 2",
   variants: [
@@ -53,7 +54,7 @@ export const HERO = {
       headline: "Bridge your leadership gap",
       highlight: "leadership gap",
       bridge: "Develop leaders you have into the leaders you want",
-      emphasis: ["have", "want"],
+      emphasis: ["leaders you have", "leaders you want"],
     },
     {
       id: "board",

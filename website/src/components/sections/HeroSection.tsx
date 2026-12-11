@@ -12,8 +12,8 @@ function highlight(text: string, phrase: string) {
   return <>{text.slice(0, i)}<span className="text-brand">{phrase}</span>{text.slice(i + phrase.length)}</>;
 }
 
-/** Sets the given words of the line under the headline in capitals and bold (issue 034, Dash, 10 Dec 2026: "Develop
- *  leaders you HAVE into the leaders you WANT"). The words themselves are unchanged. */
+/** Sets the given phrases of the line under the headline in bold (issue 035, Dash, 10 Dec 2026: "wanted emphasis and
+ *  not capitals, switch to bold - leaders you have and leaders you want"). The words themselves are unchanged. */
 function emphasize(text: string, words: readonly string[]) {
   if (!words.length) return text;
   return text.split(new RegExp(`\\b(${words.join("|")})\\b`)).map((part, i) =>
@@ -38,7 +38,8 @@ function emphasize(text: string, words: readonly string[]) {
  *  already the poster (issue 031, from the reader review of 10 Dec 2026).
  *  Issue 034 (Dash, 10 Dec 2026): no buttons in the hero ("remove the book discovery and watch 60s button"). Request
  *  Discovery Call stays in the header, and the film's own "Play with sound" opens it with sound. The line under the
- *  short headline is more prominent ("still a subtitle"), with "have" and "want" in capitals. The four parts are
+ *  short headline is more prominent ("still a subtitle"), with "leaders you have" and "leaders you want" in bold
+ *  (issue 035). The four parts are
  *  larger white cards ("Increase the size of the boxes and its prominence - feel lost near the video"), each with its
  *  number, name, icon and line. They still light up in turn, told apart by name and icon, never by hue. */
 export default function HeroSection() {

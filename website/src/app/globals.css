@@ -159,9 +159,9 @@ html[data-hero="board"] [data-hero-variant="bridge"] { display: none; }
 /* The short version's size is set on the headline itself, so its line box matches the text (issue 033). */
 html:not([data-hero="board"]) .hero-h1 { font-size: 2.6rem; }
 /* Issue 034 (Dash, 10 Dec 2026): the line under the short headline is more prominent but still a subtitle, in the
-   ink color, with "have" and "want" in capitals and bold. */
-.hero-sub-short { font-size: 19px; font-weight: 500; color: var(--color-ink); }
-.hero-sub-short .hero-em { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+   ink color. Issue 035: "leaders you have" and "leaders you want" in bold, with no capitals. */
+.hero-sub-short { font-size: 19px; font-weight: 400; color: var(--color-ink); }
+.hero-sub-short .hero-em { font-weight: 700; }
 @media (min-width: 640px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.2rem; } .hero-sub-short { font-size: 22px; } }
 @media (min-width: 1024px) { html:not([data-hero="board"]) .hero-h1 { font-size: 3.5rem; } .hero-sub-short { font-size: 23px; } }
 @media (min-width: 1280px) { html:not([data-hero="board"]) .hero-h1 { font-size: 4.25rem; } .hero-sub-short { font-size: 25px; } }
