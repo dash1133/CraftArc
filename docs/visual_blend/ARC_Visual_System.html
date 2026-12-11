@@ -108,12 +108,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-
 <div class="page">
 <div class="top"><div class="top-in">
   <span class="logo" role="img" aria-label="CraftArc"></span>
-  <nav aria-label="Sections"><a href="#changed">What changed</a><a href="#tokens">Tokens</a><a href="#shell">Shell</a><a href="#status">Status</a><a href="#agent">Agent</a><a href="#voice">Voice</a><a href="#panel">Work panel</a><a href="#screens">Screens</a><a href="#site">Website</a><a href="#films">Films</a><a href="#open">Open points</a></nav>
+  <nav aria-label="Sections"><a href="#changed">What changed</a><a href="#tokens">Tokens</a><a href="#shell">Shell</a><a href="#status">Status</a><a href="#agent">Agent</a><a href="#voice">Voice</a><a href="#panel">Work panel</a><a href="#screens">Screens</a><a href="#site">Website</a><a href="#films">Films</a><a href="#decks">Decks</a><a href="#open">Open points</a></nav>
 </div></div>
 
 <header class="intro">
   <div>
-    <span class="stamp">Draft 6 · synced to Figma “Latest Update 2” · 4 Dec 2026 · on the website 5 Dec 2026 · product films 6 Dec 2026 · CraftArc logo, the person's voice and the camera rule 7 Dec 2026 · all 21 steps as films 7 Dec 2026</span>
+    <span class="stamp">Draft 6 · synced to Figma “Latest Update 2” · 4 Dec 2026 · on the website 5 Dec 2026 · product films 6 Dec 2026 · CraftArc logo, the person's voice and the camera rule 7 Dec 2026 · all 21 steps as films 7 Dec 2026 · decks (PPTX) 11 Dec 2026</span>
     <h1>The ARC visual system, as it ships today</h1>
     <p class="lede">Draft 3 blended five sources into one look. Since then the live app moved on: a new logo (since Draft 6 the CraftArc logo), the voice orb, quick replies, connectors, turn delete, the five-state journey key, the to-do home and squarer status tags. Every part below is redrawn in code from the latest Figma screens, so the website and any film use exactly what users see.</p>
   </div>
@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-
     <div><b>Source of truth:</b> Figma file ARC, page “Latest Update 2”, PMP2-5824 and later. Colors and type come from its variables.</div>
     <div><b>Sample data:</b> every person, firm and number is invented. Competencies use the masked sample set from Draft 3.</div>
     <div><b>Agent name:</b> always CraftArc Agent, shown under the task name.</div>
-    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9). Draft 5 adds the standard frame for product films (section 10). Draft 6 puts the CraftArc logo top left on every screen, and in films the person speaks too. While the agent and the person talk, the camera stays on the whole app, and it zooms only on features and actions. Since website issue 029 all 21 How it works steps are films made to section 10. Issue 030 adds the concept frame, for a film that explains an idea rather than what a person does in the app.</div>
+    <div><b>Master file:</b> this file is the master visual system. It replaces Draft 3 (<code>ARC_Visual_Blend.html</code>, kept beside it for history). The website's 21 step images and the hero poster follow it (website issue 024, see section 9). Draft 5 adds the standard frame for product films (section 10). Draft 6 puts the CraftArc logo top left on every screen, and in films the person speaks too. While the agent and the person talk, the camera stays on the whole app, and it zooms only on features and actions. Since website issue 029 all 21 How it works steps are films made to section 10. Issue 030 adds the concept frame, for a film that explains an idea rather than what a person does in the app. Section 11 (11 Dec 2026) sets the standard for decks (PPTX).</div>
     <div><b>Logo:</b> the CraftArc logo (Dash, 7 Dec 2026) sits top left on every app screen, 38px high in the 62px top bar. Use the file as Dash sent it (<code>docs/brand/CraftArc_Logo.webp</code>): the blue hexagon mark, CRAFT in ink, ARC in orange, and “Agentic leadership development” under them.</div>
   </div>
 </header>
@@ -908,7 +908,93 @@ ul.ppl{margin:0;padding-left:16px}
   </div>
 </section>
 
-<!-- ============ 11. OPEN POINTS ============ -->
+<!-- ============ 11. DECKS (PPTX) ============ -->
+<style>
+.deckg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.deckfig svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:var(--lift)}
+.deckfig figcaption{font-size:12.5px;color:var(--s500);margin-top:8px}
+.decklist{display:grid;gap:8px;margin:0;padding:0;counter-reset:dk}
+.decklist li{list-style:none;position:relative;padding:8px 12px 8px 40px;background:#fff;border:1px solid var(--s200);border-radius:10px;font-size:13.5px;color:var(--s700);counter-increment:dk}
+.decklist li::before{content:counter(dk);position:absolute;left:12px;top:9px;width:20px;height:20px;border-radius:50%;background:#f58220;color:var(--primary);font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.decklist li b{color:var(--s800)}
+.sw6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.sw6 div{border:1px solid var(--s200);border-radius:8px;padding:28px 8px 6px;font-size:11.5px;color:var(--s700);position:relative;background:#fff}
+.sw6 div::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;border-radius:7px 7px 0 0;background:var(--c)}
+.sw6 code{font-size:10.5px}
+@media(max-width:860px){.deckg{grid-template-columns:minmax(0,1fr)}.sw6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="part" id="decks">
+  <div class="sh"><span class="k">11 · Decks (PPTX)</span><h2>Decks: Dash's deck standard in the CraftArc colors</h2><p>A CraftArc deck is built from the website's own copy and follows the deck standard Dash uses for Infinite Possibilities and AgenticPM decks. It carries the CraftArc logo, colors and parts. Dash asked for it on 10 Dec 2026: “create a deck built on web-page content … use the craftarc logo and add the pptx standard to the visual system”. The first deck is <code>docs/deck/CraftArc_Overview.pptx</code>.</p></div>
+  <div class="deckg">
+    <figure class="deckfig" style="margin:0">
+      <svg viewBox="0 0 1333 750" role="img" aria-label="The How it works slide on its grid: a 0.6 inch margin on every side, the eyebrow, title and part line top left, the CraftArc logo top right, numbered steps with orange circles on the left, the active step on a blue tint, the product picture on the right with the sample badge above it and the caption below, the four part tabs and the slide number along the bottom">
+        <rect width="1333" height="750" fill="#fff"/>
+        <g stroke="#8ec5ff" stroke-dasharray="6 6" stroke-width="1.5" fill="none"><line x1="60" y1="0" x2="60" y2="750"/><line x1="1273" y1="0" x2="1273" y2="750"/><line x1="0" y1="42" x2="1333" y2="42"/><line x1="0" y1="722" x2="1333" y2="722"/></g>
+        <text x="66" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="15" fill="#62748e">0.6 in margin</text>
+        <rect x="1098" y="42" width="33" height="33" rx="7" fill="#245de5"/><rect x="1138" y="47" width="58" height="10" rx="3" fill="#1d293d"/><rect x="1200" y="47" width="36" height="10" rx="3" fill="#f58220"/><rect x="1138" y="63" width="135" height="6" rx="3" fill="#90a1b9"/>
+        <text x="60" y="64" font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="16" fill="#245de5">How it works · 02</text>
+        <text x="60" y="113" font-family="Century Gothic,URW Gothic,Space Grotesk,sans-serif" font-weight="700" font-size="38" fill="#182a4f">Assess</text>
+        <text x="60" y="150" font-family="Inter,Segoe UI,sans-serif" font-size="21" fill="#314158">Know each leader's strengths and gaps, based on evidence, not opinion.</text>
+        <rect x="50" y="474" width="500" height="60" rx="10" fill="#eef3fd"/>
+        <g font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="11" fill="#182a4f" text-anchor="middle">
+          <circle cx="78" cy="213" r="18" fill="#f58220"/><text x="78" y="217">1</text>
+          <circle cx="78" cy="279" r="18" fill="#f58220"/><text x="78" y="283">2</text>
+          <circle cx="78" cy="346" r="18" fill="#f58220"/><text x="78" y="350">3</text>
+          <circle cx="78" cy="412" r="18" fill="#f58220"/><text x="78" y="416">4</text>
+          <circle cx="78" cy="479" r="18" fill="#f58220"/><text x="78" y="483">5</text>
+          <circle cx="78" cy="545" r="18" fill="#f58220"/><text x="78" y="549">6</text>
+          <circle cx="78" cy="611" r="18" fill="#f58220"/><text x="78" y="615">7</text>
+        </g>
+        <g fill="#182a4f"><rect x="112" y="200" width="200" height="13" rx="4"/><rect x="112" y="266" width="380" height="13" rx="4"/><rect x="112" y="286" width="90" height="13" rx="4"/><rect x="112" y="333" width="360" height="13" rx="4"/><rect x="112" y="353" width="160" height="13" rx="4"/><rect x="112" y="399" width="400" height="13" rx="4"/><rect x="112" y="466" width="340" height="13" rx="4"/><rect x="112" y="532" width="300" height="13" rx="4"/><rect x="112" y="598" width="390" height="13" rx="4"/><rect x="112" y="618" width="80" height="13" rx="4"/></g>
+        <rect x="1083" y="153" width="190" height="30" rx="6" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><text x="1178" y="173" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="12.5" fill="#314158">Illustrative Sample Data</text>
+        <rect x="583" y="193" width="692" height="391" fill="#fff" stroke="#e4e9f2" stroke-width="2"/>
+        <rect x="590" y="200" width="678" height="377" fill="#f8fafc"/><rect x="590" y="200" width="678" height="30" fill="#fff"/><rect x="600" y="207" width="16" height="16" rx="4" fill="#245de5"/><rect x="590" y="230" width="230" height="347" fill="#fff"/><rect x="606" y="250" width="190" height="22" rx="5" fill="#f1f5f9"/><rect x="650" y="282" width="146" height="18" rx="5" fill="#dbeafe"/><rect x="606" y="310" width="190" height="34" rx="5" fill="#f1f5f9"/><circle cx="705" cy="520" r="14" fill="#8ec5ff"/><rect x="606" y="546" width="190" height="20" rx="6" fill="#fff" stroke="#e2e8f0"/><rect x="836" y="246" width="200" height="10" rx="3" fill="#1d293d"/><g fill="#cad5e2"><rect x="836" y="266" width="200" height="6" rx="3"/><rect x="836" y="278" width="190" height="6" rx="3"/><rect x="836" y="290" width="195" height="6" rx="3"/><rect x="1052" y="266" width="200" height="6" rx="3"/><rect x="1052" y="278" width="185" height="6" rx="3"/><rect x="1052" y="290" width="200" height="6" rx="3"/></g>
+        <text x="583" y="612" font-family="Inter,Segoe UI,sans-serif" font-size="14.5" fill="#45556c">Step 5 of 7 · Two versions of the same assessment.</text>
+        <g font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+          <rect x="60" y="690" width="125" height="32" rx="6" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><text x="122" y="711" fill="#45556c">01 Define</text>
+          <rect x="193" y="690" width="125" height="32" rx="6" fill="#182a4f"/><text x="255" y="711" fill="#fff">02 Assess</text>
+          <rect x="326" y="690" width="125" height="32" rx="6" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><text x="388" y="711" fill="#45556c">03 Plan</text>
+          <rect x="459" y="690" width="125" height="32" rx="6" fill="#fff" stroke="#e4e9f2" stroke-width="2"/><text x="521" y="711" fill="#45556c">04 Grow</text>
+        </g>
+        <text x="1273" y="716" text-anchor="end" font-family="Inter,Segoe UI,sans-serif" font-size="13" fill="#45556c">6</text>
+      </svg>
+      <figcaption>The How it works slide (Assess) on its grid, drawn at one hundredth of an inch. Every content slide shares the margin, the title position, the logo and the slide number.</figcaption>
+    </figure>
+    <div>
+      <ol class="decklist">
+        <li><b>Page and grid.</b> Widescreen 16:9 (13.333 by 7.5 inches). One margin of 0.6 inch on every side, decided before the first slide. Titles sit top left at the same place on every content slide, 0.55 inch down, or 0.75 inch under an eyebrow.</li>
+        <li><b>Type.</b> Century Gothic for headings (the theme's major font) and Segoe UI for body text (its minor font). They stand in for Space Grotesk and Inter, which Office does not ship. Cover title 40pt, content titles 25pt bold, card headings 13 to 18pt bold, body 13 to 14pt, dense cards 10.5 to 12pt, labels 9 to 11pt. Runs name no font, so one theme change restyles the deck. Heading boxes have room for two lines.</li>
+        <li><b>Color.</b> The theme is named CraftArc and holds the site's colors. Orange is for fills only: number circles carry navy numbers (5.5 to 1 contrast). Status colors stay reserved for leadership data.</li>
+        <li><b>Cards.</b> Rounded rectangles with a light fill and a 1pt hairline border. No edge stripes, no filled header bars and no accent lines under titles. A table, when one is needed, follows Dash's table standard: no filled header, one 1pt rule under it and hairlines between rows.</li>
+        <li><b>Parts.</b> The four parts are told apart by name, number and icon (ruler, clipboard, route and sprout, as on the site), never by hue. On a How it works slide the selected part tab is navy and the others are white.</li>
+        <li><b>Pictures.</b> Product pictures are stills from the step films, in a white frame with a hairline. The “Illustrative Sample Data” badge sits above the picture on the right, as on the website since issue 033, and a caption below names the step.</li>
+        <li><b>Copy.</b> Every website line comes from <code>copy.ts</code> word for word. A slide may show an excerpt (a step's title, or the first one or two sentences), and its speaker notes then carry the full text. Never rewrite a line to fit. Unconfirmed items show a dashed Verify or Confirm chip until they are confirmed.</li>
+        <li><b>Logo.</b> The CraftArc logo as Dash sent it: top left on the cover, top right on content slides (1.75 inches wide, on the layout), the light version on navy. The close carries the AgenticPM mark beside “Part of the AgenticPM family”.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="tile"><span class="cap">Theme colors (theme “CraftArc”)</span>
+      <div class="sw6">
+        <div style="--c:#182a4f">Navy, titles <code>182A4F</code></div>
+        <div style="--c:#314158">Slate, body <code>314158</code></div>
+        <div style="--c:#245de5">Brand blue, highlights and the selected part <code>245DE5</code></div>
+        <div style="--c:#f58220">Orange, fills only <code>F58220</code></div>
+        <div style="--c:#f8fafc">Card fill <code>F8FAFC</code></div>
+        <div style="--c:#e4e9f2">Hairlines and borders <code>E4E9F2</code></div>
+        <div style="--c:#eef3fd">Blue tint, chips and the active step <code>EEF3FD</code></div>
+        <div style="--c:#45556c">Muted labels <code>45556C</code></div>
+      </div>
+    </div>
+    <div class="tile"><span class="cap">Structure and build</span>
+      <p style="font-size:13.5px;color:var(--s700)">Five layouts: <code>CA_COVER</code>, <code>CA_TITLE</code>, <code>CA_EYEBROW</code>, <code>CA_PART</code> and <code>CA_DARK</code> (the navy close). One deck section per website section, in the page's order: Hero, Why now, What makes us distinctive, Proof, How it works (one slide per part), Trust, then the founder and the team (from the AgenticPM deck of 18 Aug 2026) and the close.</p>
+      <p style="font-size:13.5px;color:var(--s700);margin-top:8px">Builder: <code>docs/deck/build_deck.cjs</code> (pptxgenjs, reads the copy from the website, so the deck cannot drift from the page). After each build: validate the file, render it with URW Gothic standing in for Century Gothic (the two share their widths), leave about 10% slack in headings, and look at every slide.</p>
+      <p style="font-size:13.5px;color:var(--s700);margin-top:8px"><b>Open for Dash:</b> whether How it works slides show each step's full text (today the titles, with the full text in the notes), whether the draft tabs of What makes us distinctive join the deck, and whether the AgenticPM team page fits a CraftArc deck as it is.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. OPEN POINTS ============ -->
 <style>
 .op{display:grid;gap:10px;counter-reset:d;margin:0;padding:0}
 .op li{list-style:none;background:#fff;border:1px solid var(--s200);border-radius:12px;padding:14px 16px 14px 52px;position:relative;counter-increment:d}
@@ -917,7 +1003,7 @@ ul.ppl{margin:0;padding-left:16px}
 .op .who3{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--brand)}
 </style>
 <section class="part" id="open">
-  <div class="sh"><span class="k">11 · Open points</span><h2>Six inconsistencies found in the Figma screens</h2><p>This board picks one answer for each so it reads consistently. Each needs a yes or a different call before build.</p></div>
+  <div class="sh"><span class="k">12 · Open points</span><h2>Six inconsistencies found in the Figma screens</h2><p>This board picks one answer for each so it reads consistently. Each needs a yes or a different call before build.</p></div>
   <ol class="op">
     <li><b>Status casing</b><p>“IN PROGRESS” in caps on task headers, “In Progress” on the respondent list, “Completed” in sentence case. Board uses sentence case for outcome tags and caps only for In progress, Active and Read only.</p><span class="who3">Dash · copy</span></li>
     <li><b>“Lines of enquiry” or “LINES OF INQUIRY”</b><p>Both spellings appear. Board uses “Lines of enquiry”, sentence case.</p><span class="who3">Dash · copy</span></li>

@@ -2,3 +2,4 @@ build/
 !build/README.txt
 __pycache__/
 *.pyc
+docs/deck/node_modules/

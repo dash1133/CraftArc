@@ -1,0 +1,8 @@
+{
+  "name": "craftarc-deck",
+  "private": true,
+  "description": "Builds the CraftArc overview deck (PPTX) from the website copy. Run: npm install, then node build_deck.cjs",
+  "dependencies": {
+    "pptxgenjs": "3.12.0"
+  }
+}
