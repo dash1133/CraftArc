@@ -38,7 +38,7 @@ function emphasize(text: string, words: readonly string[]) {
  *  version's prominent style, and its longer headline is sized to stay on one line on desktop.
  *  Issue 033 (Jason's review, comment 2, after the light agentic theme design): the short version is set larger again,
  *  closer to the design's headline, with the design's tighter letter spacing. It still fits one line on desktop.
- *  Until the 60-second film is ready, the hero plays the Assess step 1 film, which runs 60 seconds and whose still is
+ *  Until the 90-second film is ready (issue 039, Dash, 29 Dec 2026), the hero plays the Assess step 1 film, which runs 60 seconds and whose still is
  *  already the poster (issue 031, from the reader review of 10 Dec 2026).
  *  Issue 034 (Dash, 10 Dec 2026): no buttons in the hero ("remove the book discovery and watch 60s button"). Request
  *  Discovery Call stays in the header, and the film's own "Play with sound" opens it with sound. The line under the

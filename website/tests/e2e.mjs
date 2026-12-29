@@ -322,7 +322,7 @@ await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by i
   assert(Math.abs(box.width / box.height - 16 / 9) < 0.02, `16:9 frame (${(box.width / box.height).toFixed(3)})`);
   // Redesign of 2 Dec 2026: the poster under the film is the real Self-assessment screen, held still, as sample data.
   eq(await slot.getAttribute("data-sample"), "", "the poster is a sample product view");
-  eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Interim: the Assess step 1 film plays here until the 60-second film is ready", "the 60-second film is still an open item");
+  eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Interim: the Assess step 1 film plays here until the 90-second film is ready", "the 90-second film is still an open item");
   // Jason's review, comment 5: "Video should be auto play". It plays by itself, muted, as browsers require.
   const HF = "#video [data-hero-film] video";
   await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.5; }, HF, { timeout: 15000 });
@@ -361,7 +361,7 @@ await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by i
   await still.page.waitForTimeout(500);
   eq(await still.page.locator("#video video, #story video").count(), 0, "no film loads until the visitor asks");
   eq(await still.page.locator('#video [data-slot="hero-video"] .ck-step-sample').textContent(), "Illustrative Sample Data", "the poster's sample-data badge");
-  eq(await still.page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 60s Story", "the play button's label");
+  eq(await still.page.getAttribute('[data-cta="watch-pill"]', "aria-label"), "Watch the 90s Story", "the play button's label (issue 039)");
   await still.ctx.close();
 });
 
@@ -1829,7 +1829,7 @@ await test("review mode: visitors see no labels, and ?review shows every badge",
   await pub.ctx.close();
   const rv = await openPage({ viewport: { width: 1440, height: 900 }, query: "?review" });
   const shown = await visible(rv.page, ".ph-badge");
-  for (const b of ["Verify the ON Partners figure at source", "Draft", "Interim: the Assess step 1 film plays here until the 60-second film is ready", "Headline test: the "]) {
+  for (const b of ["Verify the ON Partners figure at source", "Draft", "Interim: the Assess step 1 film plays here until the 90-second film is ready", "Headline test: the "]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
   // No image slot is empty any more (redesign of 2 Dec 2026), so there is no slot id and brief left to show.

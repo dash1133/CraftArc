@@ -55,7 +55,7 @@ export type ImageSlotEntry = {
 
 export const IMAGE_SLOTS = [
   // ---------------------------------------------------------------- Hero
-  { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the 60-second explainer film, shown until the film is ready and before it plays", visual: "kit", alt: "Sample screen: a self-assessment with the CraftArc Agent, the poster for the film." },
+  { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the 90-second product film, shown until the film is ready and before it plays", visual: "kit", alt: "Sample screen: a self-assessment with the CraftArc Agent, the poster for the film." },
 
   // ---------------------------------------------------------------- How it works: Define (6 steps)
   { id: "how-define-1", section: "How it works", part: "Define", step: 1, aspect: "16/9", brief: "Define step 1: a proven leadership framework, its core attributes drawn from industry leaders and global institutions", visual: "film", film: { src: "/films/define-1.mp4", poster: "/films/define-1.jpg", captions: "/films/define-1.vtt" }, alt: "Sample film: a diagram shows CraftArc's experts building the proven framework from industry leaders and global institutions. Then Morgan Hale opens its seven competencies and one competency's skills." },

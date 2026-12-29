@@ -19,11 +19,12 @@ export type PartName = "Define" | "Assess" | "Plan" | "Grow";
 
 /** Calls to action. Dash, 29 Nov 2026, settling the final copy's open item on button wording: "Request Discovery
  *  Call" replaces "Book a Briefing". It opens the discovery call form. Since issue 034 (Dash, 10 Dec 2026: "remove the
- *  book discovery and watch 60s button") it is in the navbar only, and "Watch the 60s Story" is only the label of the
- *  hero film's play button. */
+ *  book discovery and watch 60s button") it is in the navbar only, and "Watch the 90s Story" is only the label of the
+ *  hero film's play button. Issue 039 (Dash, 29 Dec 2026: "lets change the website to show the 90 second video"): the
+ *  final copy's "Watch the 60s Story" became "Watch the 90s Story", for the 90-second product film. */
 export const CTA = {
   primary: "Request Discovery Call",
-  watch: "Watch the 60s Story",
+  watch: "Watch the 90s Story",
   submit: "Request discovery call",
 } as const;
 

@@ -128,7 +128,7 @@ To fill a slot:
 2. In `src/content/imageSlots.ts`, add `src: "/images/slots/how-define-3.png"` and a one-sentence `alt` to that slot's entry.
 3. Rebuild (`npm run build`), run `bash website/tests/check_all.sh`, and commit `website/out` with the change.
 
-The hero's `hero-video` slot is the poster. The lightbox plays the film passed to `HeroDemoVideo` in `src/components/sections/HeroSection.tsx` as `src` and `captionsSrc`. Since issue 031 that is the Assess step 1 film, marked `interim`, so review mode still lists the 60-second film as open. When Dash supplies the film, pass its files and drop `interim`.
+The hero's `hero-video` slot is the poster. The lightbox plays the film passed to `HeroDemoVideo` in `src/components/sections/HeroSection.tsx` as `src` and `captionsSrc`. Since issue 031 that is the Assess step 1 film, marked `interim`, so review mode still lists the film as open. Since issue 039 (Dash, 29 Dec 2026) that is a 90-second product film, and the play button says "Watch the 90s Story". When the film is rendered, pass its files and drop `interim`.
 
 ### Hero headline test (issue 031)
 
@@ -192,7 +192,7 @@ python3 website/tests/launch_check.py
 
 It says READY only when all of these are done:
 
-1. **Supply the 60-second film.** Until then the lightbox plays the Assess step 1 film, and review mode marks it as interim.
+1. **Supply the 90-second film** (issue 039). Until then the lightbox plays the Assess step 1 film, and review mode marks it as interim.
 2. **Confirm the three new Trust answers** (issue 032), then remove their `confirm` field in `copy.ts`. Email and calendar: what is stored, for how long, how privileged or client-confidential threads stay out, and that anyone can disconnect at any time. The EU AI Act: a lawyer's read. HR systems: which connect today (the answer names Workday).
 3. **Verify the ON Partners figure** ("94% of leaders say it's already changing the job") at source, record it in `docs/Claims_Ledger.md` (F01), and remove the placeholder mark in `WhyNowSection.tsx` (the `verify` field in `copy.ts`).
 4. **Decide on the Fast Growth tab** (keep or drop), then remove its `reviewNote` in `copy.ts`.
