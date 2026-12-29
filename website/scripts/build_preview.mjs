@@ -66,8 +66,10 @@ js = js.replace(/"\/films\/([\w-]+\.mp4)"/g, '"films/$1"');
 const filmFiles = films.filter((f) => f.endsWith(".mp4")).map((f) => `films/${f}`);
 
 // Artifact page contract: content only (the host adds the doctype, head and body), a <title> near the top,
-// a sticky header that clears the phone's safe area, and an explicit background.
+// a sticky header that clears the phone's safe area, and an explicit background. Since issue 039 the host also asks for
+// a claude:search description right after the title.
 const html = `<title>CraftArc Website</title>
+<meta name="claude:search" content="A preview of the CraftArc website, one marketing page for a leadership development product with an AI agent. Visitors read why now, what sets it apart, the proof and the trust answers, watch short product films of its four parts, and can request a discovery call. It has a light page with navy and blue, a dot grid and sample product screens. Also a landing page or product homepage.">
 <style>
 ${css}
 /* preview only: the artifact host's phone safe area */
