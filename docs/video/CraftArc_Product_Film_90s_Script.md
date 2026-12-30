@@ -1,8 +1,8 @@
 # CraftArc product film
 
-Draft 7, 30 Dec 2026. Dash edited draft 6 himself (his edits are quoted at the end). Draft 7 applies them, in his structure and his words, and the speechwriter who checked draft 6 checked the new sentences for how a partner would say them out loud. It plays in the hero's video slot, under "Watch the 90s Story" (website issue 039). Drafts 1 to 6 are in the git history (commits 9c67838, a8bb073, 638d7d0, 101691e, d94b328 and 67b1099).
+Draft 7, 30 Dec 2026, with Dash's closing line. Dash edited draft 6 himself (his edits are quoted at the end). Draft 7 applies them, in his structure and his words, and the speechwriter who checked draft 6 checked the new sentences for how a partner would say them out loud. It plays in the hero's video slot, under "Watch the 90s Story" (website issue 039). Drafts 1 to 6 are in the git history (commits 9c67838, a8bb073, 638d7d0, 101691e, d94b328 and 67b1099).
 
-**Runtime.** 281 spoken words: about 1:49 at Dash's pace of 155 words a minute, about 1:39 at 170.
+**Runtime.** 283 spoken words: about 1:50 at Dash's pace of 155 words a minute, about 1:39 at 170.
 
 ## Read-through
 
@@ -18,7 +18,7 @@ CraftArc gives everyone their own development assistant. It finds the right trai
 
 As AI redefines the partner role, CraftArc brings the executive committee's standards, and the nuance behind them, into every review conversation. After each cycle, it tells you what hundreds of conversations revealed, so you can keep refining your competency model.
 
-With CraftArc, adapting to AI gets easier. The agent does the legwork. Your people make every decision. Request a discovery call.
+With CraftArc, adapting leadership development to AI gets easier. The agent does the legwork. Your people make every decision. Request a discovery call.
 
 ## Beat by beat
 
@@ -32,7 +32,7 @@ Times at 155 words a minute, with a short pause between beats.
 | 0:30 | Reviews | 81 | Films `assess-1` (the self-assessment), `assess-3` (a colleague's conversation), `assess-5` (the evaluator approves). Under the proof: "$5B+ in assets under management". |
 | 1:02 | Development | 65 | Films `grow-2` (the assistant finds the mentor, books the time and follows up), `grow-3` (warning signs to the evaluator) and `assess-7` (a checkpoint set). |
 | 1:28 | AI and change | 40 | Films `define-6` (the standard carried into every conversation) and `define-5` (the themes after each cycle). |
-| 1:44 | Close | 21 | The end card: the CraftArc logo and the Request Discovery Call button. |
+| 1:44 | Close | 23 | The end card: the CraftArc logo and the Request Discovery Call button. |
 
 The repo's film lint passes on every line. End-card fine print (our text): "Product screens show sample data." If the voice is AI generated, add "Voiceover generated with AI."
 
@@ -42,13 +42,13 @@ The repo's film lint passes on every line. End-card fine print (our text): "Prod
 |---|---|
 | Simplify "Every firm knows AI will force it to rewrite its playbook for developing partners." | "Every firm knows AI will change how it develops partners. Do you know what that means for yours?" |
 | Bring back the line on what CraftArc is. | "CraftArc is an AI platform that helps professional services firms develop their leaders." His credentials line follows, word for word. |
-| Drop "CraftArc helps you write it" and answer at the end. | Dropped. The close opens with the answer: "With CraftArc, adapting to AI gets easier." |
+| Drop "CraftArc helps you write it" and answer at the end. | Dropped. The close opens with the answer: "With CraftArc, adapting leadership development to AI gets easier." |
 | New paragraph: the gap "in the AI era", which competencies to focus on, which level has the highest gap to target. | "It shows you the gap ... in the AI era. Which competencies should you focus on? Which levels have the biggest gap?" |
 | "Reviews at any firm is effort intensive." | "Reviews are a heavy lift at any firm." |
 | Drop "Development gets pushed to next week, every week." | Dropped. |
 | His Grow paragraph. | His words, with "or gets put off" for "procrastinated", "Your people" for "Employee" (the site's own outcome line), and "also" to join the warning signs to the development assistant. |
 | The AI paragraph: "busy - simplify. executive level", with his suggestion. | "CraftArc brings the executive committee's standards, and the nuance behind them, into every review conversation. After each cycle, it tells you what hundreds of conversations revealed, so you can keep refining your competency model." |
-| "With CraftArc, embracing AI driven changes will be easy." | "With CraftArc, adapting to AI gets easier." |
+| "With CraftArc, embracing AI driven changes will be easy." | "With CraftArc, adapting leadership development to AI gets easier." (Dash's own line, 30 Dec 2026.) |
 
 Where the words moved from his:
 
