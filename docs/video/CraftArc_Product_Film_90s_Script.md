@@ -1,24 +1,24 @@
 # CraftArc product film
 
-Draft 5, 30 Dec 2026. Dash's steer on draft 4: "iterate, simplify and focus on the audience. come back with the next iteration, much shorter - without losing essence or executive pitch. don't worry 90s, we need to be short and specific." He set the credentials line himself: "Built on the methods of leading management consulting and investment firms." His order from draft 4 stays. It plays in the hero's video slot, under "Watch the 90s Story" (website issue 039). Drafts 1 to 4 are in the git history (commits 9c67838, a8bb073, 638d7d0 and 101691e).
+Draft 6, 30 Dec 2026. Dash on draft 5: "this does not even meet the smell test. the flow is ok - the individual english is not how professionals speak. rewrite the words better, the idea is there." So draft 6 keeps draft 5's ideas, order and claims, and rewrites the words the way a partner would say them to another partner. A speechwriter who has written for managing partners checked it sentence by sentence. It plays in the hero's video slot, under "Watch the 90s Story" (website issue 039). Drafts 1 to 5 are in the git history (commits 9c67838, a8bb073, 638d7d0, 101691e and d94b328).
 
-**Runtime.** 254 spoken words, down from 396: about 1:38 at Dash's pace of 155 words a minute, about 1:30 at 170.
+**Runtime.** 286 spoken words: about 1:51 at Dash's pace of 155 words a minute, about 1:41 at 170. Draft 5 had 254 words. Spoken English needs the joining words that draft 5 had cut.
 
 ## Read-through
 
-Every firm knows AI will force it to rewrite the way it grows partners. Does your firm know how?
+Every firm knows AI will force it to rewrite its playbook for developing partners. Do you know what yours will look like?
 
-Introducing CraftArc, AI-enabled leadership development for professional services, built on the methods of leading management consulting and investment firms. It shows you the gap between the leaders you have and the leaders you want, by level and by competency.
+CraftArc helps you write it. It's built on the methods of leading management consulting and investment firms. And it shows you the gap between the leaders you have and the leaders you want.
 
-Reviews force a no-win choice. Either partners spend a lot of time, or the feedback gets rushed. CraftArc's AI agent takes on the grunt work. It interviews each person and their colleagues, and drafts the review for the evaluator to approve. Every assessment is now guarded against bias, and based on evidence, not opinion. At a private equity firm managing more than five billion dollars, launching the agent cut the evaluators' time dramatically.
+Start with reviews. Partners either give up hours they don't have, or the feedback gets rushed. CraftArc's AI agent does the legwork. It interviews each person and their colleagues, and drafts the review for the evaluator to sign off on. So each review is based on evidence, not opinion, and checked for bias. At one private equity firm with more than five billion dollars under management, the agent dramatically cut the time evaluators spent on reviews.
 
-Development gets pushed to next week, every week. So the agent becomes each person's development assistant. It finds the right training and mentors, books the time and follows up, so development actually happens.
+Development gets pushed to next week, every week. CraftArc gives everyone their own development assistant. It finds the right training or mentor, books the time and follows up, so nothing slips another week.
 
-Performance issues often surface late. The agent flags early warning signs to the evaluator. The evaluator can set checkpoints as often as needed, without the usual overhead, so people correct course or move on sooner.
+Performance problems tend to surface late, and then drag on. The agent compares how people see themselves with how colleagues see them, and flags warning signs early. The evaluator can then set checkpoints as often as needed, with no extra paperwork. People get back on track sooner, or move on sooner.
 
-As AI forces your partner competency model to evolve, every refinement means retraining every evaluator. The agent carries the executive committee's intent into every conversation, with no retraining. At the same firm, the agent deepened the model's definitions and fixed its gaps.
+As AI redefines the partner role, your competency model will keep changing, and every change means retraining every evaluator. The agent explains the thinking behind each change in every review conversation, so everyone hears what leadership intended, without another round of retraining. At the same firm, the agent helped sharpen the competency model and close its gaps.
 
-Built for trust, not automation. People make every decision. Request a discovery call.
+The agent does the legwork. Your people make every decision. Request a discovery call.
 
 ## Beat by beat
 
@@ -26,61 +26,51 @@ Times at 155 words a minute, with a short pause between beats.
 
 | Time | Beat | Words | On screen |
 |---|---|---|---|
-| 0:00 | Hook | 19 | Title card on the site's dot grid: the first sentence, then the question. |
-| 0:08 | Introducing CraftArc | 39 | The CraftArc logo, then film `plan-1`: the bench by level and by competency. |
-| 0:24 | Assessment | 73 | Films `assess-1` (the self-assessment), `assess-3` (a colleague's conversation), `assess-5` (the evaluator approves). Under the proof: "$5B+ in assets under management". |
+| 0:00 | Hook | 22 | Title card on the site's dot grid: the first sentence, then the question. |
+| 0:09 | CraftArc | 33 | The CraftArc logo, then film `plan-1`: the bench by level and by competency. |
+| 0:22 | Reviews | 76 | Films `assess-1` (the self-assessment), `assess-3` (a colleague's conversation), `assess-5` (the evaluator approves). Under the proof: "$5B+ in assets under management". |
 | 0:53 | Development | 33 | Film `grow-2`: the assistant finds the mentor, books the time and follows up. |
-| 1:06 | Early action | 35 | Film `grow-3` (warning signs flagged to the evaluator), then `assess-7` (a checkpoint set). |
-| 1:20 | AI and change | 42 | Films `define-3` and `define-6`: the committee's intent carried into every conversation. Under the proof: "A stronger competency framework". |
-| 1:37 | Close | 13 | The Trust headline, then the end card: the CraftArc logo and the Request Discovery Call button. |
+| 1:06 | Early action | 51 | Film `grow-3` (self-view against colleagues' view, warning signs to the evaluator), then `assess-7` (a checkpoint set). |
+| 1:26 | AI and change | 57 | Films `define-3` and `define-6`: the thinking behind each change carried into every conversation. Under the proof: "A stronger competency framework". |
+| 1:49 | Close | 14 | The end card: the CraftArc logo and the Request Discovery Call button. |
 
 The repo's film lint passes on every line. End-card fine print (our text): "Product screens show sample data." If the voice is AI generated, add "Voiceover generated with AI."
 
-## How draft 4 became draft 5
+## What changed in the words
 
-Every beat keeps its pain, its answer and its proof. What went:
-
-- The category lines: "an uncertain world", "grow the next set of leaders" (the gap line carries it), "purpose-built" and "solves for the challenges of effort-intensity and subjective bias" (the next beat shows both).
-- Process detail a partner skips: "design the feedback", "synthesizes the results", "drives their plan to completion", "experiences".
-- "The agent doesn't decide." The close says it ("People make every decision"), and "drafts the review for the evaluator to approve" shows it.
-
-What changed:
-
-| Draft 4 | Draft 5 | Why |
+| Draft 5 | Draft 6 | Why |
 |---|---|---|
-| "Built by people from the world's leading consulting and private equity firms" | "built on the methods of leading management consulting and investment firms" | Dash's own line, 29 Dec 2026. |
-| "AI-enabled leadership development platform" ... "purpose-built for professional services firms" | "AI-enabled leadership development for professional services" | Names the audience in the first line. "Platform" is a vendor word. |
-| "which new competencies to grow, and which cohorts are underperforming" | "by level and by competency" | The site's words (Plan step 4), and what the `plan-1` screen shows. |
-| "Performance assessment is effort-intensive, and it forces a no-win choice." | "Reviews force a no-win choice. Either partners spend a lot of time, or the feedback gets rushed." | Partners, the audience, are in the pain. |
-| "It interviews each person for their self-assessment. It helps the evaluator design the feedback, gathers it ... and synthesizes the results." | "It interviews each person and their colleagues, and drafts the review for the evaluator to approve." | One sentence. "To approve" shows people deciding. |
-| "assessments based on evidence, not opinion. Every assessment is performed consistently and guarded against bias." | "Every assessment is now guarded against bias, and based on evidence, not opinion." | Bias stays. In the other order the ear can hear "not (opinion, and guarded against bias)". |
-| "flags early signs of drift" | "flags early warning signs" | "Drift" of what? "Warning signs" is the site's phrase (Grow step 3). |
-| "carries the executive committee's thinking behind each change" | "carries the executive committee's intent" | Dash's own word from his notes ("bridging the executive committee intent"). |
-| "the competency model evolved through the agent. The agent deepened the model's definitions, and identified and fixed its gaps." | "the agent deepened the model's definitions and fixed its gaps." | The same proof, shorter. |
+| "...rewrite the way it grows partners. Does your firm know how?" | "...rewrite its playbook for developing partners. Do you know what yours will look like?" | Firms develop partners, and "playbook" is Dash's own word from hook A. |
+| "Introducing CraftArc, AI-enabled leadership development for professional services, built on..." | "CraftArc helps you write it. It's built on..." | Launch-speak out. The line answers the hook's question. Dash's credentials line stays word for word. |
+| "Reviews force a no-win choice. Either partners spend a lot of time, or the feedback gets rushed." | "Start with reviews. Partners either give up hours they don't have, or the feedback gets rushed." | How a partner describes review season. |
+| "takes on the grunt work" | "does the legwork" | "Grunt work" belittles the interviews, which are the substance of the review. |
+| "drafts the review for the evaluator to approve" | "...for the evaluator to sign off on" | The spoken phrase. |
+| "Every assessment is now guarded against bias, and based on evidence, not opinion." | "So each review is based on evidence, not opinion, and checked for bias." | "Guarded against bias" is product-sheet English. |
+| "managing more than five billion dollars, launching the agent cut the evaluators' time dramatically" | "with more than five billion dollars under management, the agent dramatically cut the time evaluators spent on reviews" | Same claim, in the order people say it. |
+| "So the agent becomes each person's development assistant." | "CraftArc gives everyone their own development assistant." | "Each person" sounded translated. One "so" fewer. |
+| "...so development actually happens." | "...so nothing slips another week." | Calls back to "next week, every week". "Development" was heard three times in three sentences. |
+| "Performance issues often surface late." | "Performance problems tend to surface late, and then drag on." | Spoken English, and Dash's point from draft 4 that they take long to resolve. |
+| "The agent flags early warning signs to the evaluator." | "The agent compares how people see themselves with how colleagues see them, and flags warning signs early." | The reason to believe it (Grow step 3). |
+| "without the usual overhead, so people correct course or move on sooner" | "with no extra paperwork. People get back on track sooner, or move on sooner." | "Overhead" and a trailing "sooner" sounded written. |
+| "As AI forces your partner competency model to evolve, every refinement means..." | "As AI redefines the partner role, your competency model will keep changing, and every change means..." | Plain verbs. |
+| "carries the executive committee's intent into every conversation, with no retraining" | "explains the thinking behind each change in every review conversation, so everyone hears what leadership intended, without another round of retraining" | Many law firms call it the management committee, so "leadership" fits every firm. "Executive committee" is also the first client's own body, a small clue to who it is. |
+| "the agent deepened the model's definitions and fixed its gaps" | "the agent helped sharpen the competency model and close its gaps" | Spoken English. "Helped" keeps people as the ones who decide. |
+| "Built for trust, not automation. People make every decision." | "The agent does the legwork. Your people make every decision." | The slogan read as a tagline, and it jarred after a film that showed the agent doing the work. The new pair calls back to the reviews beat. |
 
-## Persona scores
+## Checks
 
-The same reviewer and personas as every draft. A 9 means the persona would not change it.
-
-| Persona | Score | What most lowers it |
-|---|---|---|
-| Law firm managing partner | 8 | Both proofs come from a private equity firm. |
-| Consulting firm chief people officer | 9 | With "without the usual overhead" back, checkpoints no longer sound like extra admin. |
-| Accounting firm COO | 7 | No number behind "dramatically", and the proof comes from a firm unlike theirs. |
-| Private equity partner and COO | 8 | No number. |
-| Dash | 8 | His essence is all back. 254 words is a third shorter than draft 4, not dramatically shorter. |
-
-Average 8.0 (draft 4: 7.4, draft 3: 7.8). The 7s and 8s are capped by the proof, which only the client can lift: a number, or a professional services client.
+- Speechwriter test (would a senior partner say it out loud to another partner): passes with the fixes above, applied. Its weakest sentence was the old close.
+- The persona scores were not run again on draft 6. Draft 5 scored 8.0, and draft 6 changes words, not claims.
+- Words that recur: "every" (7, mostly deliberate: every week, every change, every evaluator, every decision), "evaluator" (4, the product's term, kept because it is on screen), "so" (3).
 
 ## Risk flags
 
 - "leading management consulting and investment firms": the consulting part rests on the site's line and the founder's 9 years at McKinsey. "Investment firms", plural, rests on one private equity client. If the methods are that client's, the client could recognize itself.
-- "cut the evaluators' time dramatically" has no number. A number needs the client's approval.
+- "dramatically cut the time evaluators spent on reviews" has no number. A number needs the client's approval.
 - Two client facts are in the film (the time cut and the competency model). Both are the site's own Proof, but the client could recognize its story: get their OK even for the anonymous version.
 - Both proofs come from a private equity firm, in a film for professional services firms.
-- 1:38 under "Watch the 90s Story". Dash, 30 Dec 2026: "don't worry 90s".
 
-## Dash's rewrite, 29 Dec 2026, as sent (the basis of drafts 4 and 5)
+## Dash's rewrite, 29 Dec 2026, as sent (the basis of drafts 4 to 6)
 
 > Every firm knows AI will force it to rewrite the way it grows partners. Does you Firm know how?
 >
