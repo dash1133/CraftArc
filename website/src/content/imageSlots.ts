@@ -49,13 +49,15 @@ export type ImageSlotEntry = {
    *  "film": the slot plays its product film (src/components/visuals/StepFilm.tsx), the standard frame with camera
    *  and the CraftArc Agent's voice (ARC Visual System, Draft 5, section 10). */
   visual?: "kit" | "film";
-  /** For "film": the video, its poster and its captions, rendered by scripts/film/render.mjs into public/films/. */
-  film?: { src: string; poster: string; captions: string };
+  /** For "film": the video, its poster and its captions, rendered by scripts/film/render.mjs into public/films/.
+   *  The hero's slot (a "kit" poster) also carries the product film it plays (issue 040, edited offline in
+   *  docs/video/product_film), with its own label for screen readers. */
+  film?: { src: string; poster: string; captions: string; label?: string };
 };
 
 export const IMAGE_SLOTS = [
   // ---------------------------------------------------------------- Hero
-  { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the 90-second product film, shown until the film is ready and before it plays", visual: "kit", alt: "Sample screen: a self-assessment with the CraftArc Agent, the poster for the film." },
+  { id: "hero-video", section: "Hero", aspect: "16/9", brief: "Poster frame for the product film, shown before it plays and with reduced motion", visual: "kit", alt: "Sample screen: a self-assessment with the CraftArc Agent, the poster for the film.", film: { src: "/films/product-film.mp4", poster: "/films/product-film.jpg", captions: "/films/product-film.vtt", label: "Sample film: Morgan Hale and Jordan Ellis talk with the CraftArc Agent by voice, with screens from Plan, Assess, Grow and Define." } },
 
   // ---------------------------------------------------------------- How it works: Define (6 steps)
   { id: "how-define-1", section: "How it works", part: "Define", step: 1, aspect: "16/9", brief: "Define step 1: a proven leadership framework, its core attributes drawn from industry leaders and global institutions", visual: "film", film: { src: "/films/define-1.mp4", poster: "/films/define-1.jpg", captions: "/films/define-1.vtt" }, alt: "Sample film: a diagram shows CraftArc's experts building the proven framework from industry leaders and global institutions. Then Morgan Hale opens its seven competencies and one competency's skills." },

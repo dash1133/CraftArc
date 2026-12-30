@@ -9,12 +9,12 @@ import StepVisual from "./StepVisual";
 import { speaker, useFilmCue } from "./filmCue";
 
 /** videoPoster: the film's own poster. label: the film's label for screen readers. interim: the film passed is a
- *  stand-in until the 90-second film is ready (since issue 031, the Assess step 1 film), so review mode still marks
- *  the slot as a placeholder. */
+ *  stand-in until the hero's own film is ready, so review mode still marks the slot as a placeholder (from issue 031
+ *  to 039 the Assess step 1 film stood in; since issue 040 the product film plays, with no interim). */
 type Props = { src?: string; poster?: string; captionsSrc?: string; videoPoster?: string; label?: string; interim?: boolean };
 
 /** The hero visual: a 16:9 video slot (copy: "the 60-second explainer video, with a poster frame until the film is
- *  ready"; since issue 039, Dash, 29 Dec 2026, a 90-second product film). The poster is image slot hero-video: since the redesign of 2 Dec 2026, the Self-assessment screen (Assess
+ *  ready"; since issue 039, Dash, 29 Dec 2026, a product film, which arrived in issue 040). The poster is image slot hero-video: since the redesign of 2 Dec 2026, the Self-assessment screen (Assess
  *  step 1, sample data) held still under a navy gradient, with a square-cornered play button. "Watch the 90s Story" and the play button open a lightbox, which
  *  plays the film once `src` (and `captionsSrc`) are passed, and shows the same poster until then.
  *  Issue 033 (Jason's review of 8 Dec 2026, comment 5: "Video should be auto play"): once the page has loaded, the film
@@ -110,7 +110,7 @@ export default function HeroDemoVideo({ src, poster, captionsSrc, videoPoster, l
       </div>
       {(!src || interim) && (
         <p className="mt-3 text-center" data-placeholder="">
-          <span className="ph-badge">{src ? "Interim: the Assess step 1 film plays here until the 90-second film is ready" : "Placeholder: the 90-second film plays here when it is ready"}</span>
+          <span className="ph-badge">{src ? "Interim: a stand-in film plays here until the product film is ready" : "Placeholder: the product film plays here when it is ready"}</span>
         </p>
       )}
 

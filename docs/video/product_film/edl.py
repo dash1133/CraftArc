@@ -4,7 +4,7 @@
 import json, re, os
 D = os.path.dirname(os.path.abspath(__file__))
 REC = json.load(open(f"{D}/rec/durations.json")); TXT = json.load(open(f"{D}/rec/texts.json"))
-VO = {i: json.load(open(f"{D}/vo/p{i}.align.json")) for i in [*range(7), "4a"]}  # 4a: a separate take of part 4's first sentence
+VO = {i: json.load(open(f"{D}/vo/p{i}.align.json")) for i in range(7)}
 WHOLE = (0, 0, 1536)
 shots, audio, caps, lowers, cards = [], [], [], [], []
 
@@ -27,7 +27,20 @@ def sentences(i, lo=0, hi=1e9):
                 while s[k] == " ": k += 1
                 out.append((st[k], en[e], s[k:e + 1].strip()))
         b = m.end()
-    return out
+    # a take may spell the name so the voice says it right ("Craft Ark"), the captions always say CraftArc
+    return [(a, b, t.replace("Craft Ark", "CraftArc")) for a, b, t in out]
+
+def sents(i):
+    """Start times of the sentences of narration part i, and its length."""
+    a = VO[i]; s = "".join(a["characters"]); st = a["character_start_times_seconds"]; out, b = [], 0
+    for m in re.finditer(r"[.?!](\s|$)", s):
+        seg = s[b:m.start() + 1]; out.append(st[b + len(seg) - len(seg.lstrip())]); b = m.end()
+    return out, a["character_end_times_seconds"][-1]
+
+def word(i, w):
+    """Start time of the first word w in narration part i."""
+    a = VO[i]; s = "".join(a["characters"]); m = re.search(r"\b" + re.escape(w) + r"\b", s)
+    return a["character_start_times_seconds"][m.start()]
 
 def narr(i, at, lo=0.0, hi=None):
     """Narration part i (or the clip lo..hi of it) starting at film time `at`."""
@@ -56,19 +69,27 @@ def shot(src, film, src0, dur, cam=None, kind="plate", xf=0.35, **kw):
     shots.append({"src": src, "kind": kind, "film": film, "src0": src0, "dur": dur, "cam": cam or [[0, WHOLE]], "xf": xf, **kw})
     return film + dur
 
+# Every time below follows from the narration's own timing, so a new voice or take re-times the edit.
+S, L = {}, {}
+for i in range(7): S[i], L[i] = sents(i)
+
 # A. Hook card
-cards.append({"id": "hook", "dur": 7.9, "cues": {"hook1": 0.6, "hook2": 0.6 + 4.33}, "out": "cards/hook"})
-shot("cards/hook", 0.0, 0, 7.9, kind="card", xf=0)
+B = 0.6 + L[0] + 0.2
+cards.append({"id": "hook", "dur": B + 0.3, "cues": {"hook1": 0.6, "hook2": 0.6 + S[0][1]}, "out": "cards/hook"})
+shot("cards/hook", 0.0, 0, B + 0.3, kind="card", xf=0)
 narr(0, 0.6)
 
 # B. What CraftArc is: the home screen
-shot("plates/home", 7.6, 1.0, 12.5, cam=[[0, WHOLE], [1.0, WHOLE], [12.0, (20, 80, 1300)]], xf=0.4)
-narr(1, 8.1)
+C1 = B + 0.5 + L[1] + 0.5
+d = C1 - B + 0.35
+shot("plates/home", B, 1.0, d, cam=[[0, WHOLE], [1.0, WHOLE], [d - 0.5, (20, 80, 1300)]], xf=0.4)
+narr(1, B + 0.5)
 
-# C. The gap: Plan, the agent's briefing, then the questions, then Morgan asks by voice
-shot("plates/plan", 19.8, 0.5, 5.8, cam=[[0, (150, 60, 1250)], [5.6, (360, 140, 820)]], xf=0.35)
-narr(2, 20.1)
-P0, F0 = 38.7, 25.4
+# C. The gap: Plan, the agent's briefing, then the questions, then Morgan asks by voice (0.6s after the narration)
+P0 = 38.7
+F0 = C1 + 0.3 + L[2] + 0.6 - (44.88 - P0)
+shot("plates/plan", C1, 0.5, F0 - C1 + 0.3, cam=[[0, (150, 60, 1250)], [F0 - C1, (360, 140, 820)]], xf=0.35)
+narr(2, C1 + 0.3)
 shot("plates/plan", F0, P0, 60.3 - P0, xf=0.3, cam=[
     [0, (338, 268, 860)], [4.4, (338, 268, 860)], [5.5, WHOLE], [6.0, WHOLE], [7.0, (0, 140, 1067)],
     [12.1, (0, 140, 1067)], [13.6, (440, 200, 1080)], [21.6, (455, 210, 1050)]])
@@ -76,22 +97,25 @@ voice("uc698d820", 44.88, F0, P0, "Morgan Hale")
 voice("aa2c90704", 51.62, F0, P0, "CraftArc Agent")
 lowers.append({"id": "low_morgan", "text": "<b>Morgan Hale</b>, a Partner, <span class=s>speaks with the CraftArc Agent</span>", "film": F0 + 5.6, "dur": 3.0})
 
-# D. Reviews: the site's Assess films, then the firm-size card
-T3 = 47.6
-shot("assess-7", 47.2, 0.6, 8.3, kind="film", xf=0.4)
-shot("assess-1", 55.3, 46.0, 5.3, kind="film", xf=0.3, cam=[[0, (240, 90, 1440)], [5.3, (270, 100, 1400)]])
-shot("assess-3", 60.4, 9.5, 3.0, kind="film", xf=0.3)
-shot("assess-4", 63.2, 27.5, 3.0, kind="film", xf=0.3)
-shot("assess-3", 66.0, 19.6, 5.7, kind="film", xf=0.3)
-proof_at = 71.5
-cards.append({"id": "proof", "dur": 10.1, "cues": {"p0": T3 + 24.1 - proof_at, "p1": T3 + 26.83 - proof_at}, "out": "cards/proof"})
-shot("cards/proof", proof_at, 0, 10.1, kind="card", xf=0.4)
+# D. Reviews: the site's Assess films, each on the words it shows, then the firm-size card
+T3 = F0 + 22.2
+c = [T3 - 0.4, T3 + S[3][2] - 0.4, T3 + word(3, "colleagues") - 0.3, T3 + word(3, "drafts") - 0.2, T3 + S[3][4] - 0.3, T3 + S[3][5] - 0.2]
+shot("assess-7", c[0], 0.6, c[1] - c[0] + 0.3, kind="film", xf=0.4)
+shot("assess-1", c[1], 46.0, c[2] - c[1] + 0.3, kind="film", xf=0.3, cam=[[0, (240, 90, 1440)], [c[2] - c[1] + 0.3, (270, 100, 1400)]])
+shot("assess-3", c[2], 9.5, c[3] - c[2] + 0.3, kind="film", xf=0.3)
+shot("assess-4", c[3], 27.5, c[4] - c[3] + 0.3, kind="film", xf=0.3)
+shot("assess-3", c[4], 19.6, c[5] - c[4] + 0.4, kind="film", xf=0.3)
+pd = T3 + L[3] + 0.8 - c[5]
+cards.append({"id": "proof", "dur": pd, "cues": {"p0": 0.2, "p1": T3 + word(3, "five") - c[5]}, "out": "cards/proof"})
+shot("cards/proof", c[5], 0, pd, kind="card", xf=0.4)
 narr(3, T3)
 
-# E. Development: Grow, Jordan asks by voice and the agent books Helen
-shot("plates/grow", 81.3, 0.6, 4.6, cam=[[0, (150, 60, 1250)], [4.6, (360, 140, 860)]], xf=0.4)
-narr("4a", 81.8)
-G0, H0 = 29.95, 85.7
+# E. Development: Grow, Jordan asks by voice and the agent books Helen, then what the assistant keeps doing
+E0 = c[5] + pd - 0.4
+narr(4, E0 + 0.5, 0.0, S[4][1] - 0.1)
+G0 = 29.95
+H0 = E0 + max(3.6, 0.5 + S[4][1] + 0.4 - (30.80 - G0))
+shot("plates/grow", E0, 0.6, H0 - E0 + 0.3, cam=[[0, (150, 60, 1250)], [H0 - E0 + 0.3, (360, 140, 860)]], xf=0.4)
 shot("plates/grow", H0, G0, 47.45 - G0, xf=0.3, cam=[
     [0, WHOLE], [0.5, WHOLE], [1.6, (0, 140, 1067)], [6.0, (0, 140, 1067)], [7.4, (440, 200, 1080)],
     [14.0, (440, 200, 1080)], [15.2, (0, 90, 1320)]])
@@ -99,29 +123,37 @@ voice("uf7f66764", 30.80, H0, G0, "Jordan Ellis")
 voice("ad3dac6d5", 35.76, H0, G0, "CraftArc Agent")
 voice("aa4faa37d", 44.11, H0, G0, "CraftArc Agent")
 lowers.append({"id": "low_jordan", "text": "<b>Jordan Ellis</b>, a Principal, <span class=s>speaks with the CraftArc Agent</span>", "film": H0 + 0.5, "dur": 3.0})
-G1, H1 = 48.9, 103.0
-shot("plates/grow", H1, G1, 65.9 - G1, xf=0.3, cam=[
-    [0, (0, 200, 1067)], [4.1, (0, 200, 1067)], [5.3, (440, 176, 1096)], [10.5, (440, 176, 1096)], [17.0, (60, 34, 1476)]])
+G1, H1 = 48.9, H0 + 17.3
+c2 = S[4][2] - S[4][1]
+D2 = 9.0 + c2 + 0.5
+shot("plates/grow", H1, G1, D2, xf=0.3, cam=[
+    [0, (0, 200, 1067)], [4.1, (0, 200, 1067)], [5.3, (440, 176, 1096)], [10.5, (440, 176, 1096)], [max(D2, 12.5), (60, 34, 1476)]])
 voice("u6464ad16", 50.29, H1, G1, "Jordan Ellis")
 voice("ab9223e38", 53.69, H1, G1, "CraftArc Agent")
-narr(4, 112.0, 3.80, 11.68)
-narr(4, 120.1, 11.68, 28.80)
-shot("grow-2", 119.8, 44.5, 5.2, kind="film", xf=0.3)
-shot("grow-3", 124.8, 13.6, 4.2, kind="film", xf=0.3)
-shot("grow-3", 128.8, 43.0, 4.3, kind="film", xf=0.3)
-shot("assess-7", 132.9, 21.5, 4.9, kind="film", xf=0.3)
+narr(4, H1 + 9.0, S[4][1] - 0.1, S[4][2] - 0.1)
+R = H1 + D2 - 0.2
+narr(4, R, S[4][2] - 0.1, L[4] + 0.05)
+g = [R - 0.3] + [R + S[4][k] - S[4][2] - 0.3 for k in (3, 4, 5)] + [R + L[4] - S[4][2] + 0.7]
+shot("grow-2", g[0], 44.5, g[1] - g[0] + 0.3, kind="film", xf=0.3)
+shot("grow-3", g[1], 13.6, g[2] - g[1] + 0.3, kind="film", xf=0.3)
+shot("grow-3", g[2], 43.0, g[3] - g[2] + 0.3, kind="film", xf=0.3)
+shot("assess-7", g[3], 21.5, g[4] - g[3] + 0.4, kind="film", xf=0.3)
 
 # F. AI and change: Define, the new standard carried into every conversation, then the learning loop
-shot("define-6", 137.6, 0.6, 6.4, kind="film", xf=0.4)
-shot("define-6", 143.8, 33.6, 4.6, kind="film", xf=0.3)
+F = R + L[4] - S[4][2] + 1.1
+G = F + L[5] + 0.3
+f = [F - 0.7, F + word(5, "nuance") - 0.9, F + S[5][1] - 0.2]
+shot("define-6", f[0], 0.6, f[1] - f[0] + 0.3, kind="film", xf=0.4)
+shot("define-6", f[1], 33.6, f[2] - f[1] + 0.3, kind="film", xf=0.3)
 # define-5 shows how many conversations it read in one sample cycle; the frame stays below that row.
-shot("define-5", 148.2, 19.5, 8.6, kind="film", xf=0.3, cam=[[0, (560, 315, 1360)], [8.6, (590, 330, 1330)]])
-narr(5, 138.3)
+shot("define-5", f[2], 19.5, G - f[2] + 0.4, kind="film", xf=0.3, cam=[[0, (560, 315, 1360)], [G - f[2] + 0.4, (590, 330, 1330)]])
+narr(5, F)
 
 # G. Close
-cards.append({"id": "end", "dur": 15.4, "cues": {"e1": 0.6, "e2": 0.6 + 5.72, "e3": 0.6 + 7.81, "e4": 0.6 + 10.38}, "out": "cards/end"})
-shot("cards/end", 156.6, 0, 15.4, kind="card", xf=0.4)
-narr(6, 157.2)
+ed = 0.6 + L[6] + 2.6
+cards.append({"id": "end", "dur": ed, "cues": {"e1": 0.6, "e2": 0.6 + S[6][1], "e3": 0.6 + S[6][2], "e4": 0.6 + S[6][3]}, "out": "cards/end"})
+shot("cards/end", G, 0, ed, kind="card", xf=0.4)
+narr(6, G + 0.6)
 
 total = max(s["film"] + s["dur"] for s in shots)
 caps.sort(key=lambda c: c["start"])

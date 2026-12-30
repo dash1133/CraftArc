@@ -321,6 +321,7 @@ def style_findings(t, kind, badge):
 
 
 FILM_SCRIPTS = SITE / "src" / "components" / "kit" / "film" / "scripts"
+HERO_FILM_VTT = SITE / "public" / "films" / "product-film.vtt"
 
 
 def film_lines(scripts=None):
@@ -332,6 +333,13 @@ def film_lines(scripts=None):
             continue
         scripts_ = json.loads(f.read_text(encoding="utf-8"))
         out += film_lines([scripts_])
+    # The hero's product film (issue 040) is edited offline (docs/video/product_film), so its spoken lines are read
+    # from its captions: one cue per line, with the speaker's name before a colon when it is not the narrator.
+    if scripts is None and HERO_FILM_VTT.exists():
+        cues = HERO_FILM_VTT.read_text(encoding="utf-8").split("\n\n")[1:]
+        for k, cue in enumerate(cues):
+            text = " ".join(cue.strip().split("\n")[1:])
+            out.append(("product-film", f"cue {k + 1}", re.sub(r"^(?:[A-Z][\w ]+): ", "", text)))
     for sc in scripts or []:
         voices = {"agent": sc.get("voice", {}), "you": sc.get("youVoice") or {}}
         for b in sc.get("beats", []):

@@ -8,7 +8,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 E = json.load(open(f"{D}/edl.json"))
 FPS, W, H = 30, 1920, 1080
 FILMS = os.path.normpath(os.path.join(D, "../../../website/public/films"))
-args = sys.argv[1:]; OUT = args[0]; BADGE = "--badge" in args
+args = sys.argv[1:]; OUT = args[0]; BADGE = "--badge" in args; SITE = "--site" in args  # site: the website's film encode (CRF 23, AAC 96 kbps mono)
 SHEET = int(args[args.index("--sheet") + 1]) if "--sheet" in args else 0
 
 def smooth(k): return k * k * (3 - 2 * k)
@@ -144,8 +144,8 @@ if __name__ == "__main__":
         S.save(OUT, quality=85); sys.exit()
     wav = OUT.replace(".mp4", ".wav"); mix(wav); vtt()
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                            "-c:a", "aac", "-b:a", "160k", "-shortest", OUT], stdin=subprocess.PIPE)
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "23" if SITE else "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                            "-c:a", "aac", "-ac", "1", "-b:a", "96k" if SITE else "160k", "-shortest", OUT], stdin=subprocess.PIPE)
     with Pool(4) as p:
         for k, b in enumerate(p.imap(frame_bytes, range(N), chunksize=8)):
             enc.stdin.write(b)

@@ -315,25 +315,26 @@ await test("hero film corners (issue 036): where the film is narrow, Play with s
   }
 });
 
-await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by itself, muted, on a loop, with captions and the sample badge; Play with sound and the film itself open the lightbox with sound; reduced motion keeps the still poster and its play button", async () => {
+await test("hero video slot (issues 033, 040): 16:9, the product film plays by itself, muted, on a loop, with captions and the sample badge; Play with sound and the film itself open the lightbox with sound; reduced motion keeps the still poster and its play button", async () => {
   const { ctx, page, errors } = await openPage();
   const slot = page.locator('#video [data-slot="hero-video"]').first();
   const box = await slot.boundingBox();
   assert(Math.abs(box.width / box.height - 16 / 9) < 0.02, `16:9 frame (${(box.width / box.height).toFixed(3)})`);
   // Redesign of 2 Dec 2026: the poster under the film is the real Self-assessment screen, held still, as sample data.
   eq(await slot.getAttribute("data-sample"), "", "the poster is a sample product view");
-  eq(await page.locator("#video [data-placeholder] .ph-badge").first().textContent(), "Interim: the Assess step 1 film plays here until the 90-second film is ready", "the 90-second film is still an open item");
+  eq(await page.locator("#video [data-placeholder]").count(), 0, "the product film is in place, so the slot is no longer an open item (issue 040)");
   // Jason's review, comment 5: "Video should be auto play". It plays by itself, muted, as browsers require.
   const HF = "#video [data-hero-film] video";
   await page.waitForFunction((sel) => { const v = document.querySelector(sel); return v && !v.paused && v.currentTime > 0.5; }, HF, { timeout: 15000 });
   const f = await page.$eval(HF, (v) => ({ muted: v.muted, loop: v.loop, inline: v.hasAttribute("playsinline"), src: v.querySelector("source").getAttribute("src"),
     track: v.querySelector("track").getAttribute("src"), label: v.getAttribute("aria-label") || "", sample: v.closest("[data-hero-film]").hasAttribute("data-sample") }));
-  eq(f.src, "/films/assess-1.mp4", "the Assess step 1 film (60 seconds) plays in the slot");
+  eq(f.src, "/films/product-film.mp4", "the product film plays in the slot (issue 040)");
   assert(f.muted && f.loop && f.inline, `muted, on a loop, inline (${JSON.stringify(f)})`);
-  eq(f.track, "/films/assess-1.vtt", "with its captions");
+  eq(f.track, "/films/product-film.vtt", "with its captions");
   assert(f.label.startsWith("Sample film: ") && f.sample, "labelled as a sample film, in a data-sample frame");
   eq(await page.locator("#video [data-hero-film] .film-sample").textContent(), "Illustrative Sample Data", "with the sample-data badge in view");
-  await page.waitForSelector("#video [data-hero-film] [data-film-cc] b", { timeout: 15000 });
+  // The film opens on the narrator, whose captions carry no name, so wait for any caption.
+  await page.waitForFunction(() => (document.querySelector("#video [data-hero-film] [data-film-cc]")?.textContent || "").length > 10, null, { timeout: 15000 });
   const pill = page.locator('[data-cta="watch-pill"]');
   assert(await pill.isVisible(), "Play with sound is visible");
   eq((await pill.textContent()).trim(), "Play with sound", "its label");
@@ -341,8 +342,8 @@ await test("hero video slot (issue 033): 16:9, the Assess step 1 film plays by i
   await page.waitForSelector("#story[open]");
   const story = page.locator("#story [data-story-video]");
   await story.waitFor();
-  eq(await story.evaluate((v) => v.querySelector("source").getAttribute("src")), "/films/assess-1.mp4", "the lightbox plays the Assess step 1 film (60 seconds)");
-  eq(await story.evaluate((v) => [v.querySelector("track").getAttribute("src"), v.querySelector("track").default, v.hasAttribute("controls")].join(" ")), "/films/assess-1.vtt false true", "with sound its captions start off, and the player's controls turn them on (issue 037)");
+  eq(await story.evaluate((v) => v.querySelector("source").getAttribute("src")), "/films/product-film.mp4", "the lightbox plays the product film");
+  eq(await story.evaluate((v) => [v.querySelector("track").getAttribute("src"), v.querySelector("track").default, v.hasAttribute("controls")].join(" ")), "/films/product-film.vtt false true", "with sound its captions start off, and the player's controls turn them on (issue 037)");
   await page.waitForFunction(() => document.querySelector("#story [data-story-video]").currentTime > 0.5, null, { timeout: 8000 });
   await page.waitForFunction((sel) => document.querySelector(sel).paused, HF, { timeout: 3000 });
   await page.screenshot({ path: path.join(SHOTS, "hero-story-film.png") });
@@ -1829,9 +1830,11 @@ await test("review mode: visitors see no labels, and ?review shows every badge",
   await pub.ctx.close();
   const rv = await openPage({ viewport: { width: 1440, height: 900 }, query: "?review" });
   const shown = await visible(rv.page, ".ph-badge");
-  for (const b of ["Verify the ON Partners figure at source", "Draft", "Interim: the Assess step 1 film plays here until the 90-second film is ready", "Headline test: the "]) {
+  for (const b of ["Verify the ON Partners figure at source", "Draft", "Headline test: the "]) {
     assert(shown.some((s) => s.startsWith(b)), `review badge "${b}" visible`);
   }
+  // Since issue 040 the hero plays its own product film, so it is no longer marked interim.
+  assert(!shown.some((s) => s.startsWith("Interim") || s.includes("product film")), "no interim badge on the hero film");
   // No image slot is empty any more (redesign of 2 Dec 2026), so there is no slot id and brief left to show.
   eq(await rv.page.locator("[data-slot][data-placeholder]").count(), 0, "no empty image slot left to brief");
   await rv.page.locator('#distinctive [role="tab"]').nth(3).click();

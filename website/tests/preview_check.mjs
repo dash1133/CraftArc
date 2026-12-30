@@ -115,7 +115,7 @@ await test("everything works: video lightbox, use-case tabs and their slider, Ho
   await p.click('[data-cta="watch-pill"]');
   await p.waitForSelector("#story[open]");
   await p.waitForSelector("#story [data-story-video]");
-  assert((await p.$eval("#story [data-story-video] source", (e) => e.getAttribute("src"))) === "films/assess-1.mp4", "the lightbox plays the Assess step 1 film from the artifact's own files");
+  assert((await p.$eval("#story [data-story-video] source", (e) => e.getAttribute("src"))) === "films/product-film.mp4", "the lightbox plays the product film from the artifact's own files");
   await p.waitForFunction(() => document.querySelector("#story [data-story-video]").readyState >= 1, null, { timeout: 8000 });
   await p.keyboard.press("Escape");
   await p.locator('#distinctive [role="tab"]').nth(2).click();

@@ -38,8 +38,9 @@ function emphasize(text: string, words: readonly string[]) {
  *  version's prominent style, and its longer headline is sized to stay on one line on desktop.
  *  Issue 033 (Jason's review, comment 2, after the light agentic theme design): the short version is set larger again,
  *  closer to the design's headline, with the design's tighter letter spacing. It still fits one line on desktop.
- *  Until the 90-second film is ready (issue 039, Dash, 29 Dec 2026), the hero plays the Assess step 1 film, which runs 60 seconds and whose still is
- *  already the poster (issue 031, from the reader review of 10 Dec 2026).
+ *  Issue 040 (Dash, 30 Dec 2026: "can you push it to the wesite"): the hero plays the product film, made from Dash's
+ *  script with a narrator's voice and his prototype's own conversations (docs/video/product_film). From issue 031 to
+ *  039 it played the Assess step 1 film as a stand-in, whose still is still the poster.
  *  Issue 034 (Dash, 10 Dec 2026): no buttons in the hero ("remove the book discovery and watch 60s button"). Request
  *  Discovery Call stays in the header, and the film's own "Play with sound" opens it with sound. The line under the
  *  short headline is more prominent ("still a subtitle"), with "leaders you have" and "leaders you want" in bold
@@ -47,8 +48,7 @@ function emphasize(text: string, words: readonly string[]) {
  *  larger white cards ("Increase the size of the boxes and its prominence - feel lost near the video"), each with its
  *  number, name, icon and line. They still light up in turn, told apart by name and icon, never by hue. */
 export default function HeroSection() {
-  const storySlot = getSlot("how-assess-1");
-  const story = storySlot.film;
+  const story = getSlot("hero-video").film;
   return (
     <section id="top" className="relative border-b border-slate-200 bg-canvas">
       <div className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000,transparent_85%)]" aria-hidden="true" />
@@ -76,7 +76,7 @@ export default function HeroSection() {
         </div>
 
         <div className="hero-video mx-auto mt-8 max-w-[1136px] sm:mt-10 lg:mt-5" data-hero-video>
-          <HeroDemoVideo src={story?.src} captionsSrc={story?.captions} videoPoster={story?.poster} label={storySlot.alt} interim />
+          <HeroDemoVideo src={story?.src} captionsSrc={story?.captions} videoPoster={story?.poster} label={story?.label} />
         </div>
 
         <ul className="hero-cycle mx-auto mt-10 grid max-w-[1136px] grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4 lg:gap-6" aria-label="The four parts">

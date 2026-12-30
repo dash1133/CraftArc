@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_HTML = ROOT / "docs" / "CraftArc_Launch_ToDo.html"
 OUT_PDF = ROOT / "docs" / "CraftArc_Launch_ToDo.pdf"
-DATE = "10 December 2026"
+DATE = "30 December 2026"
 
 B, P, A = "Launch blocker", "Before launch", "After launch"
 
@@ -22,7 +22,7 @@ GROUPS = [
         ("Confirm which HR systems connect today", "The new Trust answer says CraftArc works beside the HR system you already run, \"such as Workday\", and feeds it (ledger flag 30). Marked for the launch check.", B),
         ("Approve the shorter Proof text", "Context and What they tried were shortened on 1 Dec at your request, when Proof had to fit one screen (since 5 Dec it no longer has to). The final copy's versions are kept in website/tests/approved_copy.txt as comments.", P),
         ("Keep or drop the Fast Growth tab", "The final copy's open item. The tab is on the site, marked for the launch check (ledger flag 21).", B),
-        ("Supply the 90-second film", "Since 29 Dec (issue 039) the hero's film is a 90-second product film, and its play button says Watch the 90s Story. Until it exists, the hero's 16:9 video slot shows its poster (the Self-assessment screen, sample data), and since 10 Dec the lightbox plays the Assess step 1 film (60 seconds, with captions) as a stand-in. The film drops in with no design change.", B),
+        ("Clear the product film's claims and its label", "Since 30 Dec (issue 040) the hero plays the product film, 2:32, your script in a stock narrator's voice. Confirm four lines from the script (ledger flags 32 to 35: \"investment firms\" plural, \"dramatically cut the time\" with no number, \"the executive committee's standards\", \"hundreds of conversations\"), and change the label Watch the 90s Story or cut the film to 90 seconds (flag 36).", P),
         ("Decide how to read the headline test", "Since 10 Dec the hero tests your \"Bridge your leadership gap\" against the final copy's question, half of new visitors each. Every request records the version seen. A conversion rate per version also needs page views per version, from an analytics tool, and adding one sends visitor data to a new service, so it is your call. Also decide when to end the test and which version stays.", P),
         ("Choose the slide speed in What makes us distinctive", "The redesigns of 2 and 5 Dec asked for a slide every 3 seconds. The site uses 6, because the longer pain and solution pairs take more than 3 seconds to read. Pause, hover and reduced motion stop it. Say if you want another speed, or no autoplay.", P),
         ("Confirm the redesigns' declined items", "Not applied, because they conflict with earlier decisions: the 2 Dec redesign's footer content, the inline contact section (no call-to-action band, the form opens in its dialog, your answer of 5 Dec), the two-column hero and the two-line headline (video under the bridge line, headline on one line), and blue pill part tags (parts told apart by name and icon). The navy footer look is applied, as you chose on 5 Dec. Say if any should change.", P),
@@ -58,7 +58,6 @@ GROUPS = [
     ]),
     ("Marketing and content", "Film, figures and reviews.", [
         ("Verify the ON Partners figure at source", "\"94% of leaders say it's already changing the job\". Search results support it (\"The Widening Gap\", May 2026), but the report could not be opened. Record the check in the claims ledger and remove the mark (ledger flag 19).", B),
-        ("Produce the 90-second film", "The product film the hero's video slot plays. Its script is being written with Dash (29 Dec).", P),
         ("Source the two general M&A statements, if wanted", "Cultural misalignment as the most cited integration obstacle, and acquired employees leaving at higher rates (ledger flag 23).", A),
         ("Test the new page with CEO readers", "Real CEOs across industries, on the hero, the use-case tabs, Proof and How it works.", P),
     ]),
@@ -77,7 +76,8 @@ LIVE = [
     "Dash's third round of 29 Nov (issue 019): Request Discovery Call, one pain and solution per slide under a fixed outcome, a header on each Proof box, How it works as step titles beside the active step's image, and Trust without an image.",
     "How it works (issue 021): the 21 step images, animated screens of the tool with sample data, each under an Illustrative Sample Data badge.",
     "Dynamic hero (issue 038, 11 Dec): a returning visitor sees the next headline on each visit, and every request records the headline at the click, the visit number and the earlier visits' headlines.",
-    "Hero film label (issue 039, 29 Dec): the play button says Watch the 90s Story, for the 90-second product film. The Assess step 1 film plays in the slot until that film exists.",
+    "Hero product film (issue 040, 30 Dec): the hero plays the product film (2:32), Dash's script read by a stock ElevenLabs narrator, with his prototype's own voice conversations, in place of the Assess step 1 film.",
+    "Hero film label (issue 039, 29 Dec): the play button says Watch the 90s Story, for the 90-second product film. The Assess step 1 film played in the slot until the product film arrived (issue 040).",
     "How it works, Option C (issue 037, 11 Dec): the active step's title and text in a navy band joined to the top of its film, and captions off while a film plays with sound, with a CC button to turn them on.",
     "Product films (issues 026 to 030, 6 and 7 Dec): all 21 How it works steps as 16:9 films with the CraftArc logo, in the app's standard frame or, for the three that explain an idea, a concept frame, with zoom only on features and actions, and the voices of the CraftArc Agent and the people, each a silent loop with a sound button.",
     "Light agentic theme (issue 025, 5 Dec): the homepage restyled to the new desktop design, the CraftArc experience as a cycle of six results, and the footer in navy.",

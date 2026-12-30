@@ -1,12 +1,12 @@
 {
- "total": 172.0,
+ "total": 151.664,
  "shots": [
   {
    "src": "cards/hook",
    "kind": "card",
    "film": 0.0,
    "src0": 0,
-   "dur": 7.9,
+   "dur": 6.486999999999999,
    "cam": [
     [
      0,
@@ -22,9 +22,9 @@
   {
    "src": "plates/home",
    "kind": "plate",
-   "film": 7.6,
+   "film": 6.186999999999999,
    "src0": 1.0,
-   "dur": 12.5,
+   "dur": 10.498999999999999,
    "cam": [
     [
      0,
@@ -43,7 +43,7 @@
      ]
     ],
     [
-     12.0,
+     9.998999999999999,
      [
       20,
       80,
@@ -56,9 +56,9 @@
   {
    "src": "plates/plan",
    "kind": "plate",
-   "film": 19.8,
+   "film": 16.336,
    "src0": 0.5,
-   "dur": 5.8,
+   "dur": 5.19,
    "cam": [
     [
      0,
@@ -69,7 +69,7 @@
      ]
     ],
     [
-     5.6,
+     4.890000000000001,
      [
       360,
       140,
@@ -82,7 +82,7 @@
   {
    "src": "plates/plan",
    "kind": "plate",
-   "film": 25.4,
+   "film": 21.226,
    "src0": 38.7,
    "dur": 21.599999999999994,
    "cam": [
@@ -156,9 +156,9 @@
   {
    "src": "assess-7",
    "kind": "film",
-   "film": 47.2,
+   "film": 43.026,
    "src0": 0.6,
-   "dur": 8.3,
+   "dur": 6.940999999999998,
    "cam": [
     [
      0,
@@ -174,9 +174,9 @@
   {
    "src": "assess-1",
    "kind": "film",
-   "film": 55.3,
+   "film": 49.667,
    "src0": 46.0,
-   "dur": 5.3,
+   "dur": 4.696000000000001,
    "cam": [
     [
      0,
@@ -187,7 +187,7 @@
      ]
     ],
     [
-     5.3,
+     4.696000000000001,
      [
       270,
       100,
@@ -200,9 +200,9 @@
   {
    "src": "assess-3",
    "kind": "film",
-   "film": 60.4,
+   "film": 54.063,
    "src0": 9.5,
-   "dur": 3.0,
+   "dur": 1.5489999999999953,
    "cam": [
     [
      0,
@@ -218,9 +218,9 @@
   {
    "src": "assess-4",
    "kind": "film",
-   "film": 63.2,
+   "film": 55.312,
    "src0": 27.5,
-   "dur": 3.0,
+   "dur": 3.2770000000000037,
    "cam": [
     [
      0,
@@ -236,9 +236,9 @@
   {
    "src": "assess-3",
    "kind": "film",
-   "film": 66.0,
+   "film": 58.289,
    "src0": 19.6,
-   "dur": 5.7,
+   "dur": 5.398999999999996,
    "cam": [
     [
      0,
@@ -254,9 +254,9 @@
   {
    "src": "cards/proof",
    "kind": "card",
-   "film": 71.5,
+   "film": 63.288,
    "src0": 0,
-   "dur": 10.1,
+   "dur": 9.081000000000003,
    "cam": [
     [
      0,
@@ -272,9 +272,9 @@
   {
    "src": "plates/grow",
    "kind": "plate",
-   "film": 81.3,
+   "film": 71.969,
    "src0": 0.6,
-   "dur": 4.6,
+   "dur": 3.899999999999994,
    "cam": [
     [
      0,
@@ -285,7 +285,7 @@
      ]
     ],
     [
-     4.6,
+     3.899999999999994,
      [
       360,
       140,
@@ -298,7 +298,7 @@
   {
    "src": "plates/grow",
    "kind": "plate",
-   "film": 85.7,
+   "film": 75.56899999999999,
    "src0": 29.95,
    "dur": 17.500000000000004,
    "cam": [
@@ -364,9 +364,9 @@
   {
    "src": "plates/grow",
    "kind": "plate",
-   "film": 103.0,
+   "film": 92.86899999999999,
    "src0": 48.9,
-   "dur": 17.000000000000007,
+   "dur": 15.780999999999999,
    "cam": [
     [
      0,
@@ -401,7 +401,7 @@
      ]
     ],
     [
-     17.0,
+     15.780999999999999,
      [
       60,
       34,
@@ -414,9 +414,9 @@
   {
    "src": "grow-2",
    "kind": "film",
-   "film": 119.8,
+   "film": 108.14999999999998,
    "src0": 44.5,
-   "dur": 5.2,
+   "dur": 4.781000000000009,
    "cam": [
     [
      0,
@@ -432,9 +432,9 @@
   {
    "src": "grow-3",
    "kind": "film",
-   "film": 124.8,
+   "film": 112.63099999999999,
    "src0": 13.6,
-   "dur": 4.2,
+   "dur": 3.0980000000000016,
    "cam": [
     [
      0,
@@ -450,9 +450,9 @@
   {
    "src": "grow-3",
    "kind": "film",
-   "film": 128.8,
+   "film": 115.42899999999999,
    "src0": 43.0,
-   "dur": 4.3,
+   "dur": 3.596999999999997,
    "cam": [
     [
      0,
@@ -468,9 +468,9 @@
   {
    "src": "assess-7",
    "kind": "film",
-   "film": 132.9,
+   "film": 118.72599999999998,
    "src0": 21.5,
-   "dur": 4.9,
+   "dur": 5.15,
    "cam": [
     [
      0,
@@ -486,9 +486,9 @@
   {
    "src": "define-6",
    "kind": "film",
-   "film": 137.6,
+   "film": 123.17599999999997,
    "src0": 0.6,
-   "dur": 6.4,
+   "dur": 5.174000000000009,
    "cam": [
     [
      0,
@@ -504,9 +504,9 @@
   {
    "src": "define-6",
    "kind": "film",
-   "film": 143.8,
+   "film": 128.04999999999998,
    "src0": 33.6,
-   "dur": 4.6,
+   "dur": 4.935000000000019,
    "cam": [
     [
      0,
@@ -522,9 +522,9 @@
   {
    "src": "define-5",
    "kind": "film",
-   "film": 148.2,
+   "film": 132.685,
    "src0": 19.5,
-   "dur": 8.6,
+   "dur": 6.890999999999986,
    "cam": [
     [
      0,
@@ -535,7 +535,7 @@
      ]
     ],
     [
-     8.6,
+     6.890999999999986,
      [
       590,
       330,
@@ -548,9 +548,9 @@
   {
    "src": "cards/end",
    "kind": "card",
-   "film": 156.6,
+   "film": 139.176,
    "src0": 0,
-   "dur": 15.4,
+   "dur": 12.488,
    "cam": [
     [
      0,
@@ -569,319 +569,319 @@
    "file": "vo/p0.mp3",
    "at": 0.6,
    "from": 0.0,
-   "dur": 6.83,
+   "dur": 5.436999999999999,
    "kind": "narration"
   },
   {
    "file": "vo/p1.mp3",
-   "at": 8.1,
+   "at": 6.686999999999999,
    "from": 0.0,
-   "dur": 11.66,
+   "dur": 9.199,
    "kind": "narration"
   },
   {
    "file": "vo/p2.mp3",
-   "at": 20.1,
+   "at": 16.636,
    "from": 0.0,
-   "dur": 10.917000000000002,
+   "dur": 10.22,
    "kind": "narration"
   },
   {
    "file": "rec/uc698d820.mp3",
-   "at": 31.58,
+   "at": 27.406,
    "from": 0,
    "dur": 5.642,
    "kind": "product"
   },
   {
    "file": "rec/aa2c90704.mp3",
-   "at": 38.31999999999999,
+   "at": 34.145999999999994,
    "from": 0,
    "dur": 8.516,
    "kind": "product"
   },
   {
    "file": "vo/p3.mp3",
-   "at": 47.6,
+   "at": 43.426,
    "from": 0.0,
-   "dur": 33.348,
+   "dur": 28.193,
    "kind": "narration"
   },
   {
-   "file": "vo/p4a.mp3",
-   "at": 81.8,
+   "file": "vo/p4.mp3",
+   "at": 72.469,
    "from": 0.0,
-   "dur": 4.2299999999999995,
+   "dur": 2.5589999999999997,
    "kind": "narration"
   },
   {
    "file": "rec/uf7f66764.mp3",
-   "at": 86.55000000000001,
+   "at": 76.41899999999998,
    "from": 0,
    "dur": 4.049,
    "kind": "product"
   },
   {
    "file": "rec/ad3dac6d5.mp3",
-   "at": 91.51,
+   "at": 81.37899999999999,
    "from": 0,
    "dur": 8.046,
    "kind": "product"
   },
   {
    "file": "rec/aa4faa37d.mp3",
-   "at": 99.86,
+   "at": 89.72899999999998,
    "from": 0,
    "dur": 3.082,
    "kind": "product"
   },
   {
    "file": "rec/u6464ad16.mp3",
-   "at": 104.39,
+   "at": 94.25899999999999,
    "from": 0,
    "dur": 3.396,
    "kind": "product"
   },
   {
    "file": "rec/ab9223e38.mp3",
-   "at": 107.78999999999999,
+   "at": 97.65899999999999,
    "from": 0,
    "dur": 3.866,
    "kind": "product"
   },
   {
    "file": "vo/p4.mp3",
-   "at": 112.0,
-   "from": 3.8,
-   "dur": 7.88,
+   "at": 101.86899999999999,
+   "from": 2.5589999999999997,
+   "dur": 6.281000000000001,
    "kind": "narration"
   },
   {
    "file": "vo/p4.mp3",
-   "at": 120.1,
-   "from": 11.68,
-   "dur": 17.12,
+   "at": 108.44999999999997,
+   "from": 8.84,
+   "dur": 14.475999999999999,
    "kind": "narration"
   },
   {
    "file": "vo/p5.mp3",
-   "at": 138.3,
+   "at": 123.87599999999998,
    "from": 0.0,
-   "dur": 17.883,
+   "dur": 15.05,
    "kind": "narration"
   },
   {
    "file": "vo/p6.mp3",
-   "at": 157.2,
+   "at": 139.77599999999998,
    "from": 0.0,
-   "dur": 12.357000000000001,
+   "dur": 9.338000000000001,
    "kind": "narration"
   }
  ],
  "caps": [
   {
    "start": 0.6,
-   "end": 4.547,
+   "end": 3.5020000000000002,
    "text": "Every firm knows AI will change how it develops partners."
   },
   {
-   "start": 4.931,
-   "end": 7.38,
+   "start": 3.8280000000000003,
+   "end": 5.986999999999999,
    "text": "Do you know what that means for yours?"
   },
   {
-   "start": 8.1,
-   "end": 14.172,
+   "start": 6.686999999999999,
+   "end": 11.331,
    "text": "CraftArc is an AI platform that helps professional services firms develop their leaders."
   },
   {
-   "start": 14.288,
-   "end": 19.71,
+   "start": 11.771999999999998,
+   "end": 15.835999999999999,
    "text": "It's built on the methods of leading management consulting and investment firms."
   },
   {
-   "start": 20.1,
-   "end": 25.429000000000002,
+   "start": 16.636,
+   "end": 20.733999999999998,
    "text": "It shows you the gap between the leaders you have and the leaders you want in the AI era."
   },
   {
-   "start": 25.812,
-   "end": 28.204,
+   "start": 21.546999999999997,
+   "end": 23.718,
    "text": "Which competencies should you focus on?"
   },
   {
-   "start": 28.587000000000003,
-   "end": 30.967000000000002,
+   "start": 24.415,
+   "end": 26.805999999999997,
    "text": "Which levels have the biggest gap?"
   },
   {
-   "start": 31.729999999999997,
-   "end": 35.83421951219512,
+   "start": 27.555999999999997,
+   "end": 31.66021951219512,
    "text": "Morgan Hale: Are our Principals, MDs and Partners at target for their level?"
   },
   {
-   "start": 35.83421951219512,
-   "end": 37.071999999999996,
+   "start": 31.66021951219512,
+   "end": 32.897999999999996,
    "text": "Morgan Hale: Where are the gaps?"
   },
   {
-   "start": 38.46999999999999,
-   "end": 41.1478074074074,
+   "start": 34.29599999999999,
+   "end": 36.9738074074074,
    "text": "CraftArc Agent: Four in five leaders are at or above target."
   },
   {
-   "start": 41.1478074074074,
-   "end": 44.86022222222221,
+   "start": 36.9738074074074,
+   "end": 40.68622222222221,
    "text": "CraftArc Agent: The gap sits with Partners and with the two new competencies."
   },
   {
-   "start": 44.86022222222221,
-   "end": 46.68599999999999,
+   "start": 40.68622222222221,
+   "end": 42.51199999999999,
    "text": "CraftArc Agent: The full read is on the right."
   },
   {
-   "start": 47.6,
-   "end": 49.922000000000004,
+   "start": 43.426,
+   "end": 45.504000000000005,
    "text": "Reviews are a heavy lift at any firm."
   },
   {
-   "start": 50.305,
-   "end": 54.984,
+   "start": 45.945,
+   "end": 49.463,
    "text": "Partners either give up hours they don't have, or the feedback gets rushed."
   },
   {
-   "start": 55.681,
-   "end": 58.397000000000006,
+   "start": 50.067,
+   "end": 52.354,
    "text": "CraftArc's AI agent does the legwork."
   },
   {
-   "start": 58.722,
-   "end": 61.474000000000004,
+   "start": 52.865,
+   "end": 55.06,
    "text": "It interviews each person and their colleagues,"
   },
   {
-   "start": 61.718,
-   "end": 65.31700000000001,
+   "start": 55.303000000000004,
+   "end": 58.148,
    "text": "and drafts the review for the evaluator to sign off on."
   },
   {
-   "start": 66.01400000000001,
-   "end": 71.099,
+   "start": 58.589,
+   "end": 62.792,
    "text": "So each review is based on evidence, not opinion, and checked for bias."
   },
   {
-   "start": 71.703,
-   "end": 76.834,
+   "start": 63.488,
+   "end": 67.40100000000001,
    "text": "At one private equity firm with more than five billion dollars under management,"
   },
   {
-   "start": 77.113,
-   "end": 80.898,
+   "start": 67.784,
+   "end": 71.569,
    "text": "the agent dramatically cut the time evaluators spent on reviews."
   },
   {
-   "start": 81.8,
-   "end": 85.97999999999999,
+   "start": 72.469,
+   "end": 74.97699999999999,
    "text": "CraftArc gives everyone their own development assistant."
   },
   {
-   "start": 86.70000000000002,
-   "end": 90.44900000000001,
+   "start": 76.56899999999999,
+   "end": 80.31799999999998,
    "text": "Jordan Ellis: Find me a mentor, a deal role or a course for my goal"
   },
   {
-   "start": 91.66000000000001,
-   "end": 94.33103448275862,
+   "start": 81.529,
+   "end": 84.20003448275861,
    "text": "CraftArc Agent: You already have a mentor in Priya Nair."
   },
   {
-   "start": 94.33103448275862,
-   "end": 99.406,
+   "start": 84.20003448275861,
+   "end": 89.27499999999999,
    "text": "CraftArc Agent: What your MD case is missing is a sponsor, and Helen Park is the one to ask."
   },
   {
-   "start": 100.01,
-   "end": 102.792,
+   "start": 89.87899999999999,
+   "end": 92.66099999999999,
    "text": "CraftArc Agent: Shall I ask Helen for 15 minutes on Thursday?"
   },
   {
-   "start": 104.54,
-   "end": 107.63600000000001,
+   "start": 94.40899999999999,
+   "end": 97.505,
    "text": "Jordan Ellis: Yes, ask Helen. And remind me what to bring."
   },
   {
-   "start": 107.94,
-   "end": 111.506,
+   "start": 97.809,
+   "end": 101.375,
    "text": "CraftArc Agent: Booked. On Wednesday I will send you three questions to bring."
   },
   {
-   "start": 112.217,
-   "end": 114.82900000000001,
+   "start": 101.969,
+   "end": 103.79099999999998,
    "text": "It finds the right training or mentor,"
   },
   {
-   "start": 115.07300000000001,
-   "end": 119.578,
+   "start": 103.99999999999999,
+   "end": 107.55299999999998,
    "text": "books the time and follows up, so nothing slips or gets put off."
   },
   {
-   "start": 120.40099999999998,
-   "end": 124.732,
+   "start": 108.54999999999997,
+   "end": 112.33499999999997,
    "text": "Your people feel they're learning and becoming better versions of themselves."
   },
   {
-   "start": 125.11499999999998,
-   "end": 128.85299999999998,
+   "start": 113.03099999999998,
+   "end": 115.38799999999998,
    "text": "The agent also flags warning signs early."
   },
   {
-   "start": 129.09699999999998,
-   "end": 132.986,
+   "start": 115.82899999999998,
+   "end": 118.68499999999997,
    "text": "The evaluator can then set checkpoints as often as needed."
   },
   {
-   "start": 133.31099999999998,
-   "end": 137.166,
+   "start": 119.12599999999998,
+   "end": 122.87599999999998,
    "text": "People get back on track sooner, or move on sooner."
   },
   {
-   "start": 138.3,
-   "end": 144.03500000000003,
+   "start": 123.87599999999998,
+   "end": 128.63599999999997,
    "text": "As AI redefines the partner role, CraftArc brings the executive committee's standards,"
   },
   {
-   "start": 144.36,
-   "end": 148.34300000000002,
+   "start": 128.68299999999996,
+   "end": 131.93299999999996,
    "text": "and the nuance behind them, into every review conversation."
   },
   {
-   "start": 148.412,
-   "end": 152.81300000000002,
+   "start": 132.885,
+   "end": 136.206,
    "text": "After each cycle, it tells you what hundreds of conversations revealed,"
   },
   {
-   "start": 152.859,
-   "end": 156.133,
+   "start": 136.22899999999998,
+   "end": 138.87599999999998,
    "text": "so you can keep refining your competency model."
   },
   {
-   "start": 157.2,
-   "end": 162.41299999999998,
+   "start": 139.77599999999998,
+   "end": 143.259,
    "text": "With CraftArc, adapting leadership development to AI gets easier."
   },
   {
-   "start": 162.92399999999998,
-   "end": 164.572,
+   "start": 143.7,
+   "end": 145.14,
    "text": "The agent does the legwork."
   },
   {
-   "start": 165.01399999999998,
-   "end": 167.06799999999998,
+   "start": 145.52299999999997,
+   "end": 147.12499999999997,
    "text": "Your people make every decision."
   },
   {
-   "start": 167.57899999999998,
-   "end": 169.50699999999998,
+   "start": 147.50799999999998,
+   "end": 149.064,
    "text": "Request a discovery call."
   }
  ],
@@ -889,43 +889,43 @@
   {
    "id": "low_morgan",
    "text": "<b>Morgan Hale</b>, a Partner, <span class=s>speaks with the CraftArc Agent</span>",
-   "film": 31.0,
+   "film": 26.826,
    "dur": 3.0
   },
   {
    "id": "low_jordan",
    "text": "<b>Jordan Ellis</b>, a Principal, <span class=s>speaks with the CraftArc Agent</span>",
-   "film": 86.2,
+   "film": 76.06899999999999,
    "dur": 3.0
   }
  ],
  "cards": [
   {
    "id": "hook",
-   "dur": 7.9,
+   "dur": 6.486999999999999,
    "cues": {
     "hook1": 0.6,
-    "hook2": 4.93
+    "hook2": 3.8280000000000003
    },
    "out": "cards/hook"
   },
   {
    "id": "proof",
-   "dur": 10.1,
+   "dur": 9.081000000000003,
    "cues": {
-    "p0": 0.20000000000000284,
-    "p1": 2.930000000000007
+    "p0": 0.2,
+    "p1": 2.325000000000003
    },
    "out": "cards/proof"
   },
   {
    "id": "end",
-   "dur": 15.4,
+   "dur": 12.488,
    "cues": {
     "e1": 0.6,
-    "e2": 6.319999999999999,
-    "e3": 8.41,
-    "e4": 10.98
+    "e2": 4.524,
+    "e3": 6.3469999999999995,
+    "e4": 8.332
    },
    "out": "cards/end"
   }
