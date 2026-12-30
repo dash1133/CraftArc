@@ -1,0 +1,10 @@
+secret/
+proto/
+plates/
+sf/
+out/
+shots/
+cards/*/
+fakeaudio.built.js
+__pycache__/
+*.jpg

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:Inter,system-ui,sans-serif}
+.card{position:absolute;inset:0;display:none}
+.on{display:block}
+.dots{background:#fff;background-image:radial-gradient(#d5ddeb 1.6px,transparent 1.7px);background-size:28px 28px}
+.navy{background:#182A4F}
+.logo{position:absolute;left:96px;top:72px;height:52px}
+.ln{opacity:0;transform:translateY(18px);will-change:transform,opacity}
+#hook .txt{position:absolute;left:176px;right:176px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:34px}
+#hook .ln{font-family:'Space Grotesk';font-weight:700;font-size:88px;line-height:1.08;letter-spacing:-.02em;color:#182A4F}
+#hook .ln.b{color:#245DE5}
+#proof .txt{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#proof .eye{font-family:Inter;font-weight:700;font-size:30px;letter-spacing:.08em;text-transform:uppercase;color:#245DE5;margin-bottom:26px}
+#proof .big{font-family:'Space Grotesk';font-weight:700;font-size:260px;line-height:.95;letter-spacing:-.03em;color:#F58220}
+#proof .lab{font-family:Inter;font-weight:500;font-size:48px;color:#45526e;margin-top:22px}
+#end .logo{left:50%;top:150px;height:76px;transform:translateX(-50%)}
+#end .txt{position:absolute;left:200px;right:200px;top:330px;text-align:center}
+#end .l1{font-family:'Space Grotesk';font-weight:700;font-size:66px;line-height:1.12;letter-spacing:-.02em;color:#fff}
+#end .l2{font-family:Inter;font-weight:500;font-size:40px;color:#c9d5ec;margin-top:40px}
+#end .l3{font-family:Inter;font-weight:500;font-size:40px;color:#c9d5ec;margin-top:10px}
+#end .btn{display:inline-block;margin-top:64px;background:#245DE5;color:#fff;font-family:Inter;font-weight:700;font-size:38px;padding:26px 46px;border-radius:14px;box-shadow:0 18px 40px -18px rgba(36,93,229,.8)}
+#badge .b{position:absolute;right:28px;bottom:28px;font-family:Inter;font-size:21px;font-weight:600;line-height:1;color:#45526e;background:#e9eef7;border-radius:10px;padding:11px 15px;box-shadow:0 8px 22px -10px rgba(17,30,58,.45)}
+#lower .b{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:#182A4F;color:#fff;font-family:Inter;font-size:28px;font-weight:600;padding:16px 26px 16px 18px;border-radius:16px;box-shadow:0 18px 40px -16px rgba(17,30,58,.7)}
+#lower .mic{width:44px;height:44px;border-radius:50%;background:#245DE5;display:grid;place-items:center}
+#lower .b span.s{color:#c9d5ec;font-weight:500}
+</style></head><body>
+<div id="hook" class="card dots"><img class="logo" src="craftarc-logo.webp"><div class="txt">
+ <div class="ln" data-at="hook1">Every firm knows AI will change how it develops partners.</div>
+ <div class="ln b" data-at="hook2">Do you know what that means for yours?</div></div></div>
+<div id="proof" class="card dots"><img class="logo" src="craftarc-logo.webp"><div class="txt">
+ <div class="ln eye" data-at="p0">One private equity firm</div>
+ <div class="ln big" data-at="p1">$5B+</div>
+ <div class="ln lab" data-at="p1">in assets under management</div></div></div>
+<div id="end" class="card navy"><img class="logo" src="craftarc-logo-light.webp"><div class="txt">
+ <div class="ln l1" data-at="e1">With CraftArc, adapting leadership development to AI gets easier.</div>
+ <div class="ln l2" data-at="e2">The agent does the legwork.</div>
+ <div class="ln l3" data-at="e3">Your people make every decision.</div>
+ <div class="ln" data-at="e4"><span class="btn">Request Discovery Call</span></div></div></div>
+<div id="badge" class="card"><span class="b">Illustrative Sample Data</span></div>
+<div id="lower" class="card"><div class="b"><span class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></span><span id="lowtxt"></span></div></div>
+<script>
+const ease=k=>1-Math.pow(1-k,3);
+window.show=(id,t,cues,extra)=>{document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.id===id));
+ if(id==='lower')document.getElementById('lowtxt').innerHTML=extra||'';
+ document.querySelectorAll('#'+id+' .ln').forEach(el=>{const a=cues[el.dataset.at];const k=a==null?1:Math.max(0,Math.min(1,(t-a)/0.6));const e=ease(k);el.style.opacity=e;el.style.transform=`translateY(${(1-e)*18}px)`})};
+</script></body></html>
